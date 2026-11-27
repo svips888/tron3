@@ -3,291 +3,451 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="波场取数">
 <title>波场定时取数</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0a0a0a;color:#eee;font-family:-apple-system,sans-serif;font-size:14px;padding:0 0 80px}
-.hd{padding:12px;background:#111;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
-.hd h1{margin:0;font-size:15px;flex:1}
-#st{font-size:11px;padding:4px 9px;border-radius:20px;border:1px solid #333;color:#888}
-#st.on{color:#0f9;border-color:#0f9}
-#st.wn{color:#fc0;border-color:#fc0}
-#st.er{color:#f57;border-color:#f57}
-main{padding:12px;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-.cd{background:#151515;border:1px solid #262626;border-radius:10px;padding:14px}
-.rw{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888}
-#dg{font-size:42px;font-weight:800;letter-spacing:4px;margin:10px 0;color:#0f9;min-height:50px;word-break:break-all}
-#dg.em{color:#333}
-#ht{color:#eee;font-weight:600}
-#hs{font-family:monospace;font-size:11px;color:#999;word-break:break-all;margin-top:8px;padding:8px;background:#000;border-radius:6px}
-.ib{padding:5px 10px;font-size:11px;border-radius:6px;border:1px solid #333;background:#1a1a1a;color:#aaa;cursor:pointer;margin-top:8px}
-.ls{display:flex;flex-direction:column;gap:6px}
-.it{display:flex;align-items:center;padding:8px 12px;border-radius:8px;background:#151515;border:1px solid #262626;gap:8px}
-.it .h{font-size:11px;color:#888}
-.it .h b{color:#eee;font-size:12px}
+body{margin:0;background:#0a0a0a;color:#eee;font-family:-apple-system,sans-serif;font-size:13px;padding:0 0 72px;-webkit-user-select:none;user-select:none}
+.hd{padding:8px 12px;background:rgba(17,17,17,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10;padding-top:calc(8px + env(safe-area-inset-top,0));border-bottom:1px solid #1a1a1a}
+.hd h1{margin:0;font-size:14px;flex:1;letter-spacing:.3px}
+#st{font-size:10px;padding:3px 8px;border-radius:16px;border:1px solid #333;color:#888;transition:.2s}
+#st.on{color:#0f9;border-color:#0f9;background:rgba(0,255,153,.05)}
+#st.wn{color:#fc0;border-color:#fc0;background:rgba(255,204,0,.05)}
+#st.er{color:#f57;border-color:#f57;background:rgba(255,85,119,.05)}
+main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
+.cd{background:linear-gradient(180deg,#161616,#131313);border:1px solid #262626;border-radius:10px;padding:12px;box-shadow:0 2px 12px -6px rgba(0,0,0,.6)}
+.rw{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#888}
+#dg{font-size:42px;font-weight:800;letter-spacing:6px;margin:10px 0 8px;color:#0f9;min-height:50px;word-break:break-all;line-height:1.1;text-align:center;text-shadow:0 0 24px rgba(0,255,153,.28)}
+#dg.em{color:#2a2a2a;text-shadow:none}
+.pi{text-align:center;font-family:monospace;font-size:12px;color:#0f9;letter-spacing:1.5px;margin-bottom:2px}
+.mi{font-size:11px;color:#888;font-variant-numeric:tabular-nums;text-align:center;margin-top:4px;padding-top:6px;border-top:1px dashed #222}
+.mi b{color:#eee;font-weight:600}
+.ls{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.it{display:flex;align-items:center;padding:7px 10px;border-radius:7px;background:#151515;border:1px solid #262626;gap:8px}
+.it .left{display:flex;flex-direction:column;gap:1px;min-width:0}
+.it .pid{font-family:monospace;font-size:11px;color:#0f9;letter-spacing:1px;white-space:nowrap}
+.it .pid i{font-style:normal;color:#666;font-size:9.5px;margin-left:1px}
+.it .h{font-size:9.5px;color:#666}
 .it .sp{flex:1}
-.it .n{font-size:18px;font-weight:800;color:#0f9;letter-spacing:2px}
-.ep{text-align:center;color:#666;font-size:12px;padding:18px;border:1px dashed #333;border-radius:8px}
-.sg{display:inline-flex;padding:3px;border-radius:20px;background:#000;border:1px solid #333}
-.sg button{border:none;background:transparent;color:#888;font-size:11px;padding:5px 12px;border-radius:20px;cursor:pointer}
+.it .n{font-size:17px;font-weight:800;color:#0f9;letter-spacing:3px;white-space:nowrap}
+.ep{text-align:center;color:#666;font-size:11.5px;padding:16px;border:1px dashed #2a2a2a;border-radius:8px}
+.sg{display:inline-flex;padding:2px;border-radius:16px;background:#000;border:1px solid #333}
+.sg button{border:none;background:transparent;color:#888;font-size:10.5px;padding:4px 10px;border-radius:16px;cursor:pointer}
 .sg button.on{color:#000;background:#0f9}
-.rr{display:flex;align-items:center;gap:8px;margin-top:8px}
-.rr .ix{font-size:11px;color:#888;width:50px}
-.rv{flex:1;padding:8px 10px;border-radius:6px;border:1px solid #333;background:#000;font-family:monospace;letter-spacing:2px}
-.rv.fr{border-color:#0f9;color:#0f9}
-.kf{margin-top:12px;padding:14px;border-radius:8px;background:#000;text-align:center}
-.kn{font-size:34px;font-weight:800;color:#0f9;letter-spacing:4px;word-break:break-all}
-.kc{margin-top:8px;font-size:12px;color:#888}
+.kf{margin-top:4px;padding:14px 8px 10px;border-radius:8px;background:radial-gradient(ellipse at center,rgba(0,255,153,.06),transparent 70%),#000;text-align:center;border:1px solid #1c1c1c}
+.kn{font-size:30px;font-weight:800;color:#0f9;letter-spacing:5px;word-break:break-all;line-height:1.2;text-shadow:0 0 18px rgba(0,255,153,.2)}
+.kc{margin-top:6px;font-size:11px;color:#888}
 .kc.ok{color:#0f9}
 .kc.bd{color:#f57}
-.bt{font-size:11px;color:#666;margin-top:4px}
-.btn{width:100%;height:48px;border-radius:10px;border:none;cursor:pointer;font-size:15px;font-weight:700;color:#000;background:#0f9}
-.btn.stop{color:#fff;background:#f57}
-.btn:disabled{opacity:.5}
-.btn.sm{height:38px;font-size:12px}
-.btn.gh{background:#1a1a1a;color:#eee;border:1px solid #333}
-.dk{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;background:#111;border-top:1px solid #262626}
+.kfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.btn{width:100%;height:44px;border-radius:9px;border:none;cursor:pointer;font-size:14px;font-weight:700;color:#000;background:linear-gradient(180deg,#0f9,#0c9);box-shadow:0 2px 10px -3px rgba(0,255,153,.4)}
+.btn.stop{color:#fff;background:linear-gradient(180deg,#f57,#e44);box-shadow:0 2px 10px -3px rgba(255,85,119,.4)}
+.btn:disabled{opacity:.5;box-shadow:none}
+.btn.sm{height:32px;font-size:12px;border-radius:7px}
+.btn.gh{background:#1a1a1a;color:#eee;border:1px solid #333;width:auto;padding:0 14px;box-shadow:none}
+.dk{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0));background:rgba(17,17,17,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #1a1a1a}
 .di{max-width:600px;margin:0 auto}
-.ts{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#222;padding:8px 14px;border-radius:6px;font-size:12px;opacity:0;transition:.2s;z-index:40;max-width:80vw;text-align:center}
+.ts{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:#222;padding:7px 14px;border-radius:6px;font-size:11.5px;opacity:0;transition:.2s;z-index:40;max-width:80vw;text-align:center;border:1px solid #333}
 .ts.on{opacity:1}
-.sk{margin-top:8px;padding:6px 10px;border-radius:6px;font-size:11px;color:#fc0;background:#2a2200;text-align:center}
-.lk{font-size:12px;background:none;border:none;color:#09f;padding:4px;cursor:pointer}
+.sk{margin-top:6px;padding:5px 8px;border-radius:5px;font-size:10.5px;color:#fc0;background:rgba(255,204,0,.08);text-align:center;border:1px solid rgba(255,204,0,.15)}
+.lk{font-size:11px;background:none;border:none;color:#09f;padding:3px;cursor:pointer}
 #cp2{font-variant-numeric:tabular-nums}
+.hit{padding:8px 10px;border-radius:7px;background:#151515;border:1px solid #262626;display:flex;flex-direction:column;gap:5px}
+.hit .top{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#888}
+.hit .top .pid{color:#0f9;font-family:monospace;letter-spacing:1px;font-size:10.5px}
+.hit .top .sp{flex:1}
+.hit .res{font-size:12px;font-weight:800;padding:2px 12px;border-radius:5px;letter-spacing:1px}
+.hit .res.g{color:#0f9;background:rgba(0,255,153,.12);box-shadow:inset 0 0 0 1px rgba(0,255,153,.25)}
+.hit .res.r{color:#f57;background:rgba(255,85,119,.12);box-shadow:inset 0 0 0 1px rgba(255,85,119,.25)}
+.hit .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:5px;border-top:1px dashed #222}
+.hit .col{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.hit .col .lb{font-size:9.5px;color:#666;letter-spacing:.5px;white-space:nowrap}
+.hit .col .lb.p{font-family:monospace;color:#0f9;letter-spacing:.8px}
+.hit .col .vv{font-family:monospace;font-size:12.5px;letter-spacing:2px;font-weight:600;white-space:nowrap}
+.hit .col.k .vv{color:#fc0}
+.hit .col.o .vv{color:#0f9}
 </style>
 </head>
 <body>
 <div class="hd"><h1>波场定时取数</h1><div id="st"><span id="sx">待机</span></div></div>
 <main>
+
 <div class="cd">
 <div class="rw"><span>当前结果</span><span id="cp2">等待</span></div>
+<div class="pi" id="pi">—期</div>
 <div id="dg" class="em">-----</div>
-<div class="rw"><span>高度 <b id="ht">—</b></span><span id="lu">—</span></div>
-<div class="bt" id="bt">时间 — · 尾数 —</div>
-<div id="hs">等待开始…</div>
-<button class="ib" id="cp">复制哈希</button>
+<div class="mi">高度 <b id="ht">—</b> · 尾数 <b id="ws">—</b> · 更新 <span id="lu">—</span></div>
 </div>
+
+<div class="cd">
+<div class="rw"><span>杀号（稳健优先）</span></div>
+<div id="kr"><div class="ep" style="margin-top:8px">点击开始监听生成</div></div>
+<div class="kfoot">
+  <div class="sg" id="sg"><button data-m="manual" class="on">手动</button><button data-m="auto">自动</button></div>
+  <button class="btn sm gh" id="rg">换一组</button>
+</div>
+<div id="sk" class="sk" hidden>最近3期已更新，点换一组</div>
+</div>
+
 <div class="rw"><span>历史（最近3期，仅03/33秒块）</span><button class="lk" id="cl">清空</button></div>
 <div id="ls" class="ls"><div class="ep">暂无记录</div></div>
-<div class="cd">
-<div class="rw"><span>杀号（稳健优先）</span><div class="sg" id="sg"><button data-m="manual" class="on">手动</button><button data-m="auto">自动</button></div></div>
-<div id="r3"><div class="ep" style="margin-top:12px">点击开始监听生成</div></div>
-<div id="sk" class="sk" hidden>最近3期已更新，点换一组</div>
-<div id="kr"></div>
-<div style="margin-top:10px" id="kac" hidden><button class="btn sm gh" id="rg">换一组</button></div>
-</div>
+
+<div class="rw" style="margin-top:2px"><span>杀号命中（最近10期）</span><button class="lk" id="hcl">清空</button></div>
+<div id="hls" class="ls"><div class="ep">暂无记录，新一期开奖后自动记录</div></div>
+
 </main>
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv9",HM=3;
-let tt=null,run=0,tic=0,fc=0,ch="",cm=null,hl=[],r3=[],km="manual",kr=null,lu=0,nt=0,lp=0,nr=0;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv22",HM=3,HH_MAX=10;
+let tt=null,run=0,tic=0,fc=0,cm=null,hl=[],r3=[],hh=[],km="manual",kr=null,lu=0,nt=0,lp=0,nr=0;
 let cdState='idle';
 
-function sv(){try{localStorage.setItem(SK,JSON.stringify({cm,hl,r3,km,kr,run,lu,nt,lp}))}catch(e){}}
+function sv(){try{localStorage.setItem(SK,JSON.stringify({cm,hl,r3,hh,km,kr,run,lu,nt,lp}))}catch(e){}}
 function ld(){try{const r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch(e){return null}}
 function st(t,x){D("st").className=t;D("sx").textContent=x}
-function toast(x){const t=D("ts");t.textContent=x;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1600)}
+function toast(x){const t=D("ts");t.textContent=x;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1500)}
 function p2(n){return String(n).padStart(2,"0")}
 function ft(ts){if(!ts)return"—";const d=new Date(ts);return p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds())}
-function ul(){D("lu").textContent=lu?"更新 "+ft(lu):"—"}
-function rm(b){const e=D("dg");e.classList.remove("em");e.textContent=b.digits;D("ht").textContent=b.height;D("hs").textContent=b.hash;D("bt").textContent="时间 "+(b.ts?ft(b.ts):"—")+" · 尾数 "+(b.height%10);ch=b.hash}
 
+/* 期号：YYMMDD + 4位序号，从 0000 起，每 30 秒一期 */
+function pid(ts){
+  if(!ts)return "0000000000";
+  const d=new Date(ts);
+  const ymd=String(d.getFullYear()).slice(-2)+p2(d.getMonth()+1)+p2(d.getDate());
+  const sec=d.getHours()*3600+d.getMinutes()*60+d.getSeconds();
+  const idx=Math.floor(sec/30);
+  return ymd+String(idx).padStart(4,"0");
+}
+
+function ul(){D("lu").textContent=lu?ft(lu):"—"}
+
+function rm(b){
+  const e=D("dg");e.classList.remove("em");e.textContent=b.digits;
+  D("ht").textContent=b.height;
+  D("ws").textContent=b.height%10;
+  D("pi").textContent=(b.tg?pid(b.tg):"—")+"期";
+}
 function rh(){
   const l=D("ls");
   if(!hl.length){l.innerHTML='<div class="ep">暂无记录</div>';return}
-  l.innerHTML=hl.map(h=>`<div class="it"><div class="h">高度<br><b>${h.height}</b></div><div class="sp"></div><div class="n">${h.digits}</div></div>`).join("");
+  l.innerHTML=hl.map(h=>`<div class="it">
+    <div class="left">
+      <span class="pid">${h.tg?pid(h.tg):'—'}<i>期</i></span>
+      <span class="h">高度 ${h.height}</span>
+    </div>
+    <div class="sp"></div>
+    <div class="n">${h.digits}</div>
+  </div>`).join("");
 }
-function rr(){
-  const e=D("r3");
-  if(!r3.length){e.innerHTML='<div class="ep" style="margin-top:12px">点击开始监听生成</div>';return}
-  e.innerHTML=r3.map((r,i)=>`<div class="rr"><span class="ix">${i===0?"最新":i===1?"前一期":"前二期"}</span><div class="rv${i===0?" fr":""}">${r.digits.split("").join(" ")}</div></div>`).join("");
+function rhh(){
+  const e=D("hls");
+  if(!hh.length){e.innerHTML='<div class="ep">暂无记录，新一期开奖后自动记录</div>';return}
+  e.innerHTML=hh.map(h=>{
+    const isZhong=h.result==='中';
+    const killsArr=Array.isArray(h.kills)?h.kills.join(" "):"—";
+    const openArr=h.open?String(h.open).split("").join(" "):"—";
+    const pidVal=h.tg?pid(h.tg):"—";
+    return `<div class="hit">
+      <div class="top">
+        <span>高度 ${h.height}</span>
+        <span class="pid">· ${pidVal}期</span>
+        <span class="sp"></span>
+        <span class="res ${isZhong?'g':'r'}">${isZhong?'中':'挂'}</span>
+      </div>
+      <div class="nums">
+        <div class="col k"><span class="lb">杀号</span><span class="vv">${killsArr}</span></div>
+        <div class="col o"><span class="lb p">${pidVal}期</span><span class="vv">${openArr}</span></div>
+      </div>
+    </div>`;
+  }).join("");
 }
 function syncHlR3(){hl=r3.slice(0,HM);rh()}
+
+/* ========== 杀号模式校验 ==========
+   允许：1+1+1+1+1 / 2+1+1+1 / 2+2+1 / 3+1+1
+   禁止：5 / 4+1 / 3+2
+*/
+function patternOK(k){
+  const cnt=new Array(10).fill(0);
+  for(const d of k) cnt[d]++;
+  const s=cnt.filter(c=>c>0).sort((a,b)=>b-a);
+  if(!s.length) return false;
+  if(s[0]>3) return false;
+  if(s[0]===3 && (s[1]||0)>1) return false;
+  return true;
+}
+function getModeStr(k){
+  const cnt=new Array(10).fill(0);
+  for(const d of k) cnt[d]++;
+  const s=cnt.filter(c=>c>0).sort((a,b)=>b-a);
+  return s.join("+");
+}
+
+/* ========== 稳健杀号 ==========
+   每次按权重随机选一种目标模式，保证 5 个不同和带重复的组合都能出现：
+   1+1+1+1+1 40% / 2+1+1+1 30% / 2+2+1 15% / 3+1+1 15%
+   生成后必须精确匹配目标模式，避免跑偏
+*/
+function gn(p){
+  const F=[],freq=new Array(10).fill(0),pf=[];
+  for(let i=0;i<5;i++){
+    F.push(new Set(p.map(x=>x[i])));
+    const a=new Array(10).fill(0);
+    p.forEach(per=>a[per[i]]++);
+    pf.push(a);
+  }
+  p.forEach(per=>per.forEach(d=>freq[d]++));
+
+  // 按权重随机选目标模式
+  const rnd = Math.random()*100;
+  let targetMode;
+  if(rnd < 40) targetMode='1+1+1+1+1';
+  else if(rnd < 70) targetMode='2+1+1+1';
+  else if(rnd < 85) targetMode='2+2+1';
+  else targetMode='3+1+1';
+
+  // 各模式下每个数字的最大使用次数
+  const maxRep = {
+    '1+1+1+1+1':1,
+    '2+1+1+1':2,
+    '2+2+1':2,
+    '3+1+1':3
+  }[targetMode];
+
+  let best=null,bs=-1e9;
+  for(let t=0;t<800;t++){
+    const u=new Array(10).fill(0),r=new Array(5);
+    let ok=1;
+    const order=[0,1,2,3,4].sort(()=>Math.random()-0.5);
+    for(const i of order){
+      const c=[];
+      for(let d=0;d<=9;d++) if(!F[i].has(d)&&u[d]<maxRep) c.push(d);
+      if(!c.length){ok=0;break}
+      c.sort((a,b)=>{
+        const sa=pf[i][a]*100+freq[a]*40+u[a]*120+Math.random()*80;
+        const sb=pf[i][b]*100+freq[b]*40+u[b]*120+Math.random()*80;
+        return sa-sb;
+      });
+      r[i]=c[0]; u[c[0]]++;
+    }
+    if(!ok) continue;
+    if(!patternOK(r)) continue;
+
+    // 必须精确匹配目标模式，防止落回 5 个不同
+    const modeStr=getModeStr(r);
+    if(modeStr!==targetMode) continue;
+
+    const tf=r.reduce((s,d)=>s+freq[d],0);
+    const odd=r.filter(d=>d%2).length;
+    const small=r.filter(d=>d<5).length;
+    let adj=0; for(let i=1;i<5;i++) if(r[i]!==r[i-1]) adj++;
+    const sum=r.reduce((a,b)=>a+b,0);
+
+    const score = -tf*80
+                + (3-Math.abs(odd-2.5))*50
+                + (3-Math.abs(small-2.5))*50
+                + adj*50
+                + Math.max(0,10-Math.abs(sum-22.5)/2)*40
+                + Math.random()*50;
+    if(score>bs){bs=score;best=r}
+  }
+
+  // 目标模式生成失败时，回退到全不同
+  if(!best){
+    for(let t=0;t<400;t++){
+      const u=new Array(10).fill(0),r=new Array(5);
+      let ok=1;
+      const order=[0,1,2,3,4].sort(()=>Math.random()-0.5);
+      for(const i of order){
+        const c=[];
+        for(let d=0;d<=9;d++) if(!F[i].has(d)&&u[d]<1) c.push(d);
+        if(!c.length){ok=0;break}
+        c.sort((a,b)=>{
+          const sa=pf[i][a]*100+freq[a]*40+Math.random()*80;
+          const sb=pf[i][b]*100+freq[b]*40+Math.random()*80;
+          return sa-sb;
+        });
+        r[i]=c[0]; u[c[0]]++;
+      }
+      if(!ok) continue;
+      if(!patternOK(r)) continue;
+      best=r; break;
+    }
+  }
+  return best;
+}
+
+function vl(p,k){
+  const cnt=new Array(10).fill(0);
+  for(const x of k) cnt[x]++;
+  for(let d=0;d<=9;d++){
+    if(cnt[d]>3) return {ok:0,reason:"数字"+d+"重复超过3次"};
+  }
+  const s=cnt.filter(c=>c>0).sort((a,b)=>b-a);
+  if(s[0]===3 && (s[1]||0)>1) return {ok:0,reason:"3+2 模式不允许"};
+  for(let i=0;i<5;i++){
+    const u=new Set(p.map(x=>x[i]));
+    if(u.has(k[i])) return {ok:0,reason:"第"+(i+1)+"位"+k[i]+"冲突"};
+  }
+  return {ok:1};
+}
 
 function rk(k){
   const e=D("kr");
   const ok=k.check&&k.check.ok;
-  let uniq=k.uniq,tf=k.totalFreq;
-  if(typeof uniq!=="number"||typeof tf!=="number"){
-    uniq=new Set(k.kills).size;
-    if(k.periods){const f={};k.periods.forEach(per=>per.forEach(d=>f[d]=(f[d]||0)+1));tf=k.kills.reduce((s,d)=>s+(f[d]||0),0);}
+  let uniq=k.uniq,tf=k.totalFreq,odd=k.odd,small=k.small,ml=k.modeLabel;
+  if(typeof uniq!=="number"){
+    const cnt=new Array(10).fill(0);
+    k.kills.forEach(d=>cnt[d]++);
+    const s=cnt.filter(c=>c>0).sort((a,b)=>b-a);
+    uniq=s.length; ml=s.join("+");
+    odd=k.kills.filter(d=>d%2).length;
+    small=k.kills.filter(d=>d<5).length;
+    if(k.periods){const f={};k.periods.forEach(per=>per.forEach(d=>f[d]=(f[d]||0)+1));tf=k.kills.reduce((sum,d)=>sum+(f[d]||0),0);}
     else tf=0;
   }
-  e.innerHTML=`<div class="kf"><div class="kn">${k.kills.join(" ")}</div><div class="kc ${ok?"ok":"bd"}">${ok?"✓ 校验通过":"✗ "+(k.check&&k.check.reason||"")}</div><div class="kc">唯一 ${uniq}/5 · 近3期总频率 ${tf}（越低越冷、越稳）</div></div>`;
-  D("kac").hidden=false;
+  e.innerHTML=`<div class="kf">
+    <div class="kn">${k.kills.join(" ")}</div>
+    <div class="kc ${ok?"ok":"bd"}">${ok?"✓ 校验通过":"✗ "+(k.check&&k.check.reason||"")}</div>
+    <div class="kc">模式 ${ml||"—"} · 频率 ${tf} · 奇偶 ${odd}:${5-odd} · 大小 ${small}:${5-small}</div>
+  </div>`;
 }
 function uh(){if(!kr||km!=="manual"){D("sk").hidden=true;return}const c=r3.map(r=>r.height).join(","),b=(kr.basedOnHeights||[]).join(",");D("sk").hidden=c===b}
-
-function gn(p){
-  const F=[];
-  for(let i=0;i<5;i++) F.push(new Set(p.map(x=>x[i])));
-  const freq=new Array(10).fill(0);
-  p.forEach(per=>per.forEach(d=>freq[d]++));
-  let best=null,bestScore=-1;
-  for(let a=0;a<300;a++){
-    const used=new Array(10).fill(0),result=new Array(5);
-    let ok=true;
-    const order=[0,1,2,3,4].sort(()=>Math.random()-0.5);
-    for(const i of order){
-      const cands=[];
-      for(let d=0;d<=9;d++) if(!F[i].has(d)&&used[d]<2) cands.push(d);
-      if(!cands.length){ok=false;break}
-      cands.sort((a,b)=>{
-        const sa=freq[a]*100+used[a]*50+Math.random()*10;
-        const sb=freq[b]*100+used[b]*50+Math.random()*10;
-        return sa-sb;
-      });
-      result[i]=cands[0];used[cands[0]]++;
-    }
-    if(!ok)continue;
-    const uniq=new Set(result).size;
-    const tf=result.reduce((s,d)=>s+freq[d],0);
-    const sc=uniq*1000-tf+Math.random();
-    if(sc>bestScore){bestScore=sc;best=result}
-    if(uniq===5&&tf<=5)break;
-  }
-  return best;
-}
-function vl(p,k){
-  const f={};
-  for(const x of k){f[x]=(f[x]||0)+1;if(f[x]>2)return{ok:0,reason:"数字"+x+"重复超过2次"}}
-  for(let i=0;i<5;i++){const u=new Set(p.map(x=>x[i]));if(u.has(k[i]))return{ok:0,reason:"第"+(i+1)+"位"+k[i]+"冲突"}}
-  return{ok:1};
-}
 function dg(){
   if(r3.length<3)return;
   const p=r3.map(r=>r.digits.split("").map(Number));
   const k=gn(p);
-  if(!k){D("kr").innerHTML='<div class="kc bd" style="margin-top:12px">无法生成</div>';return}
+  if(!k){D("kr").innerHTML='<div class="kf"><div class="kc bd">无法生成</div></div>';return}
   const freq={};p.forEach(per=>per.forEach(d=>freq[d]=(freq[d]||0)+1));
-  const uniq=new Set(k).size;
-  const tf=k.reduce((s,d)=>s+(freq[d]||0),0);
-  kr={kills:k,periods:p,basedOnHeights:r3.map(r=>r.height),check:vl(p,k),generatedAt:Date.now(),uniq,totalFreq:tf};
+  const cnt=new Array(10).fill(0);
+  k.forEach(d=>cnt[d]++);
+  const s=cnt.filter(c=>c>0).sort((a,b)=>b-a);
+  kr={kills:k,periods:p,basedOnHeights:r3.map(r=>r.height),check:vl(p,k),generatedAt:Date.now(),
+      uniq:s.length,totalFreq:k.reduce((sum,d)=>sum+(freq[d]||0),0),
+      odd:k.filter(d=>d%2).length,small:k.filter(d=>d<5).length,
+      modeLabel:s.join("+")};
   rk(kr);uh();sv();
 }
 
+/* ========== 命中判定 ========== */
+function addHit(blk, kills){
+  if(!kills || kills.length!==5 || !blk.tg) return;
+  const key=pid(blk.tg);
+  if(hh.some(x=>pid(x.tg)===key)) return;
+  let gua=false;
+  for(let i=0;i<5;i++){
+    if(String(kills[i])===String(blk.digits[i])){gua=true;break}
+  }
+  hh.unshift({tg:blk.tg,height:blk.height,kills:[...kills],open:blk.digits,result:gua?'挂':'中'});
+  if(hh.length>HH_MAX) hh.length=HH_MAX;
+  rhh();
+}
+
+/* ========== 网络 ========== */
 async function post(p,b){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
-  try{
-    const r=await fetch(API+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),signal:c.signal});
-    if(!r.ok)throw new Error(r.status);
-    return await r.json();
-  }finally{clearTimeout(t)}
+  try{const r=await fetch(API+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}
 }
 function l5(s){const a=[];for(let i=s.length-1;i>=0;i--){const c=s[i];if(c>="0"&&c<="9"){a.push(c);if(a.length===5)break}}return a.reverse().join("").padStart(5,"0")}
 async function fb(h){const b=await post("/wallet/getblockbynum",{num:h});return{height:h,hash:b.blockID,digits:l5(b.blockID),ts:Number(b.block_header.raw_data.timestamp)}}
+async function nb(){const n=await post("/wallet/getnowblock",{});return{height:n.block_header.raw_data.number,ts:Number(n.block_header.raw_data.timestamp)}}
 
-function findTgBetween(olderTs,newerTs){
-  if(!olderTs||!newerTs||newerTs<=olderTs)return null;
-  const cur=new Date(newerTs);
-  const sec=cur.getSeconds();
-  const ms=cur.getMilliseconds();
-  let offset;
-  if(sec>33) offset=sec-33+ms/1000;
-  else if(sec>=3) offset=sec-3+ms/1000;
-  else offset=sec+27+ms/1000;
-  const tg=newerTs-offset*1000;
-  if(tg>olderTs)return tg;
-  return null;
-}
-
-async function initRecentWinners(){
-  const n=await post("/wallet/getnowblock",{});
-  let h=n.block_header.raw_data.number;
-  const winners=[];
-  let newer=null;
-  const maxScan=60;
-  for(let i=0;i<maxScan;i++){
+async function findWinnerAt(tg,curH){
+  let h=curH,win=null;
+  for(let i=0;i<40;i++){
+    if(h<1) break;
     let b;
-    try{b=await fb(h)}catch(e){break}
-    if(newer){
-      const tg=findTgBetween(b.ts,newer.ts);
-      if(tg){
-        winners.push({...newer,tg});
-        if(winners.length>=3)break;
-      }
+    try{ b=await fb(h) }catch(e){ break }
+    if(b.ts<tg) break;
+    win=b; h--;
+  }
+  return win;
+}
+async function collectWinners(beforeTs,count){
+  const now=Date.now();
+  const d=new Date(now); d.setSeconds(0,0);
+  const base=d.getTime();
+  const tgs=[];
+  const maxMin=Math.ceil(count)+6;
+  for(let m=0;m<maxMin;m++){
+    const mb=base-m*60000;
+    const t33=mb+33000, t03=mb+3000;
+    if(t33<now-800 && t33<beforeTs) tgs.push(t33);
+    if(t03<now-800 && t03<beforeTs) tgs.push(t03);
+  }
+  tgs.sort((a,b)=>b-a);
+  const winners=[];
+  if(!tgs.length) return winners;
+  let cur;
+  try{ cur=await nb() }catch(e){ return winners }
+  let curH=cur.height;
+  for(const tg of tgs){
+    if(winners.length>=count) break;
+    const win=await findWinnerAt(tg,curH);
+    if(win){
+      win.tg=tg;
+      winners.push(win);
+      curH=win.height-1;
+      if(curH<1) break;
     }
-    newer=b;
-    h--;
-    if(h<1)break;
   }
   return winners;
 }
 
+/* ========== 调度 ========== */
 function ms(x){fc=0;lu=Date.now();ul();st("on",x||"监听中")}
 function mf(){fc++;st(fc<3?"wn":"er",fc<3?"重连中…":"网络异常")}
-function nT(){
-  const now=Date.now(),d=new Date(now);d.setSeconds(0,0);
-  const b=d.getTime();
-  for(const t of[b+3000,b+33000,b+63000])if(t-now>=50)return t;
-  return b+63000;
-}
-
+function nT(){const now=Date.now(),d=new Date(now);d.setSeconds(0,0);const b=d.getTime();for(const t of[b+3000,b+33000,b+63000])if(t-now>=50)return t;return b+63000}
 function sN(){
   if(!run||tic)return;
   clearTimeout(tt);
   const now=Date.now();
-  if(nt&&now>nt+500&&lp<nt){
-    cdState='fetch';
-    D("cp2").textContent="补采 "+ft(nt);
-    tt=setTimeout(oTR,50);
-    return;
-  }
-  nt=nT();
-  cdState='wait';
+  if(nt&&now>nt+500&&lp<nt){cdState='fetch';D("cp2").textContent="补采 "+ft(nt);tt=setTimeout(oTR,50);return}
+  nt=nT();cdState='wait';
   tt=setTimeout(oTR,Math.max(100,nt-now+80));
 }
-
 async function oTR(){
   if(!run||tic)return;
-  const tg=nt;
-  if(!tg){sN();return}
-  tic=1;
-  let rt=0;
-  const wd=setTimeout(()=>{
-    if(tic){console.warn("watchdog");tic=0;if(run)sN()}
-  },25000);
+  const tg=nt; if(!tg){sN();return}
+  tic=1; let rt=0;
+  const wd=setTimeout(()=>{if(tic){tic=0;if(run)sN()}},25000);
   try{
     let n=null;
-    for(let i=0;i<18;i++){
-      try{
-        const r=await post("/wallet/getnowblock",{});
-        n={height:r.block_header.raw_data.number,ts:Number(r.block_header.raw_data.timestamp)};
-      }catch(e){n=null}
-      if(n&&n.ts>=tg)break;
+    for(let i=0;i<20;i++){
+      try{const r=await post("/wallet/getnowblock",{});n={height:r.block_header.raw_data.number,ts:Number(r.block_header.raw_data.timestamp)}}catch(e){n=null}
+      if(n&&n.ts>=tg) break;
       cdState='block';
-      await new Promise(r=>setTimeout(r,350));
+      await new Promise(r=>setTimeout(r,300));
     }
     if(!n||n.ts<tg){rt=1}
     else{
       let h=n.height,win=null;
-      for(let i=0;i<25;i++){
+      for(let i=0;i<30;i++){
+        if(h<1)break;
         let b;
         try{b=await fb(h)}catch(e){break}
         if(!b||b.ts<tg)break;
-        win=b;h--;
-        if(h<1)break;
+        win=b; h--;
       }
       if(!win){rt=1}
       else{
         win.tg=tg;
-        lp=tg;
-        cm=win;
-        rm(win);
-        r3=[win,...r3.filter(x=>x.height!==win.height&&x.tg!==win.tg)].slice(0,3);
+        lp=tg; cm=win; rm(win);
+        if(kr&&kr.kills&&kr.kills.length===5) addHit(win,kr.kills);
+        r3=[win,...r3.filter(x=>x.tg!==tg)].slice(0,3);
         syncHlR3();
-        rr();
         if(km==="auto")dg();else uh();
-        ms("监听中");sv();nt=0;
-        cdState='done';
-        D("cp2").textContent="已更新 "+ft(Date.now());
+        ms("监听中"); sv(); nt=0;
+        cdState='done'; D("cp2").textContent="已更新 "+ft(Date.now());
       }
     }
   }catch(e){mf();rt=1}
   finally{
-    clearTimeout(wd);
-    tic=0;
+    clearTimeout(wd); tic=0;
     if(run){
       if(nr){nr=0;sN();return}
       if(rt){const d=Math.min(600*Math.pow(1.5,Math.max(0,fc-1)),5000);tt=setTimeout(oTR,d)}
@@ -296,91 +456,74 @@ async function oTR(){
   }
 }
 
+/* ========== 启停 ========== */
 async function start(){
   if(run)return;
-  run=1;fc=0;sv();
-  D("tg").disabled=true;D("tg").textContent="连接中…";st("on","连接中…");
-  
+  run=1; fc=0; sv();
+  D("tg").disabled=true; D("tg").textContent="连接中…"; st("on","连接中…");
   if(cm)rm(cm);
   if(hl.length)rh();
-  if(r3.length)rr();
-  if(kr){rk(kr);uh()}
-  
+  if(hh.length)rhh();
+  if(kr)rk(kr);
   cdState='init';
   D("cp2").textContent="加载最近获胜区块...";
   try{
-    const winners=await initRecentWinners();
-    if(winners.length>0){
+    const winners=await collectWinners(Date.now(), 3);
+    if(winners.length){
       r3=winners.slice(0,3);
       syncHlR3();
-      rr();
-      cm=r3[0];
-      rm(cm);
+      cm=r3[0]; rm(cm);
     }
   }catch(e){}
-  
   if(r3.length>=3){
     if(!kr)dg();
     else{rk(kr);uh()}
   }
-  
   D("tg").disabled=false;
   D("tg").textContent="停止监听";
   D("tg").classList.add("stop");
-  st("on","监听中");sv();
+  st("on","监听中"); sv();
   sN();
 }
-
 function stop(){
-  run=0;clearTimeout(tt);tt=null;
+  run=0; clearTimeout(tt); tt=null;
   cdState='idle';
   D("cp2").textContent="已暂停";
   D("tg").textContent="开始监听";
   D("tg").classList.remove("stop");
-  st("","已暂停");sv();
+  st("","已暂停"); sv();
 }
-
 function rs(s){
   if(s.cm&&s.cm.tg){cm=s.cm;rm(s.cm)}
-  hl=Array.isArray(s.hl)?s.hl.filter(x=>x.tg).slice(0,HM):[];
-  rh();
+  hl=Array.isArray(s.hl)?s.hl.filter(x=>x.tg).slice(0,HM):[]; rh();
   r3=Array.isArray(s.r3)?s.r3.filter(x=>x.tg).slice(0,3):[];
-  rr();
+  hh=Array.isArray(s.hh)?s.hh.slice(0,HH_MAX).map(x=>{
+    if(x.result) return x;
+    const r=(typeof x.hit==="number"&&x.hit>=5)?'中':'挂';
+    return {tg:x.tg,height:x.height,kills:x.kills||[],open:x.open||'',result:r};
+  }):[];
+  rhh();
   if(s.kr){kr=s.kr;rk(kr)}
   km=s.km==="auto"?"auto":"manual";
   [...D("sg").children].forEach(b=>b.classList.toggle("on",b.dataset.m===km));
-  ch=s.cm?s.cm.hash:"";
-  lu=Number(s.lu)||0;
-  nt=Number(s.nt)||0;
-  lp=Number(s.lp)||0;
+  lu=Number(s.lu)||0; nt=Number(s.nt)||0; lp=Number(s.lp)||0;
   ul();uh();
 }
 
+/* ========== 交互 ========== */
 D("tg").onclick=()=>run?stop():start();
-D("cp").onclick=async()=>{
-  if(!ch)return toast("无哈希");
-  try{await navigator.clipboard.writeText(ch);toast("已复制")}
-  catch{
-    const t=document.createElement("textarea");
-    t.value=ch;document.body.appendChild(t);t.select();
-    document.execCommand("copy");t.remove();toast("已复制");
-  }
-};
 D("cl").onclick=()=>{hl=[];rh();sv();toast("已清空")};
+D("hcl").onclick=()=>{hh=[];rhh();sv();toast("已清空")};
 D("sg").addEventListener("click",e=>{
-  const b=e.target.closest("button[data-m]");
-  if(!b)return;
-  const m=b.dataset.m;
-  if(m===km)return;
-  km=m;
-  [...D("sg").children].forEach(x=>x.classList.toggle("on",x.dataset.m===m));
-  if(m==="auto"){D("sk").hidden=true;if(r3.length>=3)dg();toast("自动模式")}
-  else{uh();toast("手动模式")}
+  const b=e.target.closest("button[data-m]");if(!b)return;
+  const m=b.dataset.m;if(m===km)return;
+  km=m;[...D("sg").children].forEach(x=>x.classList.toggle("on",x.dataset.m===m));
+  if(m==="auto"){D("sk").hidden=true;if(r3.length>=3)dg();toast("自动模式")}else{uh();toast("手动模式")}
   sv();
 });
 D("rg").onclick=()=>{if(r3.length<3)return toast("等待数据…");dg();toast("已重新杀号")};
 
-/* 倒计时实时刷新：每 200ms 更新一次 */
+/* ========== 倒计时 & 心跳 ========== */
 setInterval(()=>{
   if(!run)return;
   if(cdState==='wait'&&nt){
@@ -391,18 +534,12 @@ setInterval(()=>{
     D("cp2").textContent='等待区块 '+waited+'s';
   }
 },200);
-
 setInterval(()=>{
   if(!run||tic)return;
   const now=Date.now();
-  if(nt&&now>=nt+500&&lp<nt){
-    clearTimeout(tt);
-    tt=setTimeout(oTR,50);
-  }else if(!nt){
-    sN();
-  }
+  if(nt&&now>=nt+500&&lp<nt){clearTimeout(tt);tt=setTimeout(oTR,50)}
+  else if(!nt){sN()}
 },1000);
-
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden&&run){
     if(tic){nr=1;return}
@@ -412,10 +549,7 @@ document.addEventListener("visibilitychange",()=>{
     else sN();
   }
 });
-
-window.addEventListener("online",()=>{
-  if(run){fc=0;st("on","网络恢复");nr=1;if(!tic)sN()}
-});
+window.addEventListener("online",()=>{if(run){fc=0;st("on","网络恢复");nr=1;if(!tic)sN()}});
 
 (function(){
   const s=ld();
