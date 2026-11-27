@@ -33,11 +33,10 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .sg button{border:none;background:transparent;color:#888;font-size:10.5px;padding:4px 10px;border-radius:16px;cursor:pointer}
 .sg button.on{color:#000;background:#0f9}
 .kf{margin-top:4px;padding:14px 8px 10px;border-radius:8px;background:radial-gradient(ellipse at center,rgba(0,255,153,.06),transparent 70%),#000;text-align:center;border:1px solid #1c1c1c}
-.kn{font-size:30px;font-weight:800;color:#0f9;letter-spacing:5px;word-break:break-all;line-height:1.2;text-shadow:0 0 18px rgba(0,255,153,.2)}
-.kc{margin-top:6px;font-size:11px;color:#888}
-.kc.ok{color:#0f9}
-.kc.bd{color:#f57}
-.kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.knrow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap}
+.kpid{font-family:monospace;font-size:11px;color:#666;letter-spacing:.5px;padding:2px 7px;border:1px solid #333;border-radius:4px;background:#0a0a0a;white-space:nowrap;flex-shrink:0}
+.kn{font-size:28px;font-weight:800;color:#0f9;letter-spacing:4px;word-break:break-all;line-height:1.2;text-shadow:0 0 18px rgba(0,255,153,.2);white-space:nowrap}
+.kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
 .kcell{background:#0f0f0f;border:1px solid #1e1e1e;border-radius:5px;padding:4px 2px;text-align:center}
 .kcell .kl{font-size:9px;color:#666}
 .kcell .kv{font-size:12px;font-weight:700;color:#ccc}
@@ -79,17 +78,31 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .hit .col.o .vv{color:#0f9}
 .more{width:100%;height:36px;border-radius:7px;border:1px dashed #333;background:transparent;color:#888;font-size:11.5px;cursor:pointer;margin-top:6px}
 .more:active{background:#151515}
-.stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px}
-.stat .item{background:#0f0f0f;border:1px solid #1e1e1e;border-radius:6px;padding:8px 6px;text-align:center}
-.stat .item .lbl{font-size:9.5px;color:#666;margin-bottom:3px}
-.stat .item .val{font-size:14px;font-weight:700;color:#ccc;font-variant-numeric:tabular-nums}
-.stat .item .rate{font-size:10px;margin-top:2px;color:#888;font-variant-numeric:tabular-nums}
-.stat .item.beat .rate{color:#0f9}
-.stat .item.lose .rate{color:#f57}
-.stat .item.baseline{background:#0c0c0c;border-style:dashed}
-.stat .item.baseline .val{color:#666;font-size:11px}
-.trend{display:flex;gap:2px;height:36px;align-items:flex-end;margin-top:10px;padding:4px 2px;background:#0c0c0c;border-radius:6px;border:1px solid #1e1e1e}
-.trend .bar{flex:1;min-width:2px;border-radius:1px;transition:height .2s}
+/* 实盘统计 */
+.stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
+.stat .item{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:8px;padding:12px 4px 10px;text-align:center;position:relative}
+.stat .item .lbl{font-size:10px;color:#666;margin-bottom:6px;letter-spacing:.5px}
+.stat .item .big{font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.stat .item .small{font-size:10.5px;color:#666;margin-top:6px}
+.stat .item .delta{font-size:10px;margin-top:4px;font-variant-numeric:tabular-nums;font-weight:600}
+.stat .item.beat{border-color:rgba(0,255,153,.25);background:rgba(0,255,153,.02)}
+.stat .item.beat .big{color:#0f9}
+.stat .item.beat .delta{color:#0f9}
+.stat .item.lose{border-color:rgba(255,85,119,.25);background:rgba(255,85,119,.02)}
+.stat .item.lose .big{color:#f57}
+.stat .item.lose .delta{color:#f57}
+.stat .item.neutral .big{color:#aaa}
+.stat .item.neutral .delta{color:#888}
+.stat .item.baseline{border-style:dashed;background:#0a0a0a}
+.stat .item.baseline .big{color:#888;font-size:18px;line-height:24px}
+.stat .item.baseline .delta{color:#555}
+.trendwrap{margin-top:12px;padding-top:10px;border-top:1px dashed #222}
+.trendhd{font-size:10px;color:#666;text-align:center;margin-bottom:6px;letter-spacing:.5px}
+.trend{display:flex;gap:2px;height:40px;align-items:flex-end;padding:4px 2px;background:#0c0c0c;border-radius:6px;border:1px solid #1e1e1e}
+.trend .bar{flex:1;min-width:2px;border-radius:1px;transition:height .2s;position:relative}
+.trend .bar.g{background:#0f9;opacity:.75}
+.trend .bar.r{background:#f57;opacity:.7}
+.trend .bar.mid{background:#333}
 </style>
 </head>
 <body>
@@ -104,7 +117,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </div>
 
 <div class="cd">
-<div class="rw"><span>杀号（自动 · 冷/热/随机三模综合）</span></div>
+<div class="rw"><span>杀号（自动 · 冷/热/随机三模综合 · 10期回测）</span></div>
 <div id="kr"><div class="ep" style="margin-top:8px">点击开始监听自动生成</div></div>
 <div class="kfoot">
   <div class="sg" id="sg"><button data-m="auto" class="on">自动</button><button data-m="manual">手动</button></div>
@@ -116,21 +129,22 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="cd">
 <div class="rw"><span>实盘统计 vs 基线 59.05%</span></div>
 <div id="stat"></div>
-<div class="trend" id="trend"></div>
+<div class="trendwrap">
+  <div class="trendhd">近30期走势（绿色=中，红色=挂）</div>
+  <div class="trend" id="trend"></div>
+</div>
 </div>
 
-<div class="rw" style="margin-top:2px"><span>杀号命中 <span id="hitCount">(0/30)</span></span><div class="bd"><button class="lk" id="exp">导出</button><button class="lk" id="imp">导入</button><button class="lk" id="hcl">清空</button></div></div>
+<div class="rw" style="margin-top:2px"><span>杀号命中 <span id="hitCount">(0/10)</span></span><div class="bd"><button class="lk" id="exp">导出</button><button class="lk" id="imp">导入</button><button class="lk" id="hcl">清空</button></div></div>
 <div id="hls" class="ls"><div class="ep">暂无记录</div></div>
-<button class="more" id="moreHits" hidden>展开更多</button>
 
 </main>
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv33",HIT_MAX=30,HIT_SHOW=10,HIST_MAX=100,BASE=0.5905,BACKTEST_WIN=10;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv34",HIT_MAX=10,HIST_MAX=100,BASE=0.5905,BACKTEST_WIN=10;
 let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,nt=0,lp=0,nr=0;
-let consecGua=0,showAllHits=false,cdState='idle',backfilling=false;
-let recentKills=[];
+let consecGua=0,cdState='idle',backfilling=false,recentKills=[];
 
 function sv(){try{localStorage.setItem(SK,JSON.stringify({cm,hist100,hh,km,kr,run,lu,nt,lp,consecGua}))}catch(e){}}
 function ld(){try{const r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch(e){return null}}
@@ -152,13 +166,16 @@ function rm(b){
   D("ht").textContent=b.height;D("ws").textContent=b.height%10;
   D("pi").textContent=(b.tg?pid(b.tg):"—")+"期";
 }
+function nextPid(){
+  if(cm && cm.tg) return pid(cm.tg + 30000);
+  return pid(Date.now());
+}
 
 function rhh(){
   const e=D("hls");
   D("hitCount").textContent=`(${hh.length}/${HIT_MAX})`;
-  if(!hh.length){e.innerHTML='<div class="ep">暂无记录</div>';D("moreHits").hidden=true;return}
-  const show=showAllHits?hh.length:Math.min(HIT_SHOW,hh.length);
-  e.innerHTML=hh.slice(0,show).map(h=>{
+  if(!hh.length){e.innerHTML='<div class="ep">暂无记录</div>';return}
+  e.innerHTML=hh.map(h=>{
     const isZ=h.result==='中';
     const kArr=Array.isArray(h.kills)?h.kills.join(" "):"—";
     const oArr=h.open?String(h.open).split("").join(" "):"—";
@@ -172,14 +189,13 @@ function rhh(){
       </div>
     </div>`;
   }).join("");
-  D("moreHits").hidden=hh.length<=HIT_SHOW;
-  D("moreHits").textContent=showAllHits?'收起':`展开更多（${hh.length-HIT_SHOW}期）`;
 }
 function syncHist(){
   hist100.sort((a,b)=>b.tg-a.tg);
   if(hist100.length>HIST_MAX) hist100.length=HIST_MAX;
 }
 
+/* ========== 实盘统计 ========== */
 function renderStats(){
   const r10=hh.slice(0,10),r30=hh.slice(0,30);
   const calc=arr=>{
@@ -187,30 +203,48 @@ function renderStats(){
     return {n:arr.length,z,m:arr.length-z,rate:arr.length?z/arr.length:0};
   };
   const s10=calc(r10),s30=calc(r30);
-  const cls=s=>s.n<5?'':(s.rate>=BASE?'beat':'lose');
-  D("stat").innerHTML=`
-    <div class="item ${cls(s10)}">
-      <div class="lbl">近10期</div>
-      <div class="val">中${s10.z}挂${s10.m}</div>
-      <div class="rate">${s10.n?(s10.rate*100).toFixed(0):'--'}%</div>
-    </div>
-    <div class="item ${cls(s30)}">
-      <div class="lbl">近30期</div>
-      <div class="val">中${s30.z}挂${s30.m}</div>
-      <div class="rate">${s30.n?(s30.rate*100).toFixed(0):'--'}%</div>
-    </div>
-    <div class="item baseline">
+
+  const renderCell=(title,s)=>{
+    if(s.n<3){
+      return `<div class="item neutral">
+        <div class="lbl">${title}</div>
+        <div class="big">--</div>
+        <div class="small">${s.n?`中${s.z}挂${s.m}`:'暂无'}</div>
+        <div class="delta">样本不足</div>
+      </div>`;
+    }
+    const pct=s.rate*100;
+    const diff=pct-BASE*100;
+    const sign=diff>=0?'+':'';
+    const cls=diff>=0?'beat':'lose';
+    return `<div class="item ${cls}">
+      <div class="lbl">${title}</div>
+      <div class="big">${pct.toFixed(1)}%</div>
+      <div class="small">中${s.z}挂${s.m}</div>
+      <div class="delta">${sign}${diff.toFixed(1)}%</div>
+    </div>`;
+  };
+
+  D("stat").innerHTML=
+    renderCell('近10期',s10)+
+    renderCell('近30期',s30)+
+    `<div class="item baseline">
       <div class="lbl">随机基线</div>
-      <div class="val">59.05%</div>
-      <div class="rate">参考</div>
-    </div>
-  `;
+      <div class="big">59.05%</div>
+      <div class="small">理论值</div>
+      <div class="delta">参考</div>
+    </div>`;
+
   const trend=hh.slice(0,30).reverse();
-  D("trend").innerHTML=trend.map(h=>{
-    const ht=h.result==='中'?28:10;
-    const col=h.result==='中'?'#0f9':'#f57';
-    return `<div class="bar" style="height:${ht}px;background:${col};opacity:.7"></div>`;
-  }).join("") || '<div style="flex:1;text-align:center;color:#444;font-size:10px;align-self:center">暂无记录</div>';
+  if(!trend.length){
+    D("trend").innerHTML='<div style="flex:1;text-align:center;color:#444;font-size:10px;align-self:center">暂无记录</div>';
+  }else{
+    D("trend").innerHTML=trend.map(h=>{
+      const ht=h.result==='中'?34:12;
+      const cls=h.result==='中'?'g':'r';
+      return `<div class="bar ${cls}" style="height:${ht}px"></div>`;
+    }).join("");
+  }
 }
 
 function modeOf(k){
@@ -281,8 +315,6 @@ function backtest(kills,hist){
   });
   return {hit,miss,rate:hit/hist.length};
 }
-
-/* 回测统一使用最近 10 期 */
 function backtestMulti(kills,hist){
   const n=Math.min(BACKTEST_WIN,hist.length);
   if(n<=0) return 0;
@@ -373,13 +405,6 @@ function genRandomKill(F,targetMode){
   return null;
 }
 
-/* ========== 三模综合评分 ==========
-   1) 冷号、热号、随机 三组都生成
-   2) 三组都用最近 10 期回测拿中率
-   3) 三组综合评分 = 10期回测中率 × 模式权重
-      冷号 × 1.00  ·  热号 × (连挂≥3:1.35 / ≥2:1.20 / 其他:1.00)  ·  随机 × 0.95
-   4) 按综合评分加权随机选一组（分高概率大，分低也有机会）
-*/
 function genKillFull(hist){
   if(hist.length<3) return null;
   const src=hist.slice(0,100);
@@ -427,11 +452,12 @@ function genKillFull(hist){
   return pick;
 }
 
+/* 杀号展示：期号在杀号数字前面，去掉"校验通过" */
 function rk(){
   const e=D("kr");
   if(!kr||!kr.kills){e.innerHTML='<div class="ep" style="margin-top:8px">点击开始监听自动生成</div>';return}
-  const ok=kr.check&&kr.check.ok;
   const k=kr.kills;
+  const np=nextPid();
   const sumV=k.reduce((a,b)=>a+b,0);
   const spanV=Math.max(...k)-Math.min(...k);
   const odd=k.filter(d=>d%2).length;
@@ -446,8 +472,10 @@ function rk(){
   const rate10=(bt.rate*100).toFixed(0);
 
   e.innerHTML=`<div class="kf">
-    <div class="kn">${k.join(" ")}</div>
-    <div class="kc ${ok?'ok':'bd'}">${ok?'✓ 校验通过':'✗ '+(kr.check&&kr.check.reason||'')}</div>
+    <div class="knrow">
+      <span class="kpid">${np}期</span>
+      <span class="kn">${k.join(" ")}</span>
+    </div>
     <div class="kgrid">
       <div class="kcell"><div class="kl">和值</div><div class="kv">${sumV}</div></div>
       <div class="kcell"><div class="kl">跨度</div><div class="kv">${spanV}</div></div>
@@ -701,7 +729,6 @@ function rs(s){
 
 D("tg").onclick=()=>run?stop():start();
 D("hcl").onclick=()=>{hh=[];consecGua=0;rhh();renderStats();sv();toast("已清空")};
-D("moreHits").onclick=()=>{showAllHits=!showAllHits;rhh()};
 D("sg").addEventListener("click",e=>{
   const b=e.target.closest("button[data-m]");if(!b)return;
   const m=b.dataset.m;if(m===km)return;
