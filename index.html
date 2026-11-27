@@ -48,10 +48,10 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .kcell{background:#0f0f0f;border:1px solid #1e1e1e;border-radius:5px;padding:4px 2px;text-align:center}
 .kcell .kl{font-size:9px;color:#666}
 .kcell .kv{font-size:12px;font-weight:700;color:#ccc}
-.kcmp{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:10px}
-.kcmp .cmp{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:5px;padding:5px 6px;text-align:center}
-.kcmp .cmp .cn{color:#666;font-size:9.5px}
-.kcmp .cmp .cv{font-weight:700;font-size:14px;color:#888}
+.kcmp{margin-top:8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;font-size:10px}
+.kcmp .cmp{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:5px;padding:5px 4px;text-align:center}
+.kcmp .cmp .cn{color:#666;font-size:9px}
+.kcmp .cmp .cv{font-weight:700;font-size:13px;color:#888}
 .kcmp .cmp.pick{border-color:rgba(0,255,153,.4);background:rgba(0,255,153,.04)}
 .kcmp .cmp.pick .cv{color:#0f9}
 .kstat{margin-top:8px;font-size:10.5px;color:#666;text-align:center;line-height:1.6}
@@ -117,7 +117,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </div>
 
 <div class="cd">
-<div class="rw"><span>杀号（自动出号 · 多模式回测择优）</span></div>
+<div class="rw"><span>杀号（自动 · 冷/热/随机三模加权）</span></div>
 <div id="kr"><div class="ep" style="margin-top:8px">点击开始监听自动生成</div></div>
 <div class="kfoot">
   <div class="sg" id="sg"><button data-m="auto" class="on">自动</button><button data-m="manual">手动</button></div>
@@ -137,9 +137,10 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv30",HIT_MAX=30,HIT_SHOW=10,HIST_MAX=100,BASE=0.5905;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv31",HIT_MAX=30,HIT_SHOW=10,HIST_MAX=100,BASE=0.5905;
 let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,nt=0,lp=0,nr=0;
 let consecGua=0,showAllHits=false,cdState='idle',backfilling=false;
+let recentKills=[]; // 最近15次生成的组合，用于去重
 
 function sv(){try{localStorage.setItem(SK,JSON.stringify({cm,hist100,hh,km,kr,run,lu,nt,lp,consecGua}))}catch(e){}}
 function ld(){try{const r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch(e){return null}}
@@ -311,11 +312,12 @@ function backtestMulti(kills,hist){
   return wsum>0?score/wsum:0;
 }
 
+/* 核心：分段随机选号，30% 全随机、35% 上半区、25% 前3、10% 最优 */
 function buildCandidate(combined,totalFreq,F,reverse,targetMode){
   const maxRep=MODE_MAXREP[targetMode]||3;
-  let best=null,bestScore=-Infinity;
-  let found=0;
-  for(let attempt=0;attempt<800;attempt++){
+  const pool=[];
+  const recentSigs=recentKills.map(r=>[...r].sort().join(''));
+  for(let attempt=0;attempt<500 && pool.length<25;attempt++){
     const result=new Array(5).fill(-1);
     const used=new Array(10).fill(0);
     let ok=true;
@@ -326,30 +328,78 @@ function buildCandidate(combined,totalFreq,F,reverse,targetMode){
         if(F[i].has(d)||used[d]>=maxRep)continue;
         const s=combined[i][d];
         const tf=totalFreq[d]||0;
-        const sc=reverse ? (s*200+tf*20+Math.random()*50)
-                         : (-s*200-tf*20+Math.random()*50);
+        const sc=reverse ? (s*100+tf*15) : (-s*100-tf*15);
         cands.push({d,sc});
       }
-      cands.sort((a,b)=>b.sc-a.sc);
       if(!cands.length){ok=false;break}
-      const pick=cands[Math.floor(Math.random()*Math.min(3,cands.length))];
-      result[i]=pick.d; used[pick.d]++;
+      cands.sort((a,b)=>b.sc-a.sc);
+      const rnd=Math.random();
+      let idx;
+      if(rnd<0.30) idx=Math.floor(Math.random()*cands.length);
+      else if(rnd<0.65) idx=Math.floor(Math.random()*Math.ceil(cands.length/2));
+      else if(rnd<0.90) idx=Math.floor(Math.random()*Math.min(3,cands.length));
+      else idx=0;
+      result[i]=cands[idx].d; used[cands[idx].d]++;
     }
     if(!ok||!patternOK(result)||new Set(result).size<3)continue;
     if(modeOf(result)!==targetMode)continue;
+    const sig=[...result].sort().join('');
+    if(recentSigs.includes(sig))continue;
     const sum=result.reduce((a,b)=>a+b,0);
     const odd=result.filter(d=>d%2).length;
     const small=result.filter(d=>d<5).length;
     let adj=0; for(let i=1;i<5;i++) if(result[i]!==result[i-1]) adj++;
     const tf=result.reduce((s,d)=>s+(totalFreq[d]||0),0);
     const score=-tf*40+(3-Math.abs(odd-2.5))*25+(3-Math.abs(small-2.5))*25+adj*30+Math.max(0,10-Math.abs(sum-22.5)/2)*15;
-    if(score>bestScore){bestScore=score;best=result}
-    found++;
-    if(found>=30 && bestScore>100) break;
+    pool.push({result,score});
   }
-  return best;
+  if(!pool.length) return null;
+  // 加权随机选1个（不是取最优）
+  const minS=Math.min(...pool.map(p=>p.score));
+  const weights=pool.map(p=>Math.exp((p.score-minS)/40));
+  const sumW=weights.reduce((a,b)=>a+b,0);
+  let r=Math.random()*sumW;
+  let picked=pool[0].result;
+  for(let i=0;i<pool.length;i++){
+    r-=weights[i];
+    if(r<=0){picked=pool[i].result;break}
+  }
+  recentKills.push(picked);
+  if(recentKills.length>15) recentKills.shift();
+  return picked;
 }
 
+/* 完全随机候选：跳过所有评分 */
+function genRandomKill(F,targetMode){
+  const maxRep=MODE_MAXREP[targetMode]||3;
+  const recentSigs=recentKills.map(r=>[...r].sort().join(''));
+  for(let attempt=0;attempt<400;attempt++){
+    const result=new Array(5).fill(-1);
+    const used=new Array(10).fill(0);
+    let ok=true;
+    const order=[0,1,2,3,4].sort(()=>Math.random()-0.5);
+    for(const i of order){
+      const cands=[];
+      for(let d=0;d<=9;d++){
+        if(F[i].has(d)||used[d]>=maxRep)continue;
+        cands.push(d);
+      }
+      if(!cands.length){ok=false;break}
+      const d=cands[Math.floor(Math.random()*cands.length)];
+      result[i]=d; used[d]++;
+    }
+    if(!ok||!patternOK(result)||new Set(result).size<3)continue;
+    if(modeOf(result)!==targetMode)continue;
+    const sig=[...result].sort().join('');
+    if(recentSigs.includes(sig))continue;
+    recentKills.push(result);
+    if(recentKills.length>15) recentKills.shift();
+    return result;
+  }
+  return null;
+}
+
+/* 三模：冷号 + 热号 + 随机，加权随机选优 */
 function genKillFull(hist){
   if(hist.length<3) return null;
   const src=hist.slice(0,100);
@@ -362,31 +412,38 @@ function genKillFull(hist){
   let targetMode=pickTargetMode();
   let coldK=buildCandidate(combined,totalFreq,F,false,targetMode);
   let hotK =buildCandidate(combined,totalFreq,F,true,targetMode);
+  let randK=genRandomKill(F,targetMode);
 
-  if(!coldK && !hotK){
+  if(!coldK && !hotK && !randK){
     targetMode='1+1+1+1+1';
     coldK=buildCandidate(combined,totalFreq,F,false,targetMode);
     hotK =buildCandidate(combined,totalFreq,F,true,targetMode);
+    randK=genRandomKill(F,targetMode);
   }
 
-  const coldS=coldK?backtestMulti(coldK,src):0;
-  const hotS =hotK ?backtestMulti(hotK, src):0;
-  const coldBT=coldK?backtest(coldK,src):{hit:0,miss:0,rate:0};
-  const hotBT =hotK ?backtest(hotK, src):{hit:0,miss:0,rate:0};
+  const options=[];
+  if(coldK) options.push({kills:coldK,mode:'cold',bt:backtest(coldK,src),score:backtestMulti(coldK,src)});
+  if(hotK)  options.push({kills:hotK, mode:'hot', bt:backtest(hotK,src), score:backtestMulti(hotK,src)*(consecGua>=3?1.35:consecGua>=2?1.20:1.0)});
+  if(randK) options.push({kills:randK,mode:'random',bt:backtest(randK,src),score:backtestMulti(randK,src)*0.95});
 
-  let boost=1.0;
-  if(consecGua>=3) boost=1.35;
-  else if(consecGua>=2) boost=1.20;
+  if(!options.length) return null;
 
-  const cScore=coldS, hScore=hotS*boost;
-  let pick;
-  if(!coldK&&!hotK) return null;
-  else if(!coldK) pick={kills:hotK,mode:'hot',bt:hotBT,multiScore:hotS};
-  else if(!hotK)  pick={kills:coldK,mode:'cold',bt:coldBT,multiScore:coldS};
-  else if(cScore>=hScore) pick={kills:coldK,mode:'cold',bt:coldBT,multiScore:coldS};
-  else pick={kills:hotK,mode:'hot',bt:hotBT,multiScore:hotS};
+  const minS=Math.min(...options.map(o=>o.score));
+  const weights=options.map(o=>Math.exp((o.score-minS)/30));
+  const sumW=weights.reduce((a,b)=>a+b,0);
+  let r=Math.random()*sumW;
+  let pick=options[0];
+  for(let i=0;i<options.length;i++){
+    r-=weights[i];
+    if(r<=0){pick=options[i];break}
+  }
 
-  pick.alt={coldRate:(coldS*100).toFixed(0),hotRate:(hotS*100).toFixed(0)};
+  pick.alt={
+    coldRate:coldK?(backtestMulti(coldK,src)*100).toFixed(0):'--',
+    hotRate: hotK ?(backtestMulti(hotK,src)*100).toFixed(0):'--',
+    randRate:randK?(backtestMulti(randK,src)*100).toFixed(0):'--',
+    hasCold:!!coldK, hasHot:!!hotK, hasRand:!!randK
+  };
   return pick;
 }
 
@@ -400,9 +457,9 @@ function rk(){
   const odd=k.filter(d=>d%2).length;
   const small=k.filter(d=>d<5).length;
   const tf=kr.totalFreq||0;
-  const isHot=kr.mode==='hot';
-  const modeLabel=isHot?'热号(逆向)':'冷号(正向)';
-  const alt=kr.alt||{coldRate:'0',hotRate:'0'};
+  const modeMap={cold:'冷号(正向)',hot:'热号(逆向)',random:'随机'};
+  const modeLabel=modeMap[kr.mode]||'冷号(正向)';
+  const alt=kr.alt||{coldRate:'--',hotRate:'--',randRate:'--',hasCold:1,hasHot:1,hasRand:1};
   const consecText=consecGua>0?`<span style="color:#f57">连挂 ${consecGua} 期</span>`:`<span style="color:#0f9">状态正常</span>`;
   const bt=kr.bt||{hit:0,miss:0,rate:0};
   const total=bt.hit+bt.miss||30;
@@ -419,8 +476,9 @@ function rk(){
       <div class="kcell"><div class="kl">频率</div><div class="kv">${tf}</div></div>
     </div>
     <div class="kcmp">
-      <div class="cmp ${!isHot?'pick':''}"><div class="cn">冷号(正向)</div><div class="cv">${alt.coldRate}%</div></div>
-      <div class="cmp ${isHot?'pick':''}"><div class="cn">热号(逆向)</div><div class="cv">${alt.hotRate}%</div></div>
+      <div class="cmp ${kr.mode==='cold'?'pick':''}"><div class="cn">冷号</div><div class="cv">${alt.coldRate}%</div></div>
+      <div class="cmp ${kr.mode==='hot'?'pick':''}"><div class="cn">热号</div><div class="cv">${alt.hotRate}%</div></div>
+      <div class="cmp ${kr.mode==='random'?'pick':''}"><div class="cn">随机</div><div class="cv">${alt.randRate}%</div></div>
     </div>
     <div class="kstat">采用 <b>${modeLabel}</b> · 30期回测 <b>${rate30}%</b>（${bt.hit}/${total}） · ${consecText}</div>
   </div>`;
@@ -655,7 +713,6 @@ function rs(s){
   }):[];
   rhh();renderStats();
   if(s.kr){kr=s.kr;rk()}
-  // 默认自动模式，只有用户明确选过手动才用手动
   km=s.km==="manual"?"manual":"auto";
   [...D("sg").children].forEach(b=>b.classList.toggle("on",b.dataset.m===km));
   consecGua=Number(s.consecGua)||0;
