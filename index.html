@@ -86,7 +86,6 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .hit .col.o .vv{color:#0f9}
 .more{width:100%;height:36px;border-radius:7px;border:1px dashed #333;background:transparent;color:#888;font-size:11.5px;cursor:pointer;margin-top:6px}
 .more:active{background:#151515}
-/* 统计卡片 */
 .stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px}
 .stat .item{background:#0f0f0f;border:1px solid #1e1e1e;border-radius:6px;padding:8px 6px;text-align:center}
 .stat .item .lbl{font-size:9.5px;color:#666;margin-bottom:3px}
@@ -96,7 +95,6 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .stat .item.lose .rate{color:#f57}
 .stat .item.baseline{background:#0c0c0c;border-style:dashed}
 .stat .item.baseline .val{color:#666;font-size:11px}
-/* 趋势图 */
 .trend{display:flex;gap:2px;height:36px;align-items:flex-end;margin-top:10px;padding:4px 2px;background:#0c0c0c;border-radius:6px;border:1px solid #1e1e1e}
 .trend .bar{flex:1;min-width:2px;border-radius:1px;transition:height .2s}
 </style>
@@ -119,7 +117,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </div>
 
 <div class="cd">
-<div class="rw"><span>杀号（多窗口回测择优）</span></div>
+<div class="rw"><span>杀号（多模式 + 双模回测择优）</span></div>
 <div id="kr"><div class="ep" style="margin-top:8px">点击开始监听生成</div></div>
 <div class="kfoot">
   <div class="sg" id="sg"><button data-m="manual" class="on">手动</button><button data-m="auto">自动</button></div>
@@ -139,7 +137,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv28",HIT_MAX=30,HIT_SHOW=10,HIST_MAX=100,BASE=0.5905;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv29",HIT_MAX=30,HIT_SHOW=10,HIST_MAX=100,BASE=0.5905;
 let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="manual",kr=null,lu=0,nt=0,lp=0,nr=0;
 let consecGua=0,showAllHits=false,cdState='idle',backfilling=false;
 
@@ -199,7 +197,6 @@ function syncHist(){
   rh();
 }
 
-/* 实盘统计 + 趋势 */
 function renderStats(){
   const r10=hh.slice(0,10),r30=hh.slice(0,30);
   const calc=arr=>{
@@ -233,6 +230,12 @@ function renderStats(){
   }).join("") || '<div style="flex:1;text-align:center;color:#444;font-size:10px;align-self:center">暂无记录</div>';
 }
 
+/* ========== 模式工具 ========== */
+function modeOf(k){
+  const cnt=new Array(10).fill(0);
+  k.forEach(d=>cnt[d]++);
+  return cnt.filter(c=>c>0).sort((a,b)=>b-a).join('+');
+}
 function patternOK(k){
   const cnt=new Array(10).fill(0);
   k.forEach(d=>cnt[d]++);
@@ -255,6 +258,24 @@ function vl(p,k){
   return {ok:1};
 }
 
+/* ========== 目标模式随机 ==========
+   每次生成前按权重随机选一个合法模式，然后强制按这个模式生成，
+   模式分布：1+1+1+1+1 40% / 2+1+1+1 30% / 2+2+1 15% / 3+1+1 15%
+*/
+function pickTargetMode(){
+  const r=Math.random()*100;
+  if(r<40) return '1+1+1+1+1';
+  if(r<70) return '2+1+1+1';
+  if(r<85) return '2+2+1';
+  return '3+1+1';
+}
+const MODE_MAXREP={
+  '1+1+1+1+1':1,
+  '2+1+1+1':2,
+  '2+2+1':2,
+  '3+1+1':3
+};
+
 /* 多尺度冷热统计：100/30/10 期加权 0.5/0.3/0.2 */
 function calcCombinedScore(hist){
   const wts=[{win:100,w:0.5},{win:30,w:0.3},{win:10,w:0.2}];
@@ -272,7 +293,6 @@ function calcCombinedScore(hist){
   return score;
 }
 
-/* 回测：中率 */
 function backtest(kills,hist){
   if(!hist.length) return {hit:0,miss:0,rate:0};
   let hit=0,miss=0;
@@ -284,7 +304,6 @@ function backtest(kills,hist){
   });
   return {hit,miss,rate:hit/hist.length};
 }
-/* 多窗口回测：30 期×0.4 + 60 期×0.3 + 100 期×0.3 */
 function backtestMulti(kills,hist){
   let score=0,wsum=0;
   const w=[{n:30,wt:0.4},{n:60,wt:0.3},{n:100,wt:0.3}];
@@ -298,9 +317,15 @@ function backtestMulti(kills,hist){
   return wsum>0?score/wsum:0;
 }
 
-function buildCandidate(combined, totalFreq, F, reverse){
+/* ========== 按目标模式生成候选 ==========
+   生成时用 maxRep 限制单数字最大重复次数，生成后用 modeOf 精确校验，
+   不匹配目标模式直接丢弃，保证每次结果模式符合目标。
+*/
+function buildCandidate(combined,totalFreq,F,reverse,targetMode){
+  const maxRep=MODE_MAXREP[targetMode]||3;
   let best=null,bestScore=-Infinity;
-  for(let attempt=0;attempt<500;attempt++){
+  let found=0;
+  for(let attempt=0;attempt<800;attempt++){
     const result=new Array(5).fill(-1);
     const used=new Array(10).fill(0);
     let ok=true;
@@ -308,7 +333,7 @@ function buildCandidate(combined, totalFreq, F, reverse){
     for(const i of order){
       const cands=[];
       for(let d=0;d<=9;d++){
-        if(F[i].has(d)||used[d]>=3)continue;
+        if(F[i].has(d)||used[d]>=maxRep)continue;
         const s=combined[i][d];
         const tf=totalFreq[d]||0;
         const sc=reverse ? (s*200+tf*20+Math.random()*50)
@@ -321,6 +346,8 @@ function buildCandidate(combined, totalFreq, F, reverse){
       result[i]=pick.d; used[pick.d]++;
     }
     if(!ok||!patternOK(result)||new Set(result).size<3)continue;
+    if(modeOf(result)!==targetMode)continue;
+
     const sum=result.reduce((a,b)=>a+b,0);
     const odd=result.filter(d=>d%2).length;
     const small=result.filter(d=>d<5).length;
@@ -328,11 +355,19 @@ function buildCandidate(combined, totalFreq, F, reverse){
     const tf=result.reduce((s,d)=>s+(totalFreq[d]||0),0);
     const score=-tf*40+(3-Math.abs(odd-2.5))*25+(3-Math.abs(small-2.5))*25+adj*30+Math.max(0,10-Math.abs(sum-22.5)/2)*15;
     if(score>bestScore){bestScore=score;best=result}
-    if(bestScore>180)break;
+    found++;
+    if(found>=30 && bestScore>100) break;
   }
   return best;
 }
 
+/* ========== 双模回测择优 ==========
+   1) 随机选目标模式
+   2) 冷号 / 热号 都用同一个目标模式生成
+   3) 多窗口回测取加权分高者
+   4) 连挂 >= 2 热号加权 1.20 / >= 3 加权 1.35
+   5) 若目标模式两组都生成失败，回退到 1+1+1+1+1
+*/
 function genKillFull(hist){
   if(hist.length<3) return null;
   const src=hist.slice(0,100);
@@ -342,12 +377,19 @@ function genKillFull(hist){
   const recent3=hist.slice(0,3);
   const F=Array.from({length:5},(_,i)=>new Set(recent3.map(p=>Number(String(p.digits)[i]))));
 
-  const coldK=buildCandidate(combined,totalFreq,F,false);
-  const hotK =buildCandidate(combined,totalFreq,F,true);
+  let targetMode=pickTargetMode();
+  let coldK=buildCandidate(combined,totalFreq,F,false,targetMode);
+  let hotK =buildCandidate(combined,totalFreq,F,true,targetMode);
+
+  // 目标模式两组都失败，回退到最宽松的 1+1+1+1+1
+  if(!coldK && !hotK){
+    targetMode='1+1+1+1+1';
+    coldK=buildCandidate(combined,totalFreq,F,false,targetMode);
+    hotK =buildCandidate(combined,totalFreq,F,true,targetMode);
+  }
 
   const coldS=coldK?backtestMulti(coldK,src):0;
   const hotS =hotK ?backtestMulti(hotK, src):0;
-
   const coldBT=coldK?backtest(coldK,src):{hit:0,miss:0,rate:0};
   const hotBT =hotK ?backtest(hotK, src):{hit:0,miss:0,rate:0};
 
@@ -356,7 +398,6 @@ function genKillFull(hist){
   else if(consecGua>=2) boost=1.20;
 
   const cScore=coldS, hScore=hotS*boost;
-
   let pick;
   if(!coldK&&!hotK) return null;
   else if(!coldK) pick={kills:hotK,mode:'hot',bt:hotBT,multiScore:hotS};
@@ -565,7 +606,6 @@ async function oTR(){
   }
 }
 
-/* 后台补到 100 期 */
 async function backfill(){
   if(backfilling) return;
   if(hist100.length>=100) return;
@@ -594,7 +634,6 @@ async function start(){
   try{
     const has=hist100.length;
     if(has>=30){
-      // 秒出
       if(has<100) { D("cp2").textContent="后台补全数据…"; }
       if(!kr) dg();
     }else{
@@ -616,7 +655,6 @@ async function start(){
   D("tg").classList.add("stop");
   st("on","监听中");sv();
   sN();
-  // 后台补
   backfill();
 }
 function stop(){
@@ -643,7 +681,6 @@ function rs(s){
   ul();uh();
 }
 
-/* 交互 */
 D("tg").onclick=()=>run?stop():start();
 D("cl").onclick=()=>{hist100=[];rh();sv();toast("已清空")};
 D("hcl").onclick=()=>{hh=[];consecGua=0;rhh();renderStats();sv();toast("已清空")};
@@ -657,14 +694,12 @@ D("sg").addEventListener("click",e=>{
 });
 D("rg").onclick=()=>{if(hist100.length<3)return toast("数据不足…");dg();toast("已重新杀号")};
 
-/* 导出 / 导入 */
 D("exp").onclick=()=>{
   const data={hist100,hh,kr,consecGua,exportedAt:new Date().toISOString()};
   const json=JSON.stringify(data);
   if(navigator.clipboard){
-    navigator.clipboard.writeText(json).then(()=>{
-      toast("已复制到剪贴板（"+json.length+" 字符）");
-    }).catch(()=>{
+    navigator.clipboard.writeText(json).then(()=>toast("已复制到剪贴板（"+json.length+" 字符）"))
+    .catch(()=>{
       const t=document.createElement("textarea");t.value=json;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();
       toast("已复制到剪贴板");
     });
@@ -691,7 +726,6 @@ D("imp").onclick=()=>{
   }
 };
 
-/* 设置（API Key） */
 D("cfg").onclick=()=>{
   const cur=getKey();
   const v=prompt("TronGrid API Key（可留空）：\n\n申请地址：https://www.trongrid.io/register\n\n填了可避免限流，每小时 6 万次请求；不填每小时 30 次。",cur);
@@ -700,7 +734,6 @@ D("cfg").onclick=()=>{
   toast(v.trim()?"已保存 API Key":"已清空 API Key");
 };
 
-/* 倒计时 & 心跳 */
 setInterval(()=>{
   if(!run)return;
   if(cdState==='wait'&&nt){
