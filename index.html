@@ -117,10 +117,10 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </div>
 
 <div class="cd">
-<div class="rw"><span>杀号（多模式 + 双模回测择优）</span></div>
-<div id="kr"><div class="ep" style="margin-top:8px">点击开始监听生成</div></div>
+<div class="rw"><span>杀号（自动出号 · 多模式回测择优）</span></div>
+<div id="kr"><div class="ep" style="margin-top:8px">点击开始监听自动生成</div></div>
 <div class="kfoot">
-  <div class="sg" id="sg"><button data-m="manual" class="on">手动</button><button data-m="auto">自动</button></div>
+  <div class="sg" id="sg"><button data-m="auto" class="on">自动</button><button data-m="manual">手动</button></div>
   <button class="btn sm gh" id="rg">换一组</button>
 </div>
 <div id="sk" class="sk" hidden>最近期已更新，点换一组</div>
@@ -137,8 +137,8 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv29",HIT_MAX=30,HIT_SHOW=10,HIST_MAX=100,BASE=0.5905;
-let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="manual",kr=null,lu=0,nt=0,lp=0,nr=0;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv30",HIT_MAX=30,HIT_SHOW=10,HIST_MAX=100,BASE=0.5905;
+let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,nt=0,lp=0,nr=0;
 let consecGua=0,showAllHits=false,cdState='idle',backfilling=false;
 
 function sv(){try{localStorage.setItem(SK,JSON.stringify({cm,hist100,hh,km,kr,run,lu,nt,lp,consecGua}))}catch(e){}}
@@ -230,7 +230,6 @@ function renderStats(){
   }).join("") || '<div style="flex:1;text-align:center;color:#444;font-size:10px;align-self:center">暂无记录</div>';
 }
 
-/* ========== 模式工具 ========== */
 function modeOf(k){
   const cnt=new Array(10).fill(0);
   k.forEach(d=>cnt[d]++);
@@ -258,10 +257,6 @@ function vl(p,k){
   return {ok:1};
 }
 
-/* ========== 目标模式随机 ==========
-   每次生成前按权重随机选一个合法模式，然后强制按这个模式生成，
-   模式分布：1+1+1+1+1 40% / 2+1+1+1 30% / 2+2+1 15% / 3+1+1 15%
-*/
 function pickTargetMode(){
   const r=Math.random()*100;
   if(r<40) return '1+1+1+1+1';
@@ -276,7 +271,6 @@ const MODE_MAXREP={
   '3+1+1':3
 };
 
-/* 多尺度冷热统计：100/30/10 期加权 0.5/0.3/0.2 */
 function calcCombinedScore(hist){
   const wts=[{win:100,w:0.5},{win:30,w:0.3},{win:10,w:0.2}];
   const score=Array.from({length:5},()=>new Array(10).fill(0));
@@ -317,10 +311,6 @@ function backtestMulti(kills,hist){
   return wsum>0?score/wsum:0;
 }
 
-/* ========== 按目标模式生成候选 ==========
-   生成时用 maxRep 限制单数字最大重复次数，生成后用 modeOf 精确校验，
-   不匹配目标模式直接丢弃，保证每次结果模式符合目标。
-*/
 function buildCandidate(combined,totalFreq,F,reverse,targetMode){
   const maxRep=MODE_MAXREP[targetMode]||3;
   let best=null,bestScore=-Infinity;
@@ -347,7 +337,6 @@ function buildCandidate(combined,totalFreq,F,reverse,targetMode){
     }
     if(!ok||!patternOK(result)||new Set(result).size<3)continue;
     if(modeOf(result)!==targetMode)continue;
-
     const sum=result.reduce((a,b)=>a+b,0);
     const odd=result.filter(d=>d%2).length;
     const small=result.filter(d=>d<5).length;
@@ -361,13 +350,6 @@ function buildCandidate(combined,totalFreq,F,reverse,targetMode){
   return best;
 }
 
-/* ========== 双模回测择优 ==========
-   1) 随机选目标模式
-   2) 冷号 / 热号 都用同一个目标模式生成
-   3) 多窗口回测取加权分高者
-   4) 连挂 >= 2 热号加权 1.20 / >= 3 加权 1.35
-   5) 若目标模式两组都生成失败，回退到 1+1+1+1+1
-*/
 function genKillFull(hist){
   if(hist.length<3) return null;
   const src=hist.slice(0,100);
@@ -381,7 +363,6 @@ function genKillFull(hist){
   let coldK=buildCandidate(combined,totalFreq,F,false,targetMode);
   let hotK =buildCandidate(combined,totalFreq,F,true,targetMode);
 
-  // 目标模式两组都失败，回退到最宽松的 1+1+1+1+1
   if(!coldK && !hotK){
     targetMode='1+1+1+1+1';
     coldK=buildCandidate(combined,totalFreq,F,false,targetMode);
@@ -411,7 +392,7 @@ function genKillFull(hist){
 
 function rk(){
   const e=D("kr");
-  if(!kr||!kr.kills){e.innerHTML='<div class="ep" style="margin-top:8px">点击开始监听生成</div>';return}
+  if(!kr||!kr.kills){e.innerHTML='<div class="ep" style="margin-top:8px">点击开始监听自动生成</div>';return}
   const ok=kr.check&&kr.check.ok;
   const k=kr.kills;
   const sumV=k.reduce((a,b)=>a+b,0);
@@ -674,7 +655,8 @@ function rs(s){
   }):[];
   rhh();renderStats();
   if(s.kr){kr=s.kr;rk()}
-  km=s.km==="auto"?"auto":"manual";
+  // 默认自动模式，只有用户明确选过手动才用手动
+  km=s.km==="manual"?"manual":"auto";
   [...D("sg").children].forEach(b=>b.classList.toggle("on",b.dataset.m===km));
   consecGua=Number(s.consecGua)||0;
   lu=Number(s.lu)||0;nt=Number(s.nt)||0;lp=Number(s.lp)||0;
