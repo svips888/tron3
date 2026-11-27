@@ -28,13 +28,6 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .mi{font-size:11px;color:#888;text-align:center;margin-top:4px;padding-top:6px;border-top:1px dashed #222}
 .mi b{color:#eee;font-weight:600}
 .ls{display:flex;flex-direction:column;gap:5px;margin-top:6px}
-.it{display:flex;align-items:center;padding:7px 10px;border-radius:7px;background:#151515;border:1px solid #262626;gap:8px}
-.it .left{display:flex;flex-direction:column;gap:1px}
-.it .pid{font-family:monospace;font-size:11px;color:#0f9;letter-spacing:1px;white-space:nowrap}
-.it .pid i{font-style:normal;color:#666;font-size:9.5px;margin-left:1px}
-.it .h{font-size:9.5px;color:#666}
-.it .sp{flex:1}
-.it .n{font-size:17px;font-weight:800;color:#0f9;letter-spacing:3px}
 .ep{text-align:center;color:#666;font-size:11.5px;padding:16px;border:1px dashed #2a2a2a;border-radius:8px}
 .sg{display:inline-flex;padding:2px;border-radius:16px;background:#000;border:1px solid #333}
 .sg button{border:none;background:transparent;color:#888;font-size:10.5px;padding:4px 10px;border-radius:16px;cursor:pointer}
@@ -103,6 +96,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="hd"><h1>波场定时取数</h1><div id="st"><span id="sx">待机</span></div><button id="cfg" title="设置">⚙</button></div>
 <main>
 
+<!-- 1 当前结果 -->
 <div class="cd">
 <div class="rw"><span>当前结果</span><span id="cp2">等待</span></div>
 <div class="pi" id="pi">—期</div>
@@ -110,12 +104,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="mi">高度 <b id="ht">—</b> · 尾数 <b id="ws">—</b> · 更新 <span id="lu">—</span></div>
 </div>
 
-<div class="cd">
-<div class="rw"><span>实盘统计 vs 基线 59.05%</span></div>
-<div id="stat"></div>
-<div class="trend" id="trend"></div>
-</div>
-
+<!-- 2 杀号 -->
 <div class="cd">
 <div class="rw"><span>杀号（自动 · 冷/热/随机三模加权）</span></div>
 <div id="kr"><div class="ep" style="margin-top:8px">点击开始监听自动生成</div></div>
@@ -126,9 +115,14 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div id="sk" class="sk" hidden>最近期已更新，点换一组</div>
 </div>
 
-<div class="rw"><span>历史（最近3期）</span><button class="lk" id="cl">清空</button></div>
-<div id="ls" class="ls"><div class="ep">暂无记录</div></div>
+<!-- 3 实盘统计 -->
+<div class="cd">
+<div class="rw"><span>实盘统计 vs 基线 59.05%</span></div>
+<div id="stat"></div>
+<div class="trend" id="trend"></div>
+</div>
 
+<!-- 4 杀号命中 -->
 <div class="rw" style="margin-top:2px"><span>杀号命中 <span id="hitCount">(0/30)</span></span><div class="bd"><button class="lk" id="exp">导出</button><button class="lk" id="imp">导入</button><button class="lk" id="hcl">清空</button></div></div>
 <div id="hls" class="ls"><div class="ep">暂无记录</div></div>
 <button class="more" id="moreHits" hidden>展开更多</button>
@@ -137,10 +131,10 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv31",HIT_MAX=30,HIT_SHOW=10,HIST_MAX=100,BASE=0.5905;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv32",HIT_MAX=30,HIT_SHOW=10,HIST_MAX=100,BASE=0.5905;
 let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,nt=0,lp=0,nr=0;
 let consecGua=0,showAllHits=false,cdState='idle',backfilling=false;
-let recentKills=[]; // 最近15次生成的组合，用于去重
+let recentKills=[];
 
 function sv(){try{localStorage.setItem(SK,JSON.stringify({cm,hist100,hh,km,kr,run,lu,nt,lp,consecGua}))}catch(e){}}
 function ld(){try{const r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch(e){return null}}
@@ -162,14 +156,7 @@ function rm(b){
   D("ht").textContent=b.height;D("ws").textContent=b.height%10;
   D("pi").textContent=(b.tg?pid(b.tg):"—")+"期";
 }
-function rh(){
-  const l=D("ls");
-  if(!hist100.length){l.innerHTML='<div class="ep">暂无记录</div>';return}
-  l.innerHTML=hist100.slice(0,3).map(h=>`<div class="it">
-    <div class="left"><span class="pid">${h.tg?pid(h.tg):'—'}<i>期</i></span><span class="h">高度 ${h.height}</span></div>
-    <div class="sp"></div><div class="n">${h.digits}</div>
-  </div>`).join("");
-}
+
 function rhh(){
   const e=D("hls");
   D("hitCount").textContent=`(${hh.length}/${HIT_MAX})`;
@@ -195,7 +182,6 @@ function rhh(){
 function syncHist(){
   hist100.sort((a,b)=>b.tg-a.tg);
   if(hist100.length>HIST_MAX) hist100.length=HIST_MAX;
-  rh();
 }
 
 function renderStats(){
@@ -312,7 +298,6 @@ function backtestMulti(kills,hist){
   return wsum>0?score/wsum:0;
 }
 
-/* 核心：分段随机选号，30% 全随机、35% 上半区、25% 前3、10% 最优 */
 function buildCandidate(combined,totalFreq,F,reverse,targetMode){
   const maxRep=MODE_MAXREP[targetMode]||3;
   const pool=[];
@@ -354,7 +339,6 @@ function buildCandidate(combined,totalFreq,F,reverse,targetMode){
     pool.push({result,score});
   }
   if(!pool.length) return null;
-  // 加权随机选1个（不是取最优）
   const minS=Math.min(...pool.map(p=>p.score));
   const weights=pool.map(p=>Math.exp((p.score-minS)/40));
   const sumW=weights.reduce((a,b)=>a+b,0);
@@ -369,7 +353,6 @@ function buildCandidate(combined,totalFreq,F,reverse,targetMode){
   return picked;
 }
 
-/* 完全随机候选：跳过所有评分 */
 function genRandomKill(F,targetMode){
   const maxRep=MODE_MAXREP[targetMode]||3;
   const recentSigs=recentKills.map(r=>[...r].sort().join(''));
@@ -399,7 +382,6 @@ function genRandomKill(F,targetMode){
   return null;
 }
 
-/* 三模：冷号 + 热号 + 随机，加权随机选优 */
 function genKillFull(hist){
   if(hist.length<3) return null;
   const src=hist.slice(0,100);
@@ -667,7 +649,7 @@ async function start(){
   if(run)return;
   run=1;fc=0;sv();
   D("tg").disabled=true;D("tg").textContent="加载中…";st("on","加载中…");
-  if(cm)rm(cm);rh();rhh();renderStats();if(kr)rk();
+  if(cm)rm(cm);rhh();renderStats();if(kr)rk();
   cdState='init';
 
   try{
@@ -706,7 +688,6 @@ function rs(s){
   hist100=Array.isArray(s.hist100)?s.hist100:
           (Array.isArray(s.hist30)?s.hist30:[]);
   hist100=hist100.filter(x=>x.tg).slice(0,HIST_MAX);
-  rh();
   hh=Array.isArray(s.hh)?s.hh.slice(0,HIT_MAX).map(x=>{
     if(x.result) return x;
     return {tg:x.tg,height:x.height,kills:x.kills||[],open:x.open||'',result:(typeof x.hit==='number'&&x.hit>=5)?'中':'挂'};
@@ -721,7 +702,6 @@ function rs(s){
 }
 
 D("tg").onclick=()=>run?stop():start();
-D("cl").onclick=()=>{hist100=[];rh();sv();toast("已清空")};
 D("hcl").onclick=()=>{hh=[];consecGua=0;rhh();renderStats();sv();toast("已清空")};
 D("moreHits").onclick=()=>{showAllHits=!showAllHits;rhh()};
 D("sg").addEventListener("click",e=>{
