@@ -42,6 +42,11 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .kc{margin-top:6px;font-size:11px;color:#888}
 .kc.ok{color:#0f9}
 .kc.bd{color:#f57}
+.kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.kcell{background:#0f0f0f;border:1px solid #1e1e1e;border-radius:5px;padding:4px 2px;text-align:center}
+.kcell .kl{font-size:9px;color:#666;letter-spacing:.5px}
+.kcell .kv{font-size:12px;font-weight:700;color:#ccc;font-variant-numeric:tabular-nums}
+.kcell .kv.g{color:#0f9}
 .kfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
 .btn{width:100%;height:44px;border-radius:9px;border:none;cursor:pointer;font-size:14px;font-weight:700;color:#000;background:linear-gradient(180deg,#0f9,#0c9);box-shadow:0 2px 10px -3px rgba(0,255,153,.4)}
 .btn.stop{color:#fff;background:linear-gradient(180deg,#f57,#e44);box-shadow:0 2px 10px -3px rgba(255,85,119,.4)}
@@ -102,7 +107,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv22",HM=3,HH_MAX=10;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv23",HM=3,HH_MAX=10;
 let tt=null,run=0,tic=0,fc=0,cm=null,hl=[],r3=[],hh=[],km="manual",kr=null,lu=0,nt=0,lp=0,nr=0;
 let cdState='idle';
 
@@ -188,9 +193,9 @@ function getModeStr(k){
 }
 
 /* ========== 稳健杀号 ==========
-   每次按权重随机选一种目标模式，保证 5 个不同和带重复的组合都能出现：
+   每次按权重随机选目标模式，保证 5 个不同和带重复都能出现：
    1+1+1+1+1 40% / 2+1+1+1 30% / 2+2+1 15% / 3+1+1 15%
-   生成后必须精确匹配目标模式，避免跑偏
+   内部精确匹配目标模式，对外不展示模式
 */
 function gn(p){
   const F=[],freq=new Array(10).fill(0),pf=[];
@@ -202,7 +207,6 @@ function gn(p){
   }
   p.forEach(per=>per.forEach(d=>freq[d]++));
 
-  // 按权重随机选目标模式
   const rnd = Math.random()*100;
   let targetMode;
   if(rnd < 40) targetMode='1+1+1+1+1';
@@ -210,7 +214,6 @@ function gn(p){
   else if(rnd < 85) targetMode='2+2+1';
   else targetMode='3+1+1';
 
-  // 各模式下每个数字的最大使用次数
   const maxRep = {
     '1+1+1+1+1':1,
     '2+1+1+1':2,
@@ -236,10 +239,7 @@ function gn(p){
     }
     if(!ok) continue;
     if(!patternOK(r)) continue;
-
-    // 必须精确匹配目标模式，防止落回 5 个不同
-    const modeStr=getModeStr(r);
-    if(modeStr!==targetMode) continue;
+    if(getModeStr(r)!==targetMode) continue;
 
     const tf=r.reduce((s,d)=>s+freq[d],0);
     const odd=r.filter(d=>d%2).length;
@@ -256,7 +256,7 @@ function gn(p){
     if(score>bs){bs=score;best=r}
   }
 
-  // 目标模式生成失败时，回退到全不同
+  // 目标模式生成失败时回退到全不同
   if(!best){
     for(let t=0;t<400;t++){
       const u=new Array(10).fill(0),r=new Array(5);
@@ -296,24 +296,35 @@ function vl(p,k){
   return {ok:1};
 }
 
+/* ========== 杀号结果展示（去掉模式，换成和值/跨度/奇偶/大小/频率） ========== */
 function rk(k){
   const e=D("kr");
   const ok=k.check&&k.check.ok;
-  let uniq=k.uniq,tf=k.totalFreq,odd=k.odd,small=k.small,ml=k.modeLabel;
-  if(typeof uniq!=="number"){
-    const cnt=new Array(10).fill(0);
-    k.kills.forEach(d=>cnt[d]++);
-    const s=cnt.filter(c=>c>0).sort((a,b)=>b-a);
-    uniq=s.length; ml=s.join("+");
-    odd=k.kills.filter(d=>d%2).length;
-    small=k.kills.filter(d=>d<5).length;
-    if(k.periods){const f={};k.periods.forEach(per=>per.forEach(d=>f[d]=(f[d]||0)+1));tf=k.kills.reduce((sum,d)=>sum+(f[d]||0),0);}
-    else tf=0;
+  const kills=k.kills;
+
+  let tf=k.totalFreq,odd=k.odd,small=k.small,sumV=k.sumVal,spanV=k.spanVal;
+  if(typeof tf!=="number" || typeof sumV!=="number" || typeof spanV!=="number"){
+    odd=kills.filter(d=>d%2).length;
+    small=kills.filter(d=>d<5).length;
+    sumV=kills.reduce((a,b)=>a+b,0);
+    spanV=Math.max(...kills)-Math.min(...kills);
+    if(k.periods){
+      const f={};
+      k.periods.forEach(per=>per.forEach(d=>f[d]=(f[d]||0)+1));
+      tf=kills.reduce((s,d)=>s+(f[d]||0),0);
+    } else tf=0;
   }
+
   e.innerHTML=`<div class="kf">
-    <div class="kn">${k.kills.join(" ")}</div>
+    <div class="kn">${kills.join(" ")}</div>
     <div class="kc ${ok?"ok":"bd"}">${ok?"✓ 校验通过":"✗ "+(k.check&&k.check.reason||"")}</div>
-    <div class="kc">模式 ${ml||"—"} · 频率 ${tf} · 奇偶 ${odd}:${5-odd} · 大小 ${small}:${5-small}</div>
+    <div class="kgrid">
+      <div class="kcell"><div class="kl">和值</div><div class="kv">${sumV}</div></div>
+      <div class="kcell"><div class="kl">跨度</div><div class="kv">${spanV}</div></div>
+      <div class="kcell"><div class="kl">奇偶</div><div class="kv">${odd}:${5-odd}</div></div>
+      <div class="kcell"><div class="kl">大小</div><div class="kv">${small}:${5-small}</div></div>
+      <div class="kcell"><div class="kl">频率</div><div class="kv">${tf}</div></div>
+    </div>
   </div>`;
 }
 function uh(){if(!kr||km!=="manual"){D("sk").hidden=true;return}const c=r3.map(r=>r.height).join(","),b=(kr.basedOnHeights||[]).join(",");D("sk").hidden=c===b}
@@ -325,11 +336,18 @@ function dg(){
   const freq={};p.forEach(per=>per.forEach(d=>freq[d]=(freq[d]||0)+1));
   const cnt=new Array(10).fill(0);
   k.forEach(d=>cnt[d]++);
-  const s=cnt.filter(c=>c>0).sort((a,b)=>b-a);
-  kr={kills:k,periods:p,basedOnHeights:r3.map(r=>r.height),check:vl(p,k),generatedAt:Date.now(),
-      uniq:s.length,totalFreq:k.reduce((sum,d)=>sum+(freq[d]||0),0),
-      odd:k.filter(d=>d%2).length,small:k.filter(d=>d<5).length,
-      modeLabel:s.join("+")};
+  kr={
+    kills:k,
+    periods:p,
+    basedOnHeights:r3.map(r=>r.height),
+    check:vl(p,k),
+    generatedAt:Date.now(),
+    totalFreq:k.reduce((s,d)=>s+(freq[d]||0),0),
+    odd:k.filter(d=>d%2).length,
+    small:k.filter(d=>d<5).length,
+    sumVal:k.reduce((a,b)=>a+b,0),
+    spanVal:Math.max(...k)-Math.min(...k)
+  };
   rk(kr);uh();sv();
 }
 
