@@ -96,7 +96,6 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="hd"><h1>波场定时取数</h1><div id="st"><span id="sx">待机</span></div><button id="cfg" title="设置">⚙</button></div>
 <main>
 
-<!-- 1 当前结果 -->
 <div class="cd">
 <div class="rw"><span>当前结果</span><span id="cp2">等待</span></div>
 <div class="pi" id="pi">—期</div>
@@ -104,9 +103,8 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="mi">高度 <b id="ht">—</b> · 尾数 <b id="ws">—</b> · 更新 <span id="lu">—</span></div>
 </div>
 
-<!-- 2 杀号 -->
 <div class="cd">
-<div class="rw"><span>杀号（自动 · 冷/热/随机三模加权）</span></div>
+<div class="rw"><span>杀号（自动 · 冷/热/随机三模综合）</span></div>
 <div id="kr"><div class="ep" style="margin-top:8px">点击开始监听自动生成</div></div>
 <div class="kfoot">
   <div class="sg" id="sg"><button data-m="auto" class="on">自动</button><button data-m="manual">手动</button></div>
@@ -115,14 +113,12 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div id="sk" class="sk" hidden>最近期已更新，点换一组</div>
 </div>
 
-<!-- 3 实盘统计 -->
 <div class="cd">
 <div class="rw"><span>实盘统计 vs 基线 59.05%</span></div>
 <div id="stat"></div>
 <div class="trend" id="trend"></div>
 </div>
 
-<!-- 4 杀号命中 -->
 <div class="rw" style="margin-top:2px"><span>杀号命中 <span id="hitCount">(0/30)</span></span><div class="bd"><button class="lk" id="exp">导出</button><button class="lk" id="imp">导入</button><button class="lk" id="hcl">清空</button></div></div>
 <div id="hls" class="ls"><div class="ep">暂无记录</div></div>
 <button class="more" id="moreHits" hidden>展开更多</button>
@@ -131,7 +127,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv32",HIT_MAX=30,HIT_SHOW=10,HIST_MAX=100,BASE=0.5905;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv33",HIT_MAX=30,HIT_SHOW=10,HIST_MAX=100,BASE=0.5905,BACKTEST_WIN=10;
 let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,nt=0,lp=0,nr=0;
 let consecGua=0,showAllHits=false,cdState='idle',backfilling=false;
 let recentKills=[];
@@ -285,17 +281,12 @@ function backtest(kills,hist){
   });
   return {hit,miss,rate:hit/hist.length};
 }
+
+/* 回测统一使用最近 10 期 */
 function backtestMulti(kills,hist){
-  let score=0,wsum=0;
-  const w=[{n:30,wt:0.4},{n:60,wt:0.3},{n:100,wt:0.3}];
-  w.forEach(({n,wt})=>{
-    const src=hist.slice(0,n);
-    if(src.length>=Math.min(10,n)){
-      const r=backtest(kills,src);
-      score+=r.rate*wt; wsum+=wt;
-    }
-  });
-  return wsum>0?score/wsum:0;
+  const n=Math.min(BACKTEST_WIN,hist.length);
+  if(n<=0) return 0;
+  return backtest(kills,hist.slice(0,n)).rate;
 }
 
 function buildCandidate(combined,totalFreq,F,reverse,targetMode){
@@ -382,9 +373,17 @@ function genRandomKill(F,targetMode){
   return null;
 }
 
+/* ========== 三模综合评分 ==========
+   1) 冷号、热号、随机 三组都生成
+   2) 三组都用最近 10 期回测拿中率
+   3) 三组综合评分 = 10期回测中率 × 模式权重
+      冷号 × 1.00  ·  热号 × (连挂≥3:1.35 / ≥2:1.20 / 其他:1.00)  ·  随机 × 0.95
+   4) 按综合评分加权随机选一组（分高概率大，分低也有机会）
+*/
 function genKillFull(hist){
   if(hist.length<3) return null;
   const src=hist.slice(0,100);
+  const btSrc=hist.slice(0,BACKTEST_WIN);
   const combined=calcCombinedScore(src);
   const totalFreq=new Array(10).fill(0);
   src.forEach(p=>String(p.digits).split('').forEach(d=>totalFreq[d]++));
@@ -404,14 +403,14 @@ function genKillFull(hist){
   }
 
   const options=[];
-  if(coldK) options.push({kills:coldK,mode:'cold',bt:backtest(coldK,src),score:backtestMulti(coldK,src)});
-  if(hotK)  options.push({kills:hotK, mode:'hot', bt:backtest(hotK,src), score:backtestMulti(hotK,src)*(consecGua>=3?1.35:consecGua>=2?1.20:1.0)});
-  if(randK) options.push({kills:randK,mode:'random',bt:backtest(randK,src),score:backtestMulti(randK,src)*0.95});
+  if(coldK) options.push({kills:coldK,mode:'cold',bt:backtest(coldK,btSrc),score:backtestMulti(coldK,src)*1.00});
+  if(hotK)  options.push({kills:hotK, mode:'hot', bt:backtest(hotK,btSrc), score:backtestMulti(hotK,src)*(consecGua>=3?1.35:consecGua>=2?1.20:1.00)});
+  if(randK) options.push({kills:randK,mode:'random',bt:backtest(randK,btSrc),score:backtestMulti(randK,src)*0.95});
 
   if(!options.length) return null;
 
   const minS=Math.min(...options.map(o=>o.score));
-  const weights=options.map(o=>Math.exp((o.score-minS)/30));
+  const weights=options.map(o=>Math.exp((o.score-minS)/20));
   const sumW=weights.reduce((a,b)=>a+b,0);
   let r=Math.random()*sumW;
   let pick=options[0];
@@ -423,8 +422,7 @@ function genKillFull(hist){
   pick.alt={
     coldRate:coldK?(backtestMulti(coldK,src)*100).toFixed(0):'--',
     hotRate: hotK ?(backtestMulti(hotK,src)*100).toFixed(0):'--',
-    randRate:randK?(backtestMulti(randK,src)*100).toFixed(0):'--',
-    hasCold:!!coldK, hasHot:!!hotK, hasRand:!!randK
+    randRate:randK?(backtestMulti(randK,src)*100).toFixed(0):'--'
   };
   return pick;
 }
@@ -439,13 +437,13 @@ function rk(){
   const odd=k.filter(d=>d%2).length;
   const small=k.filter(d=>d<5).length;
   const tf=kr.totalFreq||0;
-  const modeMap={cold:'冷号(正向)',hot:'热号(逆向)',random:'随机'};
-  const modeLabel=modeMap[kr.mode]||'冷号(正向)';
-  const alt=kr.alt||{coldRate:'--',hotRate:'--',randRate:'--',hasCold:1,hasHot:1,hasRand:1};
+  const modeMap={cold:'冷号',hot:'热号',random:'随机'};
+  const modeLabel=modeMap[kr.mode]||'冷号';
+  const alt=kr.alt||{coldRate:'--',hotRate:'--',randRate:'--'};
   const consecText=consecGua>0?`<span style="color:#f57">连挂 ${consecGua} 期</span>`:`<span style="color:#0f9">状态正常</span>`;
   const bt=kr.bt||{hit:0,miss:0,rate:0};
-  const total=bt.hit+bt.miss||30;
-  const rate30=(bt.rate*100).toFixed(0);
+  const total=bt.hit+bt.miss||BACKTEST_WIN;
+  const rate10=(bt.rate*100).toFixed(0);
 
   e.innerHTML=`<div class="kf">
     <div class="kn">${k.join(" ")}</div>
@@ -462,7 +460,7 @@ function rk(){
       <div class="cmp ${kr.mode==='hot'?'pick':''}"><div class="cn">热号</div><div class="cv">${alt.hotRate}%</div></div>
       <div class="cmp ${kr.mode==='random'?'pick':''}"><div class="cn">随机</div><div class="cv">${alt.randRate}%</div></div>
     </div>
-    <div class="kstat">采用 <b>${modeLabel}</b> · 30期回测 <b>${rate30}%</b>（${bt.hit}/${total}） · ${consecText}</div>
+    <div class="kstat">采用 <b>${modeLabel}</b> · 10期回测 <b>${rate10}%</b>（${bt.hit}/${total}） · ${consecText}</div>
   </div>`;
 }
 function uh(){if(!kr||km!=="manual"){D("sk").hidden=true;return}D("sk").hidden=false}
