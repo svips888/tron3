@@ -82,6 +82,8 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .hlist::-webkit-scrollbar{width:4px}
 .hlist::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
 .hlist::-webkit-scrollbar-track{background:transparent}
+
+/* ========== 实盘统计（近60期主指标） ========== */
 .st-hero{text-align:center;padding:14px 0 10px}
 .st-label{font-size:11px;color:#666;letter-spacing:1px;margin-bottom:10px}
 .st-main{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}
@@ -107,8 +109,8 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .st-row .item.neutral b{color:#888}
 .st-divider{color:#333;font-size:10px}
 .st-trend-hd{font-size:10px;color:#666;text-align:center;margin-top:12px;margin-bottom:6px;letter-spacing:.5px}
-.st-trend{display:flex;gap:2px;height:44px;align-items:flex-end;padding:6px 2px;background:#0c0c0c;border-radius:6px;border:1px solid #1a1a1a}
-.st-trend .bar{flex:1;min-width:2px;border-radius:1px;transition:height .2s}
+.st-trend{display:flex;gap:1px;height:44px;align-items:flex-end;padding:6px 2px;background:#0c0c0c;border-radius:6px;border:1px solid #1a1a1a}
+.st-trend .bar{flex:1;min-width:1px;border-radius:1px;transition:height .2s}
 .st-trend .bar.g{background:#0f9;opacity:.8}
 .st-trend .bar.r{background:#f57;opacity:.7}
 .st-empty{text-align:center;color:#444;font-size:11px;padding:24px 0}
@@ -136,7 +138,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </div>
 
 <div class="cd">
-<div class="rw"><span>实盘统计</span></div>
+<div class="rw"><span>实盘统计（近60期）</span></div>
 <div id="stat"></div>
 </div>
 
@@ -152,10 +154,10 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv36",HIT_MAX=60,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=10;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv37",HIT_MAX=60,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=10;
 let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,nt=0,lp=0,nr=0;
 let consecGua=0,cdState='idle',backfilling=false,recentKills=[];
-let lastKill=null; // { kills, mode, result }
+let lastKill=null;
 
 function sv(){try{localStorage.setItem(SK,JSON.stringify({cm,hist100,hh,km,kr,run,lu,nt,lp,consecGua,lastKill}))}catch(e){}}
 function ld(){try{const r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch(e){return null}}
@@ -212,40 +214,59 @@ function syncHist(){
   if(hist100.length>HIST_MAX) hist100.length=HIST_MAX;
 }
 
+/* ========== 实盘统计（近60期主指标） ========== */
 function renderStats(){
-  const r10=hh.slice(0,10),r30=hh.slice(0,30);
+  const r60=hh.slice(0,60);
+  const r30=hh.slice(0,30);
   const calc=arr=>{
     const z=arr.filter(x=>x.result==='中').length;
     return {n:arr.length,z,m:arr.length-z,rate:arr.length?z/arr.length*100:0};
   };
-  const s10=calc(r10),s30=calc(r30);
+  const s60=calc(r60),s30=calc(r30);
+
   let heroCls='neutral',heroNum='--',badge='等待数据',badgeCls='neutral',sub='';
-  if(s10.n>=3){
-    const diff=s10.rate-BASE;
+
+  if(s60.n>=5){
+    const diff=s60.rate-BASE;
     const sign=diff>=0?'+':'';
-    heroNum=s10.rate.toFixed(1)+'%';
+    heroNum=s60.rate.toFixed(1)+'%';
     heroCls=diff>=0?'good':'bad';
     badge=(diff>=0?'高于基线 ':'低于基线 ')+sign+diff.toFixed(1)+'%';
     badgeCls=diff>=0?'good':'bad';
-    sub=`中 <b>${s10.z}</b> 挂 <b>${s10.m}</b>`;
-  }else if(s10.n>0){
-    heroNum=s10.rate.toFixed(1)+'%';badge='样本不足';
-    sub=`中 <b>${s10.z}</b> 挂 <b>${s10.m}</b>（需 ≥3 期）`;
-  }else{sub='暂无数据'}
+    sub=`中 <b>${s60.z}</b> 挂 <b>${s60.m}</b> · 共 ${s60.n} 期`;
+  }else if(s60.n>0){
+    heroNum=s60.rate.toFixed(1)+'%';
+    badge='样本不足';
+    sub=`中 <b>${s60.z}</b> 挂 <b>${s60.m}</b>（需 ≥5 期）`;
+  }else{
+    sub='暂无数据';
+  }
+
   let row30='<div class="item neutral"><span class="dot"></span>近30期 <b>--</b></div>';
   if(s30.n>=3){
-    const d30=s30.rate-BASE;const cls30=d30>=0?'good':'bad';const sign30=d30>=0?'+':'';
+    const d30=s30.rate-BASE;
+    const cls30=d30>=0?'good':'bad';
+    const sign30=d30>=0?'+':'';
     row30=`<div class="item ${cls30}"><span class="dot"></span>近30期 <b>${s30.rate.toFixed(1)}%</b> ${sign30}${d30.toFixed(1)}%</div>`;
   }else if(s30.n>0){
     row30=`<div class="item neutral"><span class="dot"></span>近30期 <b>${s30.rate.toFixed(1)}%</b> 样本不足</div>`;
   }
-  const trend=hh.slice(0,30).reverse();
+
+  const trend=hh.slice(0,60).reverse();
   let trendHtml;
-  if(!trend.length){trendHtml='<div class="st-empty">暂无记录</div>'}
-  else{trendHtml=trend.map(h=>{const ht=h.result==='中'?36:14;const cls=h.result==='中'?'g':'r';return `<div class="bar ${cls}" style="height:${ht}px"></div>`}).join("")}
+  if(!trend.length){
+    trendHtml='<div class="st-empty">暂无记录</div>';
+  }else{
+    trendHtml=trend.map(h=>{
+      const ht=h.result==='中'?36:14;
+      const cls=h.result==='中'?'g':'r';
+      return `<div class="bar ${cls}" style="height:${ht}px"></div>`;
+    }).join("");
+  }
+
   D("stat").innerHTML=`
     <div class="st-hero">
-      <div class="st-label">近10期中率</div>
+      <div class="st-label">近60期中率</div>
       <div class="st-main">
         <span class="st-num ${heroCls}">${heroNum}</span>
         <span class="st-badge ${badgeCls}">${badge}</span>
@@ -257,7 +278,7 @@ function renderStats(){
       <span class="st-divider">|</span>
       <div class="item neutral"><span class="dot"></span>基线 <b>59.05%</b></div>
     </div>
-    <div class="st-trend-hd">近30期走势（绿=中 · 红=挂）</div>
+    <div class="st-trend-hd">近60期走势（绿=中 · 红=挂 · 越右越新）</div>
     <div class="st-trend">${trendHtml}</div>
   `;
 }
@@ -407,7 +428,6 @@ function genKillFull(hist){
   return pick;
 }
 
-/* 展示：沿用时隐藏三模对比，显示"沿用上期" */
 function rk(){
   const e=D("kr");
   if(!kr||!kr.kills){e.innerHTML='<div class="ep" style="margin-top:8px">点击开始监听自动生成</div>';return}
@@ -452,19 +472,13 @@ function rk(){
 }
 function uh(){if(!kr||km!=="manual"){D("sk").hidden=true;return}D("sk").hidden=false}
 
-/* 核心：dg(force)
-   - 上期"中" 且非强制：沿用上期杀号和规则
-   - 上期"挂" 或 强制(换一组)：重新生成三模综合最优
-*/
 function dg(force){
   if(hist100.length<3) return;
-
   const src=hist100.slice(0,100);
   const btSrc=hist100.slice(0,BACKTEST_WIN);
   const freq={};
   src.forEach(p=>String(p.digits).split('').forEach(d=>freq[d]=(freq[d]||0)+1));
 
-  // 沿用上期（中了且非强制）
   if(!force && lastKill && lastKill.result==='中'){
     kr={
       kills:[...lastKill.kills],
@@ -481,7 +495,6 @@ function dg(force){
     return;
   }
 
-  // 重新生成
   const pick=genKillFull(hist100);
   if(!pick){D("kr").innerHTML='<div class="kf"><div class="kc bd">生成失败，点击换一组重试</div></div>';return}
   kr={
