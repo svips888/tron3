@@ -177,7 +177,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv45",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv47",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
 let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,nt=0,lp=0,nr=0;
 let consecGua=0,cdState='idle',backfilling=false,recentKills=[];
 let lastKill=null;
@@ -292,7 +292,6 @@ function calcStreaks(arr){
   return {maxWin,maxLose};
 }
 
-/* 当前连中/连挂：从最新往回数连续相同结果的数量 */
 function calcCurrentStreak(arr){
   if(!arr.length) return {type:'none', count:0};
   const latest = arr[0].result;
@@ -302,6 +301,17 @@ function calcCurrentStreak(arr){
     else break;
   }
   return {type: latest, count};
+}
+
+function recalcConsec(){
+  if(hh.length === 0){ consecGua = 0; return; }
+  if(hh[0].result !== '挂'){ consecGua = 0; return; }
+  let count = 0;
+  for(const h of hh){
+    if(h.result === '挂') count++;
+    else break;
+  }
+  consecGua = count;
 }
 
 function renderStats(){
@@ -388,6 +398,23 @@ function patternOK(k){
   if(s[0]===3&&(s[1]||0)>1)return false;
   return true;
 }
+
+function vlRecent3(kills){
+  if(!kills || kills.length !== 5) return {ok:0, reason:"杀号为空"};
+  if(hist100.length < 3) return {ok:0, reason:"数据不足3期"};
+  const recent3 = hist100.slice(0, 3);
+  const cnt = new Array(10).fill(0);
+  kills.forEach(x => cnt[x]++);
+  for(let d = 0; d <= 9; d++) if(cnt[d] > 3) return {ok:0, reason:"数字"+d+"超过3次"};
+  const s = cnt.filter(c => c > 0).sort((a,b) => b-a);
+  if(s[0] === 3 && (s[1]||0) > 1) return {ok:0, reason:"3+2不允许"};
+  for(let i = 0; i < 5; i++){
+    const u = new Set(recent3.map(p => Number(String(p.digits)[i])));
+    if(u.has(kills[i])) return {ok:0, reason:"第"+(i+1)+"位"+kills[i]+"与近3期冲突"};
+  }
+  return {ok:1};
+}
+
 function vl(p,k){
   const cnt=new Array(10).fill(0);k.forEach(x=>cnt[x]++);
   for(let d=0;d<=9;d++) if(cnt[d]>3) return {ok:0,reason:"数字"+d+"超过3次"};
@@ -397,11 +424,11 @@ function vl(p,k){
   return {ok:1};
 }
 
-/* 最小修改：保留不冲突位置，只改冲突位置，尽量贴近原杀号 */
 function buildMinimalChange(src, oldKills, oldMode){
   if(!oldKills || oldKills.length !== 5) return null;
-  const recent3 = src.slice(0, 3);
-  const F = Array.from({length:5}, (_, i) => new Set(recent3.map(p => Number(p.digits[i]))));
+  if(hist100.length < 3) return null;
+  const recent3 = hist100.slice(0, 3);
+  const F = Array.from({length:5}, (_, i) => new Set(recent3.map(p => Number(String(p.digits)[i]))));
   const conflictPositions = [];
   for(let i = 0; i < 5; i++){
     if(F[i].has(oldKills[i])) conflictPositions.push(i);
@@ -434,7 +461,7 @@ function buildMinimalChange(src, oldKills, oldMode){
     }
     if(!ok) continue;
     if(!patternOK(result)) continue;
-    if(!vl(src, result).ok) continue;
+    if(!vlRecent3(result).ok) continue;
     return { kills: result, mode: oldMode, changed: conflictPositions.length };
   }
   return null;
@@ -443,8 +470,7 @@ function buildMinimalChange(src, oldKills, oldMode){
 function needRegenerate(){
   if(!kr || !kr.kills || kr.kills.length !== 5) return true;
   if(hist100.length < 3) return true;
-  const check = vl(hist100, kr.kills);
-  return !check.ok;
+  return !vlRecent3(kr.kills).ok;
 }
 
 function pickTargetMode(){const r=Math.random()*100;if(r<40)return '1+1+1+1+1';if(r<70)return '2+1+1+1';if(r<85)return '2+2+1';return '3+1+1'}
@@ -705,10 +731,10 @@ function uh(){if(!kr||km!=="manual"){D("sk").hidden=true;return}D("sk").hidden=f
 
 function snapshotKill(fromTg){
   if(!kr || !kr.kills || !fromTg) return;
-  const last=killSnapshots[killSnapshots.length-1];
-  if(last && last.fromTg===fromTg) return;
-  killSnapshots.push({fromTg,kills:[...kr.kills],mode:kr.mode});
-  if(killSnapshots.length>300) killSnapshots=killSnapshots.slice(-300);
+  if(killSnapshots.some(s => s.fromTg === fromTg)) return;
+  killSnapshots.push({fromTg, kills:[...kr.kills], mode:kr.mode});
+  killSnapshots.sort((a, b) => a.fromTg - b.fromTg);
+  if(killSnapshots.length > 300) killSnapshots = killSnapshots.slice(-300);
 }
 function killAt(tg){
   let found=null;
@@ -726,63 +752,52 @@ function dg(force){
   const freq={};
   src.forEach(p=>String(p.digits).split('').forEach(d=>freq[d]=(freq[d]||0)+1));
 
-  // 中了 → 优先沿用（完整沿用 → 最小修改 → 实在不行才重新生成）
   if(!force && lastKill && lastKill.result==='中' && kr && kr.kills && kr.kills.length===5){
-    const check = vl(src, kr.kills);
+    const check = vlRecent3(kr.kills);
     if(check.ok){
-      // 完全沿用
       kr={
-        kills:[...kr.kills],
-        basedOnHeights:src.map(r=>r.height),
-        check,
-        generatedAt:Date.now(),
+        kills:[...kr.kills], basedOnHeights:src.map(r=>r.height),
+        check, generatedAt:Date.now(),
         totalFreq:kr.kills.reduce((s,d)=>s+(freq[d]||0),0),
-        mode:kr.mode,
-        bt:backtest(kr.kills,btSrc),
-        alt:null,
-        kept:true,
-        keptType:'full',
-        changedCount:0
+        mode:kr.mode, bt:backtest(kr.kills,btSrc),
+        alt:null, kept:true, keptType:'full', changedCount:0
       };
       rk();uh();sv();
       return;
     }
-    // 有冲突：尝试最小修改（只改冲突位，尽量贴近原杀号）
     const minimal = buildMinimalChange(src, kr.kills, kr.mode);
     if(minimal){
       kr={
-        kills:minimal.kills,
-        basedOnHeights:src.map(r=>r.height),
-        check:vl(src, minimal.kills),
-        generatedAt:Date.now(),
+        kills:minimal.kills, basedOnHeights:src.map(r=>r.height),
+        check:vlRecent3(minimal.kills), generatedAt:Date.now(),
         totalFreq:minimal.kills.reduce((s,d)=>s+(freq[d]||0),0),
-        mode:minimal.mode,
-        bt:backtest(minimal.kills,btSrc),
-        alt:null,
-        kept:true,
-        keptType:'minimal',
-        changedCount:minimal.changed
+        mode:minimal.mode, bt:backtest(minimal.kills,btSrc),
+        alt:null, kept:true, keptType:'minimal', changedCount:minimal.changed
       };
       rk();uh();sv();
       return;
     }
-    // 最小修改也失败，才走常规五模生成
   }
 
-  const pick=genKillFull(hist100);
-  if(!pick){D("kr").innerHTML='<div class="kf"><div class="kc bd">生成失败，点击换一组重试</div></div>';return}
+  let pick=null;
+  for(let attempt=0; attempt<15; attempt++){
+    const cand=genKillFull(hist100);
+    if(cand && vlRecent3(cand.kills).ok){
+      pick=cand;
+      break;
+    }
+  }
+  if(!pick) pick=genKillFull(hist100);
+  if(!pick){
+    D("kr").innerHTML='<div class="kf"><div class="kc bd">生成失败，点击换一组重试</div></div>';
+    return;
+  }
   kr={
-    kills:pick.kills,
-    basedOnHeights:src.map(r=>r.height),
-    check:vl(src,pick.kills),
-    generatedAt:Date.now(),
+    kills:pick.kills, basedOnHeights:src.map(r=>r.height),
+    check:vlRecent3(pick.kills), generatedAt:Date.now(),
     totalFreq:pick.kills.reduce((s,d)=>s+(freq[d]||0),0),
-    mode:pick.mode,
-    bt:pick.bt,
-    alt:pick.alt,
-    kept:false,
-    keptType:null,
-    changedCount:0
+    mode:pick.mode, bt:pick.bt, alt:pick.alt,
+    kept:false, keptType:null, changedCount:0
   };
   rk();uh();sv();
 }
@@ -839,14 +854,16 @@ async function waitForBlockAt(tg){
   }catch(e){return null}
 }
 
+/* ===== 核心：枚举所有 03/33 目标时刻，和 hist100 比对，找出所有断期补齐 ===== */
 async function catchUp(){
   if(!run || tic || catchingUp) return false;
   catchingUp = true;
+
   try{
     const now = Date.now();
-    const latest = hist100[0];
 
-    if(!latest || hist100.length < 3){
+    // 步骤 1：确保基础数据
+    if(hist100.length < 3){
       st("wn","加载中…");
       D("cp2").textContent = "加载近30期…";
       try{
@@ -857,22 +874,42 @@ async function catchUp(){
           if(hist100[0]){ cm = hist100[0]; rm(cm); }
         }
       }catch(e){ console.warn('首次采集失败', e); }
-      if(hist100.length >= 3){
-        dg();
-      } else {
+      if(hist100.length < 3){
         D("kr").innerHTML = '<div class="kf"><div class="kc bd">加载失败，检查网络后点开始重试</div></div>';
+        st("on","监听中");
+        return false;
       }
-      st("on","监听中");
-      return hist100.length >= 3;
     }
 
-    const startTg = latest.tg + 30000;
+    // 步骤 2：枚举最近 120 分钟所有 03/33 秒目标时刻
     const allTargets = [];
-    let t = startTg;
-    while(t < now - 800){ allTargets.push(t); t += 30000; }
+    const d = new Date(now); d.setSeconds(0,0);
+    const base = d.getTime();
+    for(let m = 0; m < 120; m++){
+      const mb = base - m * 60000;
+      const t33 = mb + 33000;
+      const t03 = mb + 3000;
+      if(t33 < now - 800) allTargets.push(t33);
+      if(t03 < now - 800) allTargets.push(t03);
+    }
+    allTargets.sort((a,b) => a - b); // 从老到新
 
-    if(!allTargets.length){
-      if(!kr || needRegenerate() || (lastKill && lastKill.result==='挂')){
+    // 步骤 3：找 hist100 已有时刻
+    const existingTgs = new Set(hist100.map(h => h.tg).filter(Boolean));
+    const latestTg = hist100[0].tg;
+    const oldestTg = hist100[hist100.length - 1].tg;
+
+    // 步骤 4：找出所有需要补齐的
+    // A) hist100 内部断期：在 [oldestTg, latestTg] 之间但不在 existingTgs 里的
+    // B) latestTg 之后到现在的所有期号
+    const needFill = allTargets.filter(tg =>
+      tg >= oldestTg &&
+      !existingTgs.has(tg)
+    );
+
+    if(needFill.length === 0){
+      // 无断期，直接根据近3期检查是否需要重新生成杀号
+      if(needRegenerate() || (lastKill && lastKill.result==='挂')){
         dg();
       } else {
         rk(); uh();
@@ -881,44 +918,69 @@ async function catchUp(){
       return true;
     }
 
-    const targets = allTargets.slice(-60);
+    // 步骤 5：从老到新逐个补齐
     st("wn","补齐中…");
     let added = 0, failed = 0;
-    for(let i = 0; i < targets.length; i++){
-      const tg = targets[i];
-      D("cp2").textContent = `补齐中 ${i+1}/${targets.length}`;
+
+    for(let i = 0; i < needFill.length; i++){
+      const tg = needFill[i];
+      D("cp2").textContent = `补齐中 ${i+1}/${needFill.length}`;
+
       const snap = killAt(tg);
       const kills = snap ? snap.kills : (kr ? kr.kills : null);
       if(!kills){ failed++; continue; }
       const mode = snap ? snap.mode : (kr ? kr.mode : 'cold');
+
       let win = null;
       try{ win = await waitForBlockAt(tg); }catch(e){}
       if(!win){ failed++; continue; }
+
       const openDigits = String(win.digits).split('').map(Number);
       let gua = false;
       for(let j = 0; j < 5; j++) if(kills[j] === openDigits[j]){ gua = true; break; }
       const result = gua ? '挂' : '中';
+
       const key = pid(tg);
       if(!hh.some(x => pid(x.tg) === key)){
         hh.unshift({ tg, height: win.height, kills: [...kills], open: win.digits, result, mode });
         if(hh.length > HIT_MAX) hh.length = HIT_MAX;
         added++;
       }
+
       if(!hist100.some(x => x.tg === tg)){
         hist100.push({ height: win.height, digits: win.digits, ts: win.ts, tg });
       }
-      if(gua) consecGua++; else consecGua = 0;
+
       lastKill = { kills: [...kills], mode, result };
-      cm = win;
-      rm(win);
+      if(!cm || win.tg > cm.tg){
+        cm = win;
+        rm(win);
+      }
     }
+
+    // 步骤 6：排序 + 重算连挂
     hist100.sort((a,b) => b.tg - a.tg);
     if(hist100.length > HIST_MAX) hist100.length = HIST_MAX;
-    rhh(); renderStats(); sv();
+    hh.sort((a,b) => b.tg - a.tg);
+    if(hh.length > HIT_MAX) hh.length = HIT_MAX;
+
+    // 用 hh[0] 更新 lastKill（确保反映最新一期真实结果）
+    if(hh.length > 0){
+      lastKill = { kills: [...hh[0].kills], mode: hh[0].mode, result: hh[0].result };
+    }
+    recalcConsec();
+
+    rhh();
+    renderStats();
+    sv();
+
+    // 步骤 7：基于最新近3期出号
     dg();
+
     st("on","监听中");
     if(added > 0) toast(`已补齐 ${added} 期记录` + (failed > 0 ? `（${failed} 期失败）` : ''));
     else if(failed > 0) toast(`补齐失败 ${failed} 期`);
+
     return true;
   } finally {
     catchingUp = false;
@@ -1062,13 +1124,24 @@ function rs(s){
   if(s.cm&&s.cm.tg){cm=s.cm;rm(s.cm)}
   hist100=Array.isArray(s.hist100)?s.hist100:(Array.isArray(s.hist30)?s.hist30:[]);
   hist100=hist100.filter(x=>x.tg).slice(0,HIST_MAX);
+  if(cm && cm.tg && !hist100.some(x=>x.tg===cm.tg)){
+    hist100.unshift({height:cm.height,digits:cm.digits,ts:cm.ts,tg:cm.tg});
+  }
+  hist100.sort((a,b)=>b.tg-a.tg);
+  if(hist100.length>HIST_MAX) hist100.length=HIST_MAX;
   hh=Array.isArray(s.hh)?s.hh.slice(0,HIT_MAX).map(x=>{
     if(x.result) return x;
     return {tg:x.tg,height:x.height,kills:x.kills||[],open:x.open||'',result:(typeof x.hit==='number'&&x.hit>=5)?'中':'挂',mode:x.mode||'cold'};
   }):[];
   killSnapshots=Array.isArray(s.killSnapshots)?s.killSnapshots:[];
+  killSnapshots.sort((a,b)=>a.fromTg-b.fromTg);
   rhh();renderStats();
-  if(s.kr){kr=s.kr;rk()}
+  if(s.kr && s.kr.kills && s.kr.kills.length===5 && hist100.length>=3 && vlRecent3(s.kr.kills).ok){
+    kr=s.kr;rk();
+  } else {
+    kr=null;
+    D("kr").innerHTML='<div class="ep" style="margin-top:8px">校验最新近3期数据后生成…</div>';
+  }
   lastKill=s.lastKill||null;
   km=s.km==="manual"?"manual":"auto";
   [...D("sg").children].forEach(b=>b.classList.toggle("on",b.dataset.m===km));
