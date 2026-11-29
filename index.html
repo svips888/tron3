@@ -32,19 +32,15 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .sg{display:inline-flex;padding:2px;border-radius:16px;background:#000;border:1px solid #333}
 .sg button{border:none;background:transparent;color:#888;font-size:10.5px;padding:4px 10px;border-radius:16px;cursor:pointer}
 .sg button.on{color:#000;background:#0f9}
-.kf{margin-top:4px;padding:14px 8px 10px;border-radius:8px;background:radial-gradient(ellipse at center,rgba(0,255,153,.06),transparent 70%),#000;text-align:center;border:1px solid #1c1c1c}
-.kn{font-size:30px;font-weight:800;color:#0f9;letter-spacing:5px;word-break:break-all;line-height:1.2;text-shadow:0 0 18px rgba(0,255,153,.2)}
-.kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
-.kcell{background:#0f0f0f;border:1px solid #1e1e1e;border-radius:5px;padding:4px 2px;text-align:center}
-.kcell .kl{font-size:9px;color:#666}
-.kcell .kv{font-size:12px;font-weight:700;color:#ccc}
-.kcmp{margin-top:8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;font-size:10px}
-.kcmp .cmp{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:5px;padding:5px 4px;text-align:center}
+.kf{margin-top:4px;padding:16px 8px 12px;border-radius:8px;background:radial-gradient(ellipse at center,rgba(0,255,153,.06),transparent 70%),#000;text-align:center;border:1px solid #1c1c1c}
+.kn{font-size:32px;font-weight:800;color:#0f9;letter-spacing:6px;word-break:break-all;line-height:1.2;text-shadow:0 0 18px rgba(0,255,153,.2)}
+.kcmp{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:10px}
+.kcmp .cmp{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:5px;padding:6px 4px;text-align:center}
 .kcmp .cmp .cn{color:#666;font-size:9px}
 .kcmp .cmp .cv{font-weight:700;font-size:13px;color:#888}
 .kcmp .cmp.pick{border-color:rgba(0,255,153,.4);background:rgba(0,255,153,.04)}
 .kcmp .cmp.pick .cv{color:#0f9}
-.kstat{margin-top:8px;font-size:10.5px;color:#666;text-align:center;line-height:1.6}
+.kstat{margin-top:10px;font-size:10.5px;color:#666;text-align:center;line-height:1.6}
 .kstat b{color:#fc0}
 .kfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
 .btn{width:100%;height:44px;border-radius:9px;border:none;cursor:pointer;font-size:14px;font-weight:700;color:#000;background:linear-gradient(180deg,#0f9,#0c9);box-shadow:0 2px 10px -3px rgba(0,255,153,.4)}
@@ -67,6 +63,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .hit .top .rule.cold{color:#5b8cff;background:rgba(91,140,255,.12);border-color:rgba(91,140,255,.3)}
 .hit .top .rule.hot{color:#ff9e42;background:rgba(255,158,66,.12);border-color:rgba(255,158,66,.3)}
 .hit .top .rule.random{color:#b088ff;background:rgba(176,136,255,.12);border-color:rgba(176,136,255,.3)}
+.hit .top .rule.balanced{color:#3ee6c4;background:rgba(62,230,196,.12);border-color:rgba(62,230,196,.3)}
 .hit .res{font-size:12px;font-weight:800;padding:2px 12px;border-radius:5px;letter-spacing:1px}
 .hit .res.g{color:#0f9;background:rgba(0,255,153,.12);box-shadow:inset 0 0 0 1px rgba(0,255,153,.25)}
 .hit .res.r{color:#f57;background:rgba(255,85,119,.12);box-shadow:inset 0 0 0 1px rgba(255,85,119,.25)}
@@ -81,7 +78,6 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .hlist::-webkit-scrollbar{width:4px}
 .hlist::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
 .hlist::-webkit-scrollbar-track{background:transparent}
-
 .st-hero{text-align:center;padding:14px 0 10px}
 .st-label{font-size:11px;color:#666;letter-spacing:1px;margin-bottom:10px}
 .st-main{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}
@@ -122,6 +118,10 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .st-trend .bar.g{background:#0f9;opacity:.8}
 .st-trend .bar.r{background:#f57;opacity:.7}
 .st-empty{text-align:center;color:#444;font-size:11px;padding:24px 0}
+.keepalive{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#888;padding:6px 10px;background:#0c0c0c;border-radius:6px;border:1px solid #1a1a1a;margin-top:8px}
+.keepalive .dot{width:6px;height:6px;border-radius:50%;background:#555}
+.keepalive.on{color:#0f9;border-color:rgba(0,255,153,.2)}
+.keepalive.on .dot{background:#0f9;box-shadow:0 0 6px #0f9}
 </style>
 </head>
 <body>
@@ -133,10 +133,11 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="pi" id="pi">—期</div>
 <div id="dg" class="em">-----</div>
 <div class="mi">高度 <b id="ht">—</b> · 尾数 <b id="ws">—</b> · 更新 <span id="lu">—</span></div>
+<div class="keepalive" id="ka"><span class="dot"></span><span id="kaText">后台保活未启用</span></div>
 </div>
 
 <div class="cd">
-<div class="rw"><span>杀号（自动 · 冷/热/随机三模综合 · 10期回测）</span></div>
+<div class="rw"><span>杀号（自动 · 冷/热/随机/均衡 四模综合 · 30期回测）</span></div>
 <div id="kr"><div class="ep" style="margin-top:8px">点击开始监听自动生成</div></div>
 <div class="kfoot">
   <div class="sg" id="sg"><button data-m="auto" class="on">自动</button><button data-m="manual">手动</button></div>
@@ -162,10 +163,89 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv39",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=10;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv41",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
 let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,nt=0,lp=0,nr=0;
 let consecGua=0,cdState='idle',backfilling=false,recentKills=[];
 let lastKill=null;
+
+/* ===== 后台保活：Worker 心跳 + 静音音频 ===== */
+let worker=null,audioCtx=null,workerRunning=false;
+const WORKER_CODE=`
+let timer=null;
+self.onmessage=function(e){
+  if(e.data==='start'){
+    if(timer)clearInterval(timer);
+    timer=setInterval(function(){self.postMessage('tick');},1000);
+  }else if(e.data==='stop'){
+    if(timer)clearInterval(timer);
+    timer=null;
+  }
+};
+`;
+function startWorker(){
+  try{
+    if(!worker){
+      const blob=new Blob([WORKER_CODE],{type:'application/javascript'});
+      worker=new Worker(URL.createObjectURL(blob));
+      worker.onmessage=function(e){
+        if(e.data==='tick'){
+          // Worker 心跳触发的检查，即使主线程被节流也会排队执行
+          heartbeatCheck();
+        }
+      };
+    }
+    worker.postMessage('start');
+    workerRunning=true;
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+function stopWorker(){
+  if(worker){worker.postMessage('stop');}
+  workerRunning=false;
+}
+function startAudioKeepAlive(){
+  try{
+    if(!audioCtx){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return false;
+      audioCtx=new AC();
+    }
+    if(audioCtx.state==='suspended'){
+      audioCtx.resume();
+    }
+    // 一个极低音量振荡器，几乎听不到，但能让浏览器认为标签页在"播放音频"
+    const osc=audioCtx.createOscillator();
+    const gain=audioCtx.createGain();
+    gain.gain.value=0.00001;
+    osc.type='sine';
+    osc.frequency.value=440;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    setTimeout(()=>{try{osc.stop();osc.disconnect()}catch(e){}},60000);
+    return true;
+  }catch(e){return false;}
+}
+function updateKaUI(on){
+  const el=D("ka");
+  if(on){
+    el.className="keepalive on";
+    D("kaText").textContent="后台保活已启用（Worker 心跳"+(audioCtx?" + 音频":"")+"）";
+  }else{
+    el.className="keepalive";
+    D("kaText").textContent="后台保活未启用";
+  }
+}
+function heartbeatCheck(){
+  if(!run) return;
+  const now=Date.now();
+  if(nt && now>=nt+500 && lp<nt && !tic){
+    clearTimeout(tt);
+    tt=setTimeout(oTR,50);
+  }
+}
 
 function sv(){try{localStorage.setItem(SK,JSON.stringify({cm,hist100,hh,km,kr,run,lu,nt,lp,consecGua,lastKill}))}catch(e){}}
 function ld(){try{const r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch(e){return null}}
@@ -192,7 +272,7 @@ function rhh(){
   const e=D("hls");
   D("hitCount").textContent=`(${hh.length}/${HIT_MAX})`;
   if(!hh.length){e.innerHTML='<div class="ep">暂无记录</div>';return}
-  const modeMap={cold:'冷',hot:'热',random:'随机'};
+  const modeMap={cold:'冷',hot:'热',random:'随机',balanced:'均'};
   e.innerHTML=hh.map(h=>{
     const isZ=h.result==='中';
     const kArr=Array.isArray(h.kills)?h.kills.join(" "):"—";
@@ -224,18 +304,12 @@ function calcStreaks(arr){
   let maxWin=0,maxLose=0,curWin=0,curLose=0;
   const reversed=[...arr].reverse();
   reversed.forEach(h=>{
-    if(h.result==='中'){
-      curWin++;curLose=0;
-      if(curWin>maxWin) maxWin=curWin;
-    }else{
-      curLose++;curWin=0;
-      if(curLose>maxLose) maxLose=curLose;
-    }
+    if(h.result==='中'){curWin++;curLose=0;if(curWin>maxWin) maxWin=curWin}
+    else{curLose++;curWin=0;if(curLose>maxLose) maxLose=curLose}
   });
   return {maxWin,maxLose};
 }
 
-/* ========== 实盘统计（实时显示，不设最小样本） ========== */
 function renderStats(){
   const r100=hh.slice(0,100);
   const r30=hh.slice(0,30);
@@ -255,9 +329,7 @@ function renderStats(){
     badge=(diff>=0?'高于基线 ':'低于基线 ')+sign+diff.toFixed(1)+'%';
     badgeCls=diff>=0?'good':'bad';
     sub=`中 <b>${s100.z}</b> 挂 <b>${s100.m}</b> · 共 ${s100.n} 期`;
-  }else{
-    sub='暂无数据';
-  }
+  }else{sub='暂无数据'}
 
   let row30='<div class="item neutral"><span class="dot"></span>近30期 <b>--</b></div>';
   if(s30.n>0){
@@ -269,15 +341,8 @@ function renderStats(){
 
   const trend=hh.slice(0,100).reverse();
   let trendHtml;
-  if(!trend.length){
-    trendHtml='<div class="st-empty">暂无记录</div>';
-  }else{
-    trendHtml=trend.map(h=>{
-      const ht=h.result==='中'?36:14;
-      const cls=h.result==='中'?'g':'r';
-      return `<div class="bar ${cls}" style="height:${ht}px"></div>`;
-    }).join("");
-  }
+  if(!trend.length){trendHtml='<div class="st-empty">暂无记录</div>'}
+  else{trendHtml=trend.map(h=>{const ht=h.result==='中'?36:14;const cls=h.result==='中'?'g':'r';return `<div class="bar ${cls}" style="height:${ht}px"></div>`}).join("")}
 
   D("stat").innerHTML=`
     <div class="st-hero">
@@ -289,16 +354,8 @@ function renderStats(){
       <div class="st-sub">${sub}</div>
     </div>
     <div class="st-max">
-      <div class="box win">
-        <div class="lbl">最大连中</div>
-        <div class="big">${streaks.maxWin}</div>
-        <div class="unit">期</div>
-      </div>
-      <div class="box lose">
-        <div class="lbl">最大连挂</div>
-        <div class="big">${streaks.maxLose}</div>
-        <div class="unit">期</div>
-      </div>
+      <div class="box win"><div class="lbl">最大连中</div><div class="big">${streaks.maxWin}</div><div class="unit">期</div></div>
+      <div class="box lose"><div class="lbl">最大连挂</div><div class="big">${streaks.maxLose}</div><div class="unit">期</div></div>
     </div>
     <div class="st-row">
       ${row30}
@@ -353,7 +410,7 @@ function backtestMulti(kills,hist){
   return backtest(kills,hist.slice(0,n)).rate;
 }
 
-function buildCandidate(combined,totalFreq,F,reverse,targetMode){
+function buildCandidate(combined,totalFreq,F,mode,targetMode){
   const maxRep=MODE_MAXREP[targetMode]||3;
   const pool=[];const recentSigs=recentKills.map(r=>[...r].sort().join(''));
   for(let attempt=0;attempt<500 && pool.length<25;attempt++){
@@ -363,8 +420,12 @@ function buildCandidate(combined,totalFreq,F,reverse,targetMode){
       const cands=[];
       for(let d=0;d<=9;d++){
         if(F[i].has(d)||used[d]>=maxRep)continue;
-        const s=combined[i][d];const tf=totalFreq[d]||0;
-        const sc=reverse ? (s*100+tf*15) : (-s*100-tf*15);
+        const s=combined[i][d];
+        const tf=totalFreq[d]||0;
+        let sc;
+        if(mode==='hot') sc = s*100+tf*15;
+        else if(mode==='cold') sc = -s*100-tf*15;
+        else sc = -Math.abs(s-0.1)*100 - tf*5;
         cands.push({d,sc});
       }
       if(!cands.length){ok=false;break}
@@ -428,29 +489,38 @@ function genKillFull(hist){
   const recent3=hist.slice(0,3);
   const F=Array.from({length:5},(_,i)=>new Set(recent3.map(p=>Number(String(p.digits)[i]))));
   let targetMode=pickTargetMode();
-  let coldK=buildCandidate(combined,totalFreq,F,false,targetMode);
-  let hotK=buildCandidate(combined,totalFreq,F,true,targetMode);
+
+  let coldK=buildCandidate(combined,totalFreq,F,'cold',targetMode);
+  let hotK=buildCandidate(combined,totalFreq,F,'hot',targetMode);
   let randK=genRandomKill(F,targetMode);
-  if(!coldK&&!hotK&&!randK){
+  let balK=buildCandidate(combined,totalFreq,F,'balanced',targetMode);
+
+  if(!coldK&&!hotK&&!randK&&!balK){
     targetMode='1+1+1+1+1';
-    coldK=buildCandidate(combined,totalFreq,F,false,targetMode);
-    hotK=buildCandidate(combined,totalFreq,F,true,targetMode);
+    coldK=buildCandidate(combined,totalFreq,F,'cold',targetMode);
+    hotK=buildCandidate(combined,totalFreq,F,'hot',targetMode);
     randK=genRandomKill(F,targetMode);
+    balK=buildCandidate(combined,totalFreq,F,'balanced',targetMode);
   }
+
   const options=[];
   if(coldK) options.push({kills:coldK,mode:'cold',bt:backtest(coldK,btSrc),score:backtestMulti(coldK,src)*1.00});
   if(hotK) options.push({kills:hotK,mode:'hot',bt:backtest(hotK,btSrc),score:backtestMulti(hotK,src)*(consecGua>=3?1.35:consecGua>=2?1.20:1.00)});
   if(randK) options.push({kills:randK,mode:'random',bt:backtest(randK,btSrc),score:backtestMulti(randK,src)*0.95});
+  if(balK) options.push({kills:balK,mode:'balanced',bt:backtest(balK,btSrc),score:backtestMulti(balK,src)*1.00});
+
   if(!options.length) return null;
   const minS=Math.min(...options.map(o=>o.score));
   const weights=options.map(o=>Math.exp((o.score-minS)/20));
   const sumW=weights.reduce((a,b)=>a+b,0);
   let r=Math.random()*sumW;let pick=options[0];
   for(let i=0;i<options.length;i++){r-=weights[i];if(r<=0){pick=options[i];break}}
+
   pick.alt={
     coldRate:coldK?(backtestMulti(coldK,src)*100).toFixed(0):'--',
     hotRate:hotK?(backtestMulti(hotK,src)*100).toFixed(0):'--',
-    randRate:randK?(backtestMulti(randK,src)*100).toFixed(0):'--'
+    randRate:randK?(backtestMulti(randK,src)*100).toFixed(0):'--',
+    balRate:balK?(backtestMulti(balK,src)*100).toFixed(0):'--'
   };
   return pick;
 }
@@ -459,40 +529,29 @@ function rk(){
   const e=D("kr");
   if(!kr||!kr.kills){e.innerHTML='<div class="ep" style="margin-top:8px">点击开始监听自动生成</div>';return}
   const k=kr.kills;
-  const sumV=k.reduce((a,b)=>a+b,0);
-  const spanV=Math.max(...k)-Math.min(...k);
-  const odd=k.filter(d=>d%2).length;
-  const small=k.filter(d=>d<5).length;
-  const tf=kr.totalFreq||0;
-  const modeMap={cold:'冷号',hot:'热号',random:'随机'};
+  const modeMap={cold:'冷号',hot:'热号',random:'随机',balanced:'均衡'};
   const modeLabel=modeMap[kr.mode]||'冷号';
   const consecText=consecGua>0?`<span style="color:#f57">连挂 ${consecGua} 期</span>`:`<span style="color:#0f9">状态正常</span>`;
   const bt=kr.bt||{hit:0,miss:0,rate:0};
   const total=bt.hit+bt.miss||BACKTEST_WIN;
-  const rate10=(bt.rate*100).toFixed(0);
+  const rate30=(bt.rate*100).toFixed(0);
 
   let kcmp='';let stateText='';
   if(kr.kept){
-    stateText=`沿用上期 <b>${modeLabel}</b> · 10期回测 <b>${rate10}%</b>（${bt.hit}/${total}） · ${consecText}`;
+    stateText=`沿用上期 <b>${modeLabel}</b> · 30期回测 <b>${rate30}%</b>（${bt.hit}/${total}） · ${consecText}`;
   }else{
-    const alt=kr.alt||{coldRate:'--',hotRate:'--',randRate:'--'};
+    const alt=kr.alt||{coldRate:'--',hotRate:'--',randRate:'--',balRate:'--'};
     kcmp=`<div class="kcmp">
       <div class="cmp ${kr.mode==='cold'?'pick':''}"><div class="cn">冷号</div><div class="cv">${alt.coldRate}%</div></div>
       <div class="cmp ${kr.mode==='hot'?'pick':''}"><div class="cn">热号</div><div class="cv">${alt.hotRate}%</div></div>
       <div class="cmp ${kr.mode==='random'?'pick':''}"><div class="cn">随机</div><div class="cv">${alt.randRate}%</div></div>
+      <div class="cmp ${kr.mode==='balanced'?'pick':''}"><div class="cn">均衡</div><div class="cv">${alt.balRate}%</div></div>
     </div>`;
-    stateText=`采用 <b>${modeLabel}</b> · 10期回测 <b>${rate10}%</b>（${bt.hit}/${total}） · ${consecText}`;
+    stateText=`采用 <b>${modeLabel}</b> · 30期回测 <b>${rate30}%</b>（${bt.hit}/${total}） · ${consecText}`;
   }
 
   e.innerHTML=`<div class="kf">
     <div class="kn">${k.join(" ")}</div>
-    <div class="kgrid">
-      <div class="kcell"><div class="kl">和值</div><div class="kv">${sumV}</div></div>
-      <div class="kcell"><div class="kl">跨度</div><div class="kv">${spanV}</div></div>
-      <div class="kcell"><div class="kl">奇偶</div><div class="kv">${odd}:${5-odd}</div></div>
-      <div class="kcell"><div class="kl">大小</div><div class="kv">${small}:${5-small}</div></div>
-      <div class="kcell"><div class="kl">频率</div><div class="kv">${tf}</div></div>
-    </div>
     ${kcmp}
     <div class="kstat">${stateText}</div>
   </div>`;
@@ -682,6 +741,12 @@ async function start(){
   if(run)return;
   run=1;fc=0;sv();
   D("tg").disabled=true;D("tg").textContent="加载中…";st("on","加载中…");
+
+  // 启动后台保活
+  const workerOk=startWorker();
+  const audioOk=startAudioKeepAlive();
+  updateKaUI(workerOk);
+
   if(cm)rm(cm);rhh();renderStats();if(kr)rk();
   cdState='init';
   try{
@@ -707,6 +772,8 @@ async function start(){
 }
 function stop(){
   run=0;clearTimeout(tt);tt=null;cdState='idle';
+  stopWorker();
+  updateKaUI(false);
   D("cp2").textContent="已暂停";D("tg").textContent="开始监听";D("tg").classList.remove("stop");
   st("","已暂停");sv();
 }
@@ -772,6 +839,7 @@ D("cfg").onclick=()=>{
   toast(v.trim()?"已保存 API Key":"已清空 API Key");
 };
 
+/* 主线程兜底定时器（与 Worker 心跳并行） */
 setInterval(()=>{
   if(!run)return;
   if(cdState==='wait'&&nt){
@@ -788,16 +856,28 @@ setInterval(()=>{
   if(nt&&now>=nt+500&&lp<nt){clearTimeout(tt);tt=setTimeout(oTR,50)}
   else if(!nt){sN()}
 },1000);
+
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden&&run){
+    // 回到前台时立即强制检查一次
     if(tic){nr=1;return}
     clearTimeout(tt);
     const now=Date.now();
     if(nt&&now>=nt+500&&lp<nt)tt=setTimeout(oTR,50);
     else sN();
+    // 重新激活音频（部分浏览器切后台会暂停）
+    if(audioCtx && audioCtx.state==='suspended'){
+      try{audioCtx.resume()}catch(e){}
+    }
   }
 });
 window.addEventListener("online",()=>{if(run){fc=0;st("on","网络恢复");nr=1;if(!tic)sN()}});
+window.addEventListener("focus",()=>{
+  if(run && !tic){
+    const now=Date.now();
+    if(nt&&now>=nt+500&&lp<nt){clearTimeout(tt);tt=setTimeout(oTR,50)}
+  }
+});
 
 (function(){
   const s=ld();
