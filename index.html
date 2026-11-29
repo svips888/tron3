@@ -885,7 +885,7 @@ async function catchUp(){
     const allTargets = [];
     const d = new Date(now); d.setSeconds(0,0);
     const base = d.getTime();
-    for(let m = 0; m < 120; m++){
+    for(let m = 0; m < 15; m++){
       const mb = base - m * 60000;
       const t33 = mb + 33000;
       const t03 = mb + 3000;
