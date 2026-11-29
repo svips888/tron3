@@ -881,7 +881,7 @@ async function catchUp(){
       }
     }
 
-    // 步骤 2：枚举最近 120 分钟所有 03/33 秒目标时刻
+    // 步骤 2：枚举最近 15 分钟所有 03/33 秒目标时刻
     const allTargets = [];
     const d = new Date(now); d.setSeconds(0,0);
     const base = d.getTime();
