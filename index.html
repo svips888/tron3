@@ -94,13 +94,24 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .st-badge.neutral{background:#1a1a1a;color:#666}
 .st-sub{font-size:12px;color:#888;margin-top:10px}
 .st-sub b{color:#ccc;font-weight:600}
-.st-max{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #1a1a1a}
+.st-cur{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #1a1a1a}
+.st-cur .box{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:10px;padding:12px 8px;text-align:center;position:relative;transition:.2s}
+.st-cur .box .lbl{font-size:10.5px;color:#666;letter-spacing:.5px;margin-bottom:6px}
+.st-cur .box .big{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;color:#555}
+.st-cur .box .unit{font-size:10px;color:#555;margin-top:3px}
+.st-cur .box.win.active{border-color:rgba(0,255,153,.5);background:rgba(0,255,153,.06);box-shadow:0 0 0 1px rgba(0,255,153,.15) inset}
+.st-cur .box.win.active .big{color:#0f9;text-shadow:0 0 20px rgba(0,255,153,.35)}
+.st-cur .box.win.active .unit{color:#0f9}
+.st-cur .box.lose.active{border-color:rgba(255,85,119,.5);background:rgba(255,85,119,.06);box-shadow:0 0 0 1px rgba(255,85,119,.15) inset}
+.st-cur .box.lose.active .big{color:#f57;text-shadow:0 0 20px rgba(255,85,119,.35)}
+.st-cur .box.lose.active .unit{color:#f57}
+.st-max{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .st-max .box{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:8px;padding:10px 8px;text-align:center;position:relative;overflow:hidden}
 .st-max .box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}
 .st-max .box.win::before{background:#0f9}
 .st-max .box.lose::before{background:#f57}
 .st-max .box .lbl{font-size:10px;color:#666;letter-spacing:.5px;margin-bottom:5px}
-.st-max .box .big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.st-max .box .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
 .st-max .box.win .big{color:#0f9}
 .st-max .box.lose .big{color:#f57}
 .st-max .box .unit{font-size:10px;color:#666;margin-top:2px}
@@ -166,7 +177,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv44",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv45",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
 let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,nt=0,lp=0,nr=0;
 let consecGua=0,cdState='idle',backfilling=false,recentKills=[];
 let lastKill=null;
@@ -281,6 +292,18 @@ function calcStreaks(arr){
   return {maxWin,maxLose};
 }
 
+/* 当前连中/连挂：从最新往回数连续相同结果的数量 */
+function calcCurrentStreak(arr){
+  if(!arr.length) return {type:'none', count:0};
+  const latest = arr[0].result;
+  let count = 0;
+  for(const h of arr){
+    if(h.result === latest) count++;
+    else break;
+  }
+  return {type: latest, count};
+}
+
 function renderStats(){
   const r100=hh.slice(0,100);
   const r30=hh.slice(0,30);
@@ -290,6 +313,7 @@ function renderStats(){
   };
   const s100=calc(r100),s30=calc(r30);
   const streaks=calcStreaks(r100);
+  const current=calcCurrentStreak(hh);
 
   let heroCls='neutral',heroNum='--',badge='等待数据',badgeCls='neutral',sub='';
   if(s100.n>0){
@@ -315,6 +339,11 @@ function renderStats(){
   if(!trend.length){trendHtml='<div class="st-empty">暂无记录</div>'}
   else{trendHtml=trend.map(h=>{const ht=h.result==='中'?36:14;const cls=h.result==='中'?'g':'r';return `<div class="bar ${cls}" style="height:${ht}px"></div>`}).join("")}
 
+  const curWinCount = current.type==='中' ? current.count : 0;
+  const curLoseCount = current.type==='挂' ? current.count : 0;
+  const winActive = current.type==='中' && current.count>0;
+  const loseActive = current.type==='挂' && current.count>0;
+
   D("stat").innerHTML=`
     <div class="st-hero">
       <div class="st-label">近100期中率</div>
@@ -323,6 +352,18 @@ function renderStats(){
         <span class="st-badge ${badgeCls}">${badge}</span>
       </div>
       <div class="st-sub">${sub}</div>
+    </div>
+    <div class="st-cur">
+      <div class="box win ${winActive?'active':''}">
+        <div class="lbl">当前连中</div>
+        <div class="big">${curWinCount}</div>
+        <div class="unit">期</div>
+      </div>
+      <div class="box lose ${loseActive?'active':''}">
+        <div class="lbl">当前连挂</div>
+        <div class="big">${curLoseCount}</div>
+        <div class="unit">期</div>
+      </div>
     </div>
     <div class="st-max">
       <div class="box win"><div class="lbl">最大连中</div><div class="big">${streaks.maxWin}</div><div class="unit">期</div></div>
@@ -356,7 +397,49 @@ function vl(p,k){
   return {ok:1};
 }
 
-/* 检查当前杀号是否符合最新近3期约束 */
+/* 最小修改：保留不冲突位置，只改冲突位置，尽量贴近原杀号 */
+function buildMinimalChange(src, oldKills, oldMode){
+  if(!oldKills || oldKills.length !== 5) return null;
+  const recent3 = src.slice(0, 3);
+  const F = Array.from({length:5}, (_, i) => new Set(recent3.map(p => Number(p.digits[i]))));
+  const conflictPositions = [];
+  for(let i = 0; i < 5; i++){
+    if(F[i].has(oldKills[i])) conflictPositions.push(i);
+  }
+  if(conflictPositions.length === 0){
+    return { kills: [...oldKills], mode: oldMode, changed: 0 };
+  }
+  const conflictSet = new Set(conflictPositions);
+  for(let attempt = 0; attempt < 800; attempt++){
+    const result = [...oldKills];
+    const used = new Array(10).fill(0);
+    for(let i = 0; i < 5; i++){
+      if(!conflictSet.has(i)) used[result[i]]++;
+    }
+    let ok = true;
+    const order = [...conflictPositions].sort(() => Math.random() - 0.5);
+    for(const i of order){
+      const cands = [];
+      for(let d = 0; d <= 9; d++){
+        if(F[i].has(d)) continue;
+        if(used[d] >= 3) continue;
+        const dist = Math.abs(d - oldKills[i]) + Math.random() * 3;
+        cands.push({ d, dist });
+      }
+      if(!cands.length){ ok = false; break; }
+      cands.sort((a, b) => a.dist - b.dist);
+      const pick = cands[Math.floor(Math.random() * Math.min(2, cands.length))];
+      result[i] = pick.d;
+      used[pick.d]++;
+    }
+    if(!ok) continue;
+    if(!patternOK(result)) continue;
+    if(!vl(src, result).ok) continue;
+    return { kills: result, mode: oldMode, changed: conflictPositions.length };
+  }
+  return null;
+}
+
 function needRegenerate(){
   if(!kr || !kr.kills || kr.kills.length !== 5) return true;
   if(hist100.length < 3) return true;
@@ -593,7 +676,11 @@ function rk(){
 
   let kcmp='';let stateText='';
   if(kr.kept){
-    stateText=`沿用上期 <b>${modeLabel}</b> · 30期回测 <b>${rate30}%</b>（${bt.hit}/${total}） · ${consecText}`;
+    if(kr.keptType==='minimal'){
+      stateText=`沿用上期 <b>${modeLabel}</b> · 只改了 ${kr.changedCount||0} 位 · 30期回测 <b>${rate30}%</b> · ${consecText}`;
+    } else {
+      stateText=`沿用上期 <b>${modeLabel}</b> · 30期回测 <b>${rate30}%</b>（${bt.hit}/${total}） · ${consecText}`;
+    }
   }else{
     const alt=kr.alt||{coldRate:'--',hotRate:'--',randRate:'--',balRate:'--',streakRate:'--',streakCount:0};
     const streakCls = kr.mode==='streak' ? 'streak-pick' : '';
@@ -639,10 +726,11 @@ function dg(force){
   const freq={};
   src.forEach(p=>String(p.digits).split('').forEach(d=>freq[d]=(freq[d]||0)+1));
 
-  // 沿用判断：非强制 + 上期中 + 当前杀号仍符合最新近3期约束
+  // 中了 → 优先沿用（完整沿用 → 最小修改 → 实在不行才重新生成）
   if(!force && lastKill && lastKill.result==='中' && kr && kr.kills && kr.kills.length===5){
     const check = vl(src, kr.kills);
     if(check.ok){
+      // 完全沿用
       kr={
         kills:[...kr.kills],
         basedOnHeights:src.map(r=>r.height),
@@ -652,12 +740,33 @@ function dg(force){
         mode:kr.mode,
         bt:backtest(kr.kills,btSrc),
         alt:null,
-        kept:true
+        kept:true,
+        keptType:'full',
+        changedCount:0
       };
       rk();uh();sv();
       return;
     }
-    // 不符合约束，继续重新生成
+    // 有冲突：尝试最小修改（只改冲突位，尽量贴近原杀号）
+    const minimal = buildMinimalChange(src, kr.kills, kr.mode);
+    if(minimal){
+      kr={
+        kills:minimal.kills,
+        basedOnHeights:src.map(r=>r.height),
+        check:vl(src, minimal.kills),
+        generatedAt:Date.now(),
+        totalFreq:minimal.kills.reduce((s,d)=>s+(freq[d]||0),0),
+        mode:minimal.mode,
+        bt:backtest(minimal.kills,btSrc),
+        alt:null,
+        kept:true,
+        keptType:'minimal',
+        changedCount:minimal.changed
+      };
+      rk();uh();sv();
+      return;
+    }
+    // 最小修改也失败，才走常规五模生成
   }
 
   const pick=genKillFull(hist100);
@@ -671,7 +780,9 @@ function dg(force){
     mode:pick.mode,
     bt:pick.bt,
     alt:pick.alt,
-    kept:false
+    kept:false,
+    keptType:null,
+    changedCount:0
   };
   rk();uh();sv();
 }
@@ -728,20 +839,13 @@ async function waitForBlockAt(tg){
   }catch(e){return null}
 }
 
-/* 核心：补齐 + 出号
-   - hist100 为空或不足3期 → 采集 30 期基础数据
-   - 有基础数据 → 补齐从 hist100[0].tg 到当前的所有断期
-   - 补齐完成后必须调用 dg() 基于最新数据出号
-*/
 async function catchUp(){
   if(!run || tic || catchingUp) return false;
   catchingUp = true;
-
   try{
     const now = Date.now();
     const latest = hist100[0];
 
-    // 首次进入 / 数据不足：采集 30 期
     if(!latest || hist100.length < 3){
       st("wn","加载中…");
       D("cp2").textContent = "加载近30期…";
@@ -753,8 +857,6 @@ async function catchUp(){
           if(hist100[0]){ cm = hist100[0]; rm(cm); }
         }
       }catch(e){ console.warn('首次采集失败', e); }
-
-      // 采集完成 → 出号
       if(hist100.length >= 3){
         dg();
       } else {
@@ -764,13 +866,11 @@ async function catchUp(){
       return hist100.length >= 3;
     }
 
-    // 有基础数据：计算断期
     const startTg = latest.tg + 30000;
     const allTargets = [];
     let t = startTg;
     while(t < now - 800){ allTargets.push(t); t += 30000; }
 
-    // 没有断期：检查是否还需要出号（比如上次是"挂"或杀号不符合最新约束）
     if(!allTargets.length){
       if(!kr || needRegenerate() || (lastKill && lastKill.result==='挂')){
         dg();
@@ -781,57 +881,44 @@ async function catchUp(){
       return true;
     }
 
-    // 补齐断期（最多最近 60 期）
     const targets = allTargets.slice(-60);
     st("wn","补齐中…");
-
     let added = 0, failed = 0;
     for(let i = 0; i < targets.length; i++){
       const tg = targets[i];
       D("cp2").textContent = `补齐中 ${i+1}/${targets.length}`;
-
       const snap = killAt(tg);
       const kills = snap ? snap.kills : (kr ? kr.kills : null);
       if(!kills){ failed++; continue; }
       const mode = snap ? snap.mode : (kr ? kr.mode : 'cold');
-
       let win = null;
       try{ win = await waitForBlockAt(tg); }catch(e){}
       if(!win){ failed++; continue; }
-
       const openDigits = String(win.digits).split('').map(Number);
       let gua = false;
       for(let j = 0; j < 5; j++) if(kills[j] === openDigits[j]){ gua = true; break; }
       const result = gua ? '挂' : '中';
-
       const key = pid(tg);
       if(!hh.some(x => pid(x.tg) === key)){
         hh.unshift({ tg, height: win.height, kills: [...kills], open: win.digits, result, mode });
         if(hh.length > HIT_MAX) hh.length = HIT_MAX;
         added++;
       }
-
       if(!hist100.some(x => x.tg === tg)){
         hist100.push({ height: win.height, digits: win.digits, ts: win.ts, tg });
       }
-
       if(gua) consecGua++; else consecGua = 0;
       lastKill = { kills: [...kills], mode, result };
       cm = win;
       rm(win);
     }
-
     hist100.sort((a,b) => b.tg - a.tg);
     if(hist100.length > HIST_MAX) hist100.length = HIST_MAX;
     rhh(); renderStats(); sv();
-
-    // 补齐完成 → 基于最新数据出号
     dg();
-
     st("on","监听中");
     if(added > 0) toast(`已补齐 ${added} 期记录` + (failed > 0 ? `（${failed} 期失败）` : ''));
     else if(failed > 0) toast(`补齐失败 ${failed} 期`);
-
     return true;
   } finally {
     catchingUp = false;
@@ -957,16 +1044,11 @@ async function start(){
   if(run)return;
   run=1;fc=0;sv();
   D("tg").disabled=true;D("tg").textContent="加载中…";st("on","加载中…");
-
   const workerOk=startWorker();
   startAudioKeepAlive();
   updateKaUI(workerOk);
-
   if(cm)rm(cm);rhh();renderStats();if(kr)rk();
-
-  // 统一走 catchUp：内部处理首次加载和补齐，完成后再出号
   try{ await catchUp(); }catch(e){ console.warn('初始化失败', e); }
-
   D("tg").disabled=false;D("tg").textContent="停止监听";D("tg").classList.add("stop");
   st("on","监听中");sv();sN();backfill();
 }
