@@ -34,12 +34,14 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .sg button.on{color:#000;background:#0f9}
 .kf{margin-top:4px;padding:16px 8px 12px;border-radius:8px;background:radial-gradient(ellipse at center,rgba(0,255,153,.06),transparent 70%),#000;text-align:center;border:1px solid #1c1c1c}
 .kn{font-size:32px;font-weight:800;color:#0f9;letter-spacing:6px;word-break:break-all;line-height:1.2;text-shadow:0 0 18px rgba(0,255,153,.2)}
-.kcmp{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:10px}
+.kcmp{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;font-size:10px}
 .kcmp .cmp{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:5px;padding:6px 4px;text-align:center}
 .kcmp .cmp .cn{color:#666;font-size:9px}
 .kcmp .cmp .cv{font-weight:700;font-size:13px;color:#888}
 .kcmp .cmp.pick{border-color:rgba(0,255,153,.4);background:rgba(0,255,153,.04)}
 .kcmp .cmp.pick .cv{color:#0f9}
+.kcmp .cmp.streak-pick{border-color:rgba(255,204,0,.4);background:rgba(255,204,0,.04)}
+.kcmp .cmp.streak-pick .cv{color:#fc0}
 .kstat{margin-top:10px;font-size:10.5px;color:#666;text-align:center;line-height:1.6}
 .kstat b{color:#fc0}
 .kfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
@@ -64,6 +66,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .hit .top .rule.hot{color:#ff9e42;background:rgba(255,158,66,.12);border-color:rgba(255,158,66,.3)}
 .hit .top .rule.random{color:#b088ff;background:rgba(176,136,255,.12);border-color:rgba(176,136,255,.3)}
 .hit .top .rule.balanced{color:#3ee6c4;background:rgba(62,230,196,.12);border-color:rgba(62,230,196,.3)}
+.hit .top .rule.streak{color:#fc0;background:rgba(255,204,0,.12);border-color:rgba(255,204,0,.3)}
 .hit .res{font-size:12px;font-weight:800;padding:2px 12px;border-radius:5px;letter-spacing:1px}
 .hit .res.g{color:#0f9;background:rgba(0,255,153,.12);box-shadow:inset 0 0 0 1px rgba(0,255,153,.25)}
 .hit .res.r{color:#f57;background:rgba(255,85,119,.12);box-shadow:inset 0 0 0 1px rgba(255,85,119,.25)}
@@ -137,8 +140,8 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </div>
 
 <div class="cd">
-<div class="rw"><span>杀号（自动 · 冷/热/随机/均衡 四模综合 · 30期回测）</span></div>
-<div id="kr"><div class="ep" style="margin-top:8px">点击开始监听自动生成</div></div>
+<div class="rw"><span>杀号（自动 · 冷/热/随机/均衡/连中 五模综合 · 30期回测）</span></div>
+<div id="kr"><div class="ep" style="margin-top:8px">采集近3期后自动生成</div></div>
 <div class="kfoot">
   <div class="sg" id="sg"><button data-m="auto" class="on">自动</button><button data-m="manual">手动</button></div>
   <button class="btn sm gh" id="rg">换一组</button>
@@ -163,7 +166,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv42",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv44",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
 let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,nt=0,lp=0,nr=0;
 let consecGua=0,cdState='idle',backfilling=false,recentKills=[];
 let lastKill=null;
@@ -171,26 +174,13 @@ let killSnapshots=[];
 let catchingUp=false;
 
 let worker=null,audioCtx=null,workerRunning=false;
-const WORKER_CODE=`
-let timer=null;
-self.onmessage=function(e){
-  if(e.data==='start'){
-    if(timer)clearInterval(timer);
-    timer=setInterval(function(){self.postMessage('tick');},1000);
-  }else if(e.data==='stop'){
-    if(timer)clearInterval(timer);
-    timer=null;
-  }
-};
-`;
+const WORKER_CODE=`let timer=null;self.onmessage=function(e){if(e.data==='start'){if(timer)clearInterval(timer);timer=setInterval(function(){self.postMessage('tick');},1000);}else if(e.data==='stop'){if(timer)clearInterval(timer);timer=null;}};`;
 function startWorker(){
   try{
     if(!worker){
       const blob=new Blob([WORKER_CODE],{type:'application/javascript'});
       worker=new Worker(URL.createObjectURL(blob));
-      worker.onmessage=function(e){
-        if(e.data==='tick') heartbeatCheck();
-      };
+      worker.onmessage=function(e){if(e.data==='tick') heartbeatCheck()};
     }
     worker.postMessage('start');
     workerRunning=true;
@@ -211,8 +201,7 @@ function startAudioKeepAlive(){
     gain.gain.value=0.00001;
     osc.type='sine';
     osc.frequency.value=440;
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    osc.connect(gain);gain.connect(audioCtx.destination);
     osc.start();
     setTimeout(()=>{try{osc.stop();osc.disconnect()}catch(e){}},60000);
     return true;
@@ -220,22 +209,13 @@ function startAudioKeepAlive(){
 }
 function updateKaUI(on){
   const el=D("ka");
-  if(on){
-    el.className="keepalive on";
-    D("kaText").textContent="后台保活已启用（Worker 心跳"+(audioCtx?" + 音频":"")+"）";
-  }else{
-    el.className="keepalive";
-    D("kaText").textContent="后台保活未启用";
-  }
+  if(on){el.className="keepalive on";D("kaText").textContent="后台保活已启用（Worker 心跳"+(audioCtx?" + 音频":"")+"）";}
+  else{el.className="keepalive";D("kaText").textContent="后台保活未启用";}
 }
 function heartbeatCheck(){
-  if(!run) return;
-  if(catchingUp) return;
+  if(!run||catchingUp) return;
   const now=Date.now();
-  if(nt && now>=nt+500 && lp<nt && !tic){
-    clearTimeout(tt);
-    tt=setTimeout(oTR,50);
-  }
+  if(nt && now>=nt+500 && lp<nt && !tic){clearTimeout(tt);tt=setTimeout(oTR,50)}
 }
 
 function sv(){try{localStorage.setItem(SK,JSON.stringify({cm,hist100,hh,km,kr,run,lu,nt,lp,consecGua,lastKill,killSnapshots}))}catch(e){}}
@@ -263,7 +243,7 @@ function rhh(){
   const e=D("hls");
   D("hitCount").textContent=`(${hh.length}/${HIT_MAX})`;
   if(!hh.length){e.innerHTML='<div class="ep">暂无记录</div>';return}
-  const modeMap={cold:'冷',hot:'热',random:'随机',balanced:'均'};
+  const modeMap={cold:'冷',hot:'热',random:'随机',balanced:'均',streak:'连'};
   e.innerHTML=hh.map(h=>{
     const isZ=h.result==='中';
     const kArr=Array.isArray(h.kills)?h.kills.join(" "):"—";
@@ -376,6 +356,14 @@ function vl(p,k){
   return {ok:1};
 }
 
+/* 检查当前杀号是否符合最新近3期约束 */
+function needRegenerate(){
+  if(!kr || !kr.kills || kr.kills.length !== 5) return true;
+  if(hist100.length < 3) return true;
+  const check = vl(hist100, kr.kills);
+  return !check.ok;
+}
+
 function pickTargetMode(){const r=Math.random()*100;if(r<40)return '1+1+1+1+1';if(r<70)return '2+1+1+1';if(r<85)return '2+2+1';return '3+1+1'}
 const MODE_MAXREP={'1+1+1+1+1':1,'2+1+1+1':2,'2+2+1':2,'3+1+1':3};
 
@@ -471,6 +459,77 @@ function genRandomKill(F,targetMode){
   return null;
 }
 
+function findStreak3(arr){
+  const out=[];
+  for(let i=0;i<arr.length-2;i++){
+    if(arr[i].result==='中' && arr[i+1].result==='中' && arr[i+2].result==='中'){
+      out.push([arr[i],arr[i+1],arr[i+2]]);
+    }
+  }
+  return out;
+}
+function calcStreakScore(arr){
+  const streaks=findStreak3(arr);
+  if(!streaks.length) return null;
+  const score=Array.from({length:5},()=>new Array(10).fill(0));
+  streaks.forEach(st=>{
+    st.forEach(h=>{
+      if(!Array.isArray(h.kills)) return;
+      for(let i=0;i<5;i++){
+        const d=h.kills[i];
+        if(typeof d==='number'&&d>=0&&d<=9) score[i][d]++;
+      }
+    });
+  });
+  return {score,count:streaks.length};
+}
+function buildStreakCandidate(arr,F,targetMode){
+  const info=calcStreakScore(arr);
+  if(!info) return null;
+  const {score}=info;
+  const maxRep=MODE_MAXREP[targetMode]||3;
+  const pool=[];
+  const recentSigs=recentKills.map(r=>[...r].sort().join(''));
+  for(let attempt=0;attempt<500 && pool.length<25;attempt++){
+    const result=new Array(5).fill(-1);
+    const used=new Array(10).fill(0);
+    let ok=true;
+    const order=[4,3,2,1,0].sort(()=>Math.random()-0.5);
+    for(const i of order){
+      const cands=[];
+      for(let d=0;d<=9;d++){
+        if(F[i].has(d)||used[d]>=maxRep)continue;
+        const sc=score[i][d]*100+Math.random()*50;
+        cands.push({d,sc});
+      }
+      if(!cands.length){ok=false;break}
+      cands.sort((a,b)=>b.sc-a.sc);
+      const rnd=Math.random();let idx;
+      if(rnd<0.30) idx=Math.floor(Math.random()*cands.length);
+      else if(rnd<0.65) idx=Math.floor(Math.random()*Math.ceil(cands.length/2));
+      else if(rnd<0.90) idx=Math.floor(Math.random()*Math.min(3,cands.length));
+      else idx=0;
+      result[i]=cands[idx].d;used[cands[idx].d]++;
+    }
+    if(!ok||!patternOK(result)||new Set(result).size<3)continue;
+    if(modeOf(result)!==targetMode)continue;
+    const sig=[...result].sort().join('');
+    if(recentSigs.includes(sig))continue;
+    const sum=result.reduce((a,b)=>a+b,0);const odd=result.filter(d=>d%2).length;const small=result.filter(d=>d<5).length;
+    let adj=0; for(let i=1;i<5;i++) if(result[i]!==result[i-1]) adj++;
+    const s2=(3-Math.abs(odd-2.5))*25+(3-Math.abs(small-2.5))*25+adj*30+Math.max(0,10-Math.abs(sum-22.5)/2)*15;
+    pool.push({result,score:s2});
+  }
+  if(!pool.length) return null;
+  const minS=Math.min(...pool.map(p=>p.score));
+  const weights=pool.map(p=>Math.exp((p.score-minS)/40));
+  const sumW=weights.reduce((a,b)=>a+b,0);
+  let r=Math.random()*sumW;let picked=pool[0].result;
+  for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0){picked=pool[i].result;break}}
+  recentKills.push(picked);if(recentKills.length>15) recentKills.shift();
+  return picked;
+}
+
 function genKillFull(hist){
   if(hist.length<3) return null;
   const src=hist.slice(0,100);const btSrc=hist.slice(0,BACKTEST_WIN);
@@ -485,13 +544,15 @@ function genKillFull(hist){
   let hotK=buildCandidate(combined,totalFreq,F,'hot',targetMode);
   let randK=genRandomKill(F,targetMode);
   let balK=buildCandidate(combined,totalFreq,F,'balanced',targetMode);
+  let streakK=buildStreakCandidate(hh,F,targetMode);
 
-  if(!coldK&&!hotK&&!randK&&!balK){
+  if(!coldK&&!hotK&&!randK&&!balK&&!streakK){
     targetMode='1+1+1+1+1';
     coldK=buildCandidate(combined,totalFreq,F,'cold',targetMode);
     hotK=buildCandidate(combined,totalFreq,F,'hot',targetMode);
     randK=genRandomKill(F,targetMode);
     balK=buildCandidate(combined,totalFreq,F,'balanced',targetMode);
+    streakK=buildStreakCandidate(hh,F,targetMode);
   }
 
   const options=[];
@@ -499,6 +560,7 @@ function genKillFull(hist){
   if(hotK) options.push({kills:hotK,mode:'hot',bt:backtest(hotK,btSrc),score:backtestMulti(hotK,src)*(consecGua>=3?1.35:consecGua>=2?1.20:1.00)});
   if(randK) options.push({kills:randK,mode:'random',bt:backtest(randK,btSrc),score:backtestMulti(randK,src)*0.95});
   if(balK) options.push({kills:balK,mode:'balanced',bt:backtest(balK,btSrc),score:backtestMulti(balK,src)*1.00});
+  if(streakK) options.push({kills:streakK,mode:'streak',bt:backtest(streakK,btSrc),score:backtestMulti(streakK,src)*1.05});
 
   if(!options.length) return null;
   const minS=Math.min(...options.map(o=>o.score));
@@ -511,16 +573,18 @@ function genKillFull(hist){
     coldRate:coldK?(backtestMulti(coldK,src)*100).toFixed(0):'--',
     hotRate:hotK?(backtestMulti(hotK,src)*100).toFixed(0):'--',
     randRate:randK?(backtestMulti(randK,src)*100).toFixed(0):'--',
-    balRate:balK?(backtestMulti(balK,src)*100).toFixed(0):'--'
+    balRate:balK?(backtestMulti(balK,src)*100).toFixed(0):'--',
+    streakRate:streakK?(backtestMulti(streakK,src)*100).toFixed(0):'--',
+    streakCount:(calcStreakScore(hh)||{count:0}).count
   };
   return pick;
 }
 
 function rk(){
   const e=D("kr");
-  if(!kr||!kr.kills){e.innerHTML='<div class="ep" style="margin-top:8px">点击开始监听自动生成</div>';return}
+  if(!kr||!kr.kills){e.innerHTML='<div class="ep" style="margin-top:8px">采集近3期后自动生成</div>';return}
   const k=kr.kills;
-  const modeMap={cold:'冷号',hot:'热号',random:'随机',balanced:'均衡'};
+  const modeMap={cold:'冷号',hot:'热号',random:'随机',balanced:'均衡',streak:'连中'};
   const modeLabel=modeMap[kr.mode]||'冷号';
   const consecText=consecGua>0?`<span style="color:#f57">连挂 ${consecGua} 期</span>`:`<span style="color:#0f9">状态正常</span>`;
   const bt=kr.bt||{hit:0,miss:0,rate:0};
@@ -531,12 +595,15 @@ function rk(){
   if(kr.kept){
     stateText=`沿用上期 <b>${modeLabel}</b> · 30期回测 <b>${rate30}%</b>（${bt.hit}/${total}） · ${consecText}`;
   }else{
-    const alt=kr.alt||{coldRate:'--',hotRate:'--',randRate:'--',balRate:'--'};
+    const alt=kr.alt||{coldRate:'--',hotRate:'--',randRate:'--',balRate:'--',streakRate:'--',streakCount:0};
+    const streakCls = kr.mode==='streak' ? 'streak-pick' : '';
+    const streakCn = alt.streakCount>0 ? `连中(${alt.streakCount})` : '连中';
     kcmp=`<div class="kcmp">
       <div class="cmp ${kr.mode==='cold'?'pick':''}"><div class="cn">冷号</div><div class="cv">${alt.coldRate}%</div></div>
       <div class="cmp ${kr.mode==='hot'?'pick':''}"><div class="cn">热号</div><div class="cv">${alt.hotRate}%</div></div>
       <div class="cmp ${kr.mode==='random'?'pick':''}"><div class="cn">随机</div><div class="cv">${alt.randRate}%</div></div>
       <div class="cmp ${kr.mode==='balanced'?'pick':''}"><div class="cn">均衡</div><div class="cv">${alt.balRate}%</div></div>
+      <div class="cmp ${streakCls}"><div class="cn">${streakCn}</div><div class="cv">${alt.streakRate}%</div></div>
     </div>`;
     stateText=`采用 <b>${modeLabel}</b> · 30期回测 <b>${rate30}%</b>（${bt.hit}/${total}） · ${consecText}`;
   }
@@ -572,20 +639,25 @@ function dg(force){
   const freq={};
   src.forEach(p=>String(p.digits).split('').forEach(d=>freq[d]=(freq[d]||0)+1));
 
-  if(!force && lastKill && lastKill.result==='中'){
-    kr={
-      kills:[...lastKill.kills],
-      basedOnHeights:src.map(r=>r.height),
-      check:vl(src,lastKill.kills),
-      generatedAt:Date.now(),
-      totalFreq:lastKill.kills.reduce((s,d)=>s+(freq[d]||0),0),
-      mode:lastKill.mode,
-      bt:backtest(lastKill.kills,btSrc),
-      alt:null,
-      kept:true
-    };
-    rk();uh();sv();
-    return;
+  // 沿用判断：非强制 + 上期中 + 当前杀号仍符合最新近3期约束
+  if(!force && lastKill && lastKill.result==='中' && kr && kr.kills && kr.kills.length===5){
+    const check = vl(src, kr.kills);
+    if(check.ok){
+      kr={
+        kills:[...kr.kills],
+        basedOnHeights:src.map(r=>r.height),
+        check,
+        generatedAt:Date.now(),
+        totalFreq:kr.kills.reduce((s,d)=>s+(freq[d]||0),0),
+        mode:kr.mode,
+        bt:backtest(kr.kills,btSrc),
+        alt:null,
+        kept:true
+      };
+      rk();uh();sv();
+      return;
+    }
+    // 不符合约束，继续重新生成
   }
 
   const pick=genKillFull(hist100);
@@ -630,7 +702,6 @@ function l5(s){const a=[];for(let i=s.length-1;i>=0;i--){const c=s[i];if(c>="0"&
 async function fb(h){const b=await post("/wallet/getblockbynum",{num:h});return{height:h,hash:b.blockID,digits:l5(b.blockID),ts:Number(b.block_header.raw_data.timestamp)}}
 async function nb(){const n=await post("/wallet/getnowblock",{});return{height:n.block_header.raw_data.number,ts:Number(n.block_header.raw_data.timestamp)}}
 
-/* 补齐用：找某个目标时刻的获胜块 */
 async function waitForBlockAt(tg){
   try{
     const n=await post("/wallet/getnowblock",{});
@@ -641,10 +712,7 @@ async function waitForBlockAt(tg){
         await new Promise(r=>setTimeout(r,500));
         try{
           const n2=await post("/wallet/getnowblock",{});
-          if(Number(n2.block_header.raw_data.timestamp)>=tg){
-            h=n2.block_header.raw_data.number;
-            break;
-          }
+          if(Number(n2.block_header.raw_data.timestamp)>=tg){h=n2.block_header.raw_data.number;break}
         }catch(e){}
       }
     }
@@ -660,79 +728,114 @@ async function waitForBlockAt(tg){
   }catch(e){return null}
 }
 
-/* 回前台补齐断期：从 hist100[0].tg + 30s 到当前所有 30 秒目标 */
+/* 核心：补齐 + 出号
+   - hist100 为空或不足3期 → 采集 30 期基础数据
+   - 有基础数据 → 补齐从 hist100[0].tg 到当前的所有断期
+   - 补齐完成后必须调用 dg() 基于最新数据出号
+*/
 async function catchUp(){
-  if(!run || tic || catchingUp) return;
-  const latest=hist100[0];
-  if(!latest || !latest.tg) return;
-  const now=Date.now();
-  const startTg=latest.tg + 30000;
-  if(startTg > now - 800) return;
+  if(!run || tic || catchingUp) return false;
+  catchingUp = true;
 
-  const allTargets=[];
-  let t=startTg;
-  while(t < now - 800){
-    allTargets.push(t);
-    t+=30000;
-  }
-  if(!allTargets.length) return;
+  try{
+    const now = Date.now();
+    const latest = hist100[0];
 
-  // 只补最近 60 期（30 分钟）
-  const targets=allTargets.slice(-60);
-  catchingUp=true;
-  st("wn","补齐中…");
+    // 首次进入 / 数据不足：采集 30 期
+    if(!latest || hist100.length < 3){
+      st("wn","加载中…");
+      D("cp2").textContent = "加载近30期…";
+      try{
+        const winners = await collectBatch(30, D("cp2"));
+        if(winners.length){
+          hist100 = winners.slice(0, HIST_MAX);
+          syncHist();
+          if(hist100[0]){ cm = hist100[0]; rm(cm); }
+        }
+      }catch(e){ console.warn('首次采集失败', e); }
 
-  let added=0, failed=0;
-  for(let i=0;i<targets.length;i++){
-    const tg=targets[i];
-    D("cp2").textContent=`补齐中 ${i+1}/${targets.length}`;
-
-    const snap=killAt(tg);
-    const kills=snap?snap.kills:(kr?kr.kills:null);
-    if(!kills){failed++;continue}
-    const mode=snap?snap.mode:(kr?kr.mode:'cold');
-
-    let win=null;
-    try{win=await waitForBlockAt(tg)}catch(e){}
-    if(!win){failed++;continue}
-
-    const openDigits=String(win.digits).split('').map(Number);
-    let gua=false;
-    for(let j=0;j<5;j++) if(kills[j]===openDigits[j]){gua=true;break}
-    const result=gua?'挂':'中';
-
-    const key=pid(tg);
-    if(!hh.some(x=>pid(x.tg)===key)){
-      hh.unshift({tg,height:win.height,kills:[...kills],open:win.digits,result,mode});
-      if(hh.length>HIT_MAX) hh.length=HIT_MAX;
-      added++;
+      // 采集完成 → 出号
+      if(hist100.length >= 3){
+        dg();
+      } else {
+        D("kr").innerHTML = '<div class="kf"><div class="kc bd">加载失败，检查网络后点开始重试</div></div>';
+      }
+      st("on","监听中");
+      return hist100.length >= 3;
     }
 
-    if(!hist100.some(x=>x.tg===tg)){
-      hist100.push({height:win.height,digits:win.digits,ts:win.ts,tg});
+    // 有基础数据：计算断期
+    const startTg = latest.tg + 30000;
+    const allTargets = [];
+    let t = startTg;
+    while(t < now - 800){ allTargets.push(t); t += 30000; }
+
+    // 没有断期：检查是否还需要出号（比如上次是"挂"或杀号不符合最新约束）
+    if(!allTargets.length){
+      if(!kr || needRegenerate() || (lastKill && lastKill.result==='挂')){
+        dg();
+      } else {
+        rk(); uh();
+      }
+      st("on","监听中");
+      return true;
     }
 
-    if(gua) consecGua++; else consecGua=0;
-    lastKill={kills:[...kills],mode,result};
-    cm=win;
-    rm(win);
+    // 补齐断期（最多最近 60 期）
+    const targets = allTargets.slice(-60);
+    st("wn","补齐中…");
+
+    let added = 0, failed = 0;
+    for(let i = 0; i < targets.length; i++){
+      const tg = targets[i];
+      D("cp2").textContent = `补齐中 ${i+1}/${targets.length}`;
+
+      const snap = killAt(tg);
+      const kills = snap ? snap.kills : (kr ? kr.kills : null);
+      if(!kills){ failed++; continue; }
+      const mode = snap ? snap.mode : (kr ? kr.mode : 'cold');
+
+      let win = null;
+      try{ win = await waitForBlockAt(tg); }catch(e){}
+      if(!win){ failed++; continue; }
+
+      const openDigits = String(win.digits).split('').map(Number);
+      let gua = false;
+      for(let j = 0; j < 5; j++) if(kills[j] === openDigits[j]){ gua = true; break; }
+      const result = gua ? '挂' : '中';
+
+      const key = pid(tg);
+      if(!hh.some(x => pid(x.tg) === key)){
+        hh.unshift({ tg, height: win.height, kills: [...kills], open: win.digits, result, mode });
+        if(hh.length > HIT_MAX) hh.length = HIT_MAX;
+        added++;
+      }
+
+      if(!hist100.some(x => x.tg === tg)){
+        hist100.push({ height: win.height, digits: win.digits, ts: win.ts, tg });
+      }
+
+      if(gua) consecGua++; else consecGua = 0;
+      lastKill = { kills: [...kills], mode, result };
+      cm = win;
+      rm(win);
+    }
+
+    hist100.sort((a,b) => b.tg - a.tg);
+    if(hist100.length > HIST_MAX) hist100.length = HIST_MAX;
+    rhh(); renderStats(); sv();
+
+    // 补齐完成 → 基于最新数据出号
+    dg();
+
+    st("on","监听中");
+    if(added > 0) toast(`已补齐 ${added} 期记录` + (failed > 0 ? `（${failed} 期失败）` : ''));
+    else if(failed > 0) toast(`补齐失败 ${failed} 期`);
+
+    return true;
+  } finally {
+    catchingUp = false;
   }
-
-  hist100.sort((a,b)=>b.tg-a.tg);
-  if(hist100.length>HIST_MAX) hist100.length=HIST_MAX;
-
-  rhh();
-  renderStats();
-  sv();
-  catchingUp=false;
-  st("on","监听中");
-
-  if(added>0) toast(`已补齐 ${added} 期记录`+(failed>0?`（${failed} 期失败）`:''));
-  else if(failed>0) toast(`补齐失败 ${failed} 期`);
-
-  if(lastKill && lastKill.result==='挂' && hist100.length>=3) dg();
-
-  if(!nt) sN();
 }
 
 async function collectBatch(count,progressEl){
@@ -860,33 +963,16 @@ async function start(){
   updateKaUI(workerOk);
 
   if(cm)rm(cm);rhh();renderStats();if(kr)rk();
-  cdState='init';
-  try{
-    const has=hist100.length;
-    if(has>=30){
-      if(has<100){D("cp2").textContent="后台补全数据…"}
-      if(!kr) dg();
-    }else{
-      D("cp2").textContent="加载近30期…";
-      const winners=await collectBatch(30,D("cp2"));
-      if(winners.length){
-        hist100=winners.slice(0,HIST_MAX);
-        syncHist();
-        if(hist100[0]){cm=hist100[0];rm(cm)}
-        dg();
-      }else{
-        D("kr").innerHTML='<div class="kf"><div class="kc bd">加载失败，检查网络后点开始重试</div></div>';
-      }
-    }
-  }catch(e){}
+
+  // 统一走 catchUp：内部处理首次加载和补齐，完成后再出号
+  try{ await catchUp(); }catch(e){ console.warn('初始化失败', e); }
+
   D("tg").disabled=false;D("tg").textContent="停止监听";D("tg").classList.add("stop");
   st("on","监听中");sv();sN();backfill();
-  setTimeout(()=>catchUp(), 2000);
 }
 function stop(){
   run=0;clearTimeout(tt);tt=null;cdState='idle';
-  stopWorker();
-  updateKaUI(false);
+  stopWorker();updateKaUI(false);
   D("cp2").textContent="已暂停";D("tg").textContent="开始监听";D("tg").classList.remove("stop");
   st("","已暂停");sv();
 }
@@ -974,13 +1060,6 @@ setInterval(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden&&run){
     catchUp();
-    setTimeout(()=>{
-      if(!tic&&!catchingUp){
-        const now=Date.now();
-        if(nt&&now>=nt+500&&lp<nt){clearTimeout(tt);tt=setTimeout(oTR,50)}
-        else if(!nt){sN()}
-      }
-    },100);
     if(audioCtx && audioCtx.state==='suspended'){
       try{audioCtx.resume()}catch(e){}
     }
