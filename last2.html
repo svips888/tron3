@@ -147,7 +147,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </style>
 </head>
 <body>
-<div class="hd"><h1>波场取数 · 后两位</h1><a href="index.html" class="switch">切5位版</a><div id="st"><span id="sx">待机</span></div><button id="cfg" title="设置">⚙</button></div>
+<div class="hd"><h1>波场取数 · 后两位</h1><a href="index.html" class="switch">五星</a><div id="st"><span id="sx">待机</span></div><button id="cfg" title="设置">⚙</button></div>
 <main>
 
 <div class="cd">
@@ -194,7 +194,7 @@ let killSnapshots=[];
 let catchingUp=false;
 
 let worker=null,audioCtx=null,workerRunning=false;
-const WORKER_CODE=`let timer=null;self.onmessage=function(e){if(e.data==='start'){if(timer)clearInterval(timer);timer=setInterval(function(){self.postMessage('tick');},1000);}else if(e.data==='stop'){if(timer)clearInterval(timer);timer=null;}};`;
+const WORKER_CODE="let timer=null;self.onmessage=function(e){if(e.data==='start'){if(timer)clearInterval(timer);timer=setInterval(function(){self.postMessage('tick');},1000);}else if(e.data==='stop'){if(timer)clearInterval(timer);timer=null;}};";
 function startWorker(){
   try{
     if(!worker){
@@ -589,12 +589,6 @@ function buildMinimalChange(src, oldKills){
   return {kills:result, changed};
 }
 
-function needRegenerate(){
-  if(!kr || !kr.kills || kr.kills.length !== 2) return true;
-  if(hist100.length < 3) return true;
-  return !vlRecent2(kr.kills).ok;
-}
-
 function rk(){
   const e=D("kr");
   if(!kr||!kr.kills){e.innerHTML='<div class="ep" style="margin-top:8px">采集近3期后自动生成</div>';return}
@@ -733,6 +727,46 @@ function l5(s){const a=[];for(let i=s.length-1;i>=0;i--){const c=s[i];if(c>="0"&
 async function fb(h){const b=await post("/wallet/getblockbynum",{num:h});return{height:h,hash:b.blockID,digits:l5(b.blockID),ts:Number(b.block_header.raw_data.timestamp)}}
 async function nb(){const n=await post("/wallet/getnowblock",{});return{height:n.block_header.raw_data.number,ts:Number(n.block_header.raw_data.timestamp)}}
 
+async function collectBatch(count,progressEl){
+  const now=Date.now();const d=new Date(now);d.setSeconds(0,0);const base=d.getTime();
+  const targets=[];
+  for(let m=0;m<Math.ceil(count/2)+3;m++){
+    const mb=base-m*60000;const t33=mb+33000,t03=mb+3000;
+    if(t33<now-800) targets.push(t33);
+    if(t03<now-800) targets.push(t03);
+    if(targets.length>=count) break;
+  }
+  targets.sort((a,b)=>b-a);
+  const tgs=targets.slice(0,count);if(!tgs.length) return [];
+  const oldestTg=tgs[tgs.length-1];
+  let cur;try{cur=await nb()}catch(e){return []}
+  const bmap=new Map();const BATCH=15;let h=cur.height;let stop=false;
+  const minStopTs=oldestTg-60000;
+  while(!stop && h>=1){
+    const slice=[];
+    for(let i=0;i<BATCH && h-i>=1;i++) slice.push(h-i);
+    const results=await Promise.all(slice.map(x=>fb(x).catch(()=>null)));
+    let batchMinTs=Infinity, found=0;
+    results.forEach(b=>{if(b){bmap.set(b.height,b);found++;if(b.ts<batchMinTs)batchMinTs=b.ts}});
+    if(found===0) break;
+    if(batchMinTs<minStopTs) stop=true;
+    h-=BATCH;
+    const oldestNow=[...bmap.values()].reduce((m,b)=>b.ts<m?b.ts:m,Infinity);
+    if(oldestNow>minStopTs){
+      const remain=Math.round((oldestNow-minStopTs)/1000);
+      if(progressEl) progressEl.textContent=`加载中 剩约${Math.max(1,Math.ceil(remain/3))}块`;
+    }else{if(progressEl) progressEl.textContent=`加载中 收尾…`}
+  }
+  const sorted=[...bmap.values()].sort((a,b)=>a.height-b.height);
+  const winners=[];
+  for(const tg of tgs){
+    let win=null;
+    for(const b of sorted){if(b.ts>=tg){win=b;break}}
+    if(win) winners.push({...win,tg});
+  }
+  return winners;
+}
+
 async function catchUp(){
   if(!run || tic || catchingUp) return false;
   catchingUp = true;
@@ -814,16 +848,213 @@ async function catchUp(){
   }
 }
 
-async function collectBatch(count,progressEl){
-  const now=Date.now();const d=new Date(now);d.setSeconds(0,0);const base=d.getTime();
-  const targets=[];
-  for(let m=0;m<Math.ceil(count/2)+3;m++){
-    const mb=base-m*60000;const t33=mb+33000,t03=mb+3000;
-    if(t33<now-800) targets.push(t33);
-    if(t03<now-800) targets.push(t03);
-    if(targets.length>=count) break;
+function ms(x){fc=0;lu=Date.now();ul();st("on",x||"监听中")}
+function mf(){fc++;st(fc<3?"wn":"er",fc<3?"重连中…":"网络异常")}
+function nT(){const now=Date.now(),d=new Date(now);d.setSeconds(0,0);const b=d.getTime();for(const t of[b+3000,b+33000,b+63000])if(t-now>=50)return t;return b+63000}
+function sN(){
+  if(!run||tic)return;
+  clearTimeout(tt);
+  const now=Date.now();
+  if(nt&&now>nt+500&&lp<nt){cdState='fetch';D("cp2").textContent="补采 "+ft(nt);tt=setTimeout(oTR,50);return}
+  nt=nT();cdState='wait';
+  tt=setTimeout(oTR,Math.max(100,nt-now+80));
+}
+async function oTR(){
+  if(!run||tic)return;
+  const tg=nt;if(!tg){sN();return}
+  tic=1;let rt=0;
+  const wd=setTimeout(()=>{if(tic){tic=0;if(run)sN()}},25000);
+  try{
+    let n=null;
+    for(let i=0;i<20;i++){
+      try{const r=await post("/wallet/getnowblock",{});n={height:r.block_header.raw_data.number,ts:Number(r.block_header.raw_data.timestamp)}}catch(e){n=null}
+      if(n&&n.ts>=tg)break;
+      cdState='block';
+      await new Promise(r=>setTimeout(r,300));
+    }
+    if(!n||n.ts<tg){rt=1}
+    else{
+      let h=n.height,win=null;
+      for(let i=0;i<30;i++){
+        if(h<1)break;
+        let b;try{b=await fb(h)}catch(e){break}
+        if(!b||b.ts<tg)break;
+        win=b;h--;
+      }
+      if(!win){rt=1}
+      else{
+        win.tg=tg;lp=tg;cm=win;rm(win);
+        if(kr&&kr.kills&&kr.kills.length===2) addHit(win,kr.kills,kr.mode);
+        hist100=[win,...hist100.filter(x=>x.tg!==tg)];
+        syncHist();
+        if(km==="auto")dg();else uh();
+        snapshotKill(tg + 30000);
+        ms("监听中");sv();nt=0;
+        cdState='done';D("cp2").textContent="已更新 "+ft(Date.now());
+        if(navigator.vibrate) try{navigator.vibrate([80,40,80])}catch(e){}
+      }
+    }
+  }catch(e){mf();rt=1}
+  finally{
+    clearTimeout(wd);tic=0;
+    if(run){
+      if(nr){nr=0;sN();return}
+      if(rt){const d=Math.min(600*Math.pow(1.5,Math.max(0,fc-1)),5000);tt=setTimeout(oTR,d)}
+      else sN();
+    }
   }
-  targets.sort((a,b)=>b-a);
-  const tgs=targets.slice(0,count);if(!tgs.length) return [];
-  const oldestTg=tgs[tgs.length-1];
-  let cur;try{cur=await nb()}catch(e
+}
+
+async function backfill(){
+  if(backfilling) return;
+  if(hist100.length>=100) return;
+  backfilling=true;
+  try{
+    const w=await collectBatch(100,null);
+    if(w.length>hist100.length){
+      hist100=w.slice(0,HIST_MAX);
+      hist100.sort((a,b)=>b.tg-a.tg);
+      if(hist100[0]&&!cm){cm=hist100[0];rm(cm)}
+      if(km==="auto")dg();else if(kr)rk();
+      sv();
+    }
+  }catch(e){}
+  backfilling=false;
+}
+
+async function start(){
+  if(run)return;
+  run=1;fc=0;sv();
+  D("tg").disabled=true;D("tg").textContent="加载中…";st("on","加载中…");
+  const workerOk=startWorker();
+  startAudioKeepAlive();
+  updateKaUI(workerOk);
+  if(cm)rm(cm);rhh();renderStats();if(kr)rk();
+  try{ await catchUp(); }catch(e){ console.warn('初始化失败', e); }
+  D("tg").disabled=false;D("tg").textContent="停止监听";D("tg").classList.add("stop");
+  st("on","监听中");sv();sN();backfill();
+}
+function stop(){
+  run=0;clearTimeout(tt);tt=null;cdState='idle';
+  stopWorker();updateKaUI(false);
+  D("cp2").textContent="已暂停";D("tg").textContent="开始监听";D("tg").classList.remove("stop");
+  st("","已暂停");sv();
+}
+function rs(s){
+  if(s.cm&&s.cm.tg){cm=s.cm;rm(s.cm)}
+  hist100=Array.isArray(s.hist100)?s.hist100:(Array.isArray(s.hist30)?s.hist30:[]);
+  hist100=hist100.filter(x=>x.tg).slice(0,HIST_MAX);
+  if(cm && cm.tg && !hist100.some(x=>x.tg===cm.tg)){
+    hist100.unshift({height:cm.height,digits:cm.digits,ts:cm.ts,tg:cm.tg});
+  }
+  hist100.sort((a,b)=>b.tg-a.tg);
+  if(hist100.length>HIST_MAX) hist100.length=HIST_MAX;
+  hh=Array.isArray(s.hh)?s.hh.slice(0,HIT_MAX).map(x=>{
+    if(x.result && Array.isArray(x.kills) && x.kills.length === 2) return x;
+    return null;
+  }).filter(Boolean):[];
+  killSnapshots=Array.isArray(s.killSnapshots)?s.killSnapshots:[];
+  killSnapshots.sort((a,b)=>a.fromTg-b.fromTg);
+  rhh();renderStats();
+  if(s.kr && s.kr.kills && s.kr.kills.length===2 && vlRecent2(s.kr.kills).ok){
+    kr=s.kr;rk();
+  } else {
+    kr=null;
+    D("kr").innerHTML='<div class="ep" style="margin-top:8px">校验最新近3期数据后生成…</div>';
+  }
+  lastKill=s.lastKill||null;
+  km=s.km==="manual"?"manual":"auto";
+  [...D("sg").children].forEach(b=>b.classList.toggle("on",b.dataset.m===km));
+  consecGua=Number(s.consecGua)||0;
+  lu=Number(s.lu)||0;nt=Number(s.nt)||0;lp=Number(s.lp)||0;
+  ul();uh();
+}
+
+D("tg").onclick=()=>run?stop():start();
+D("hcl").onclick=()=>{hh=[];consecGua=0;lastKill=null;killSnapshots=[];rhh();renderStats();sv();toast("已清空")};
+D("sg").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-m]");if(!b)return;
+  const m=b.dataset.m;if(m===km)return;
+  km=m;[...D("sg").children].forEach(x=>x.classList.toggle("on",x.dataset.m===m));
+  if(m==="auto"){D("sk").hidden=true;if(hist100.length>=3)dg();toast("自动模式")}else{uh();toast("手动模式")}
+  sv();
+});
+D("rg").onclick=()=>{if(hist100.length<3)return toast("数据不足…");dg(true);toast("已重新杀号")};
+
+D("exp").onclick=()=>{
+  const data={hist100,hh,kr,consecGua,lastKill,killSnapshots,exportedAt:new Date().toISOString()};
+  const json=JSON.stringify(data);
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(json).then(()=>toast("已复制到剪贴板（"+json.length+" 字符）"))
+    .catch(()=>{const t=document.createElement("textarea");t.value=json;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("已复制到剪贴板")});
+  }else{
+    const t=document.createElement("textarea");t.value=json;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("已复制到剪贴板");
+  }
+};
+D("imp").onclick=()=>{
+  const json=prompt("粘贴之前导出的 JSON 数据：");
+  if(!json)return;
+  try{
+    const data=JSON.parse(json);
+    if(Array.isArray(data.hist100)) hist100=data.hist100.slice(0,HIST_MAX);
+    if(Array.isArray(data.hh)) hh=data.hh.slice(0,HIT_MAX);
+    if(data.kr) kr=data.kr;
+    if(typeof data.consecGua==='number') consecGua=data.consecGua;
+    if(data.lastKill) lastKill=data.lastKill;
+    if(Array.isArray(data.killSnapshots)) killSnapshots=data.killSnapshots;
+    sv();rs({hist100,hh,kr,consecGua,lastKill,killSnapshots});dg();
+    toast("导入成功："+hist100.length+" 期历史，"+hh.length+" 条命中");
+  }catch(e){toast("导入失败："+e.message)}
+};
+
+D("cfg").onclick=()=>{
+  const cur=getKey();
+  const v=prompt("TronGrid API Key（可留空）：\n\n申请地址：https://www.trongrid.io/register\n\n填了可避免限流，每小时 6 万次请求；不填每小时 30 次。",cur);
+  if(v===null) return;
+  setKey(v.trim());
+  toast(v.trim()?"已保存 API Key":"已清空 API Key");
+};
+
+setInterval(()=>{
+  if(!run)return;
+  if(cdState==='wait'&&nt){
+    const left=Math.max(0,Math.ceil((nt-Date.now())/1000));
+    D("cp2").textContent=left>0?('倒计时 '+left+'s'):'即将采集';
+  }else if(cdState==='block'&&nt){
+    const waited=Math.max(0,Math.floor((Date.now()-nt)/1000));
+    D("cp2").textContent='等待区块 '+waited+'s';
+  }
+},200);
+setInterval(()=>{
+  if(!run||tic||catchingUp)return;
+  const now=Date.now();
+  if(nt&&now>=nt+500&&lp<nt){clearTimeout(tt);tt=setTimeout(oTR,50)}
+  else if(!nt){sN()}
+},1000);
+
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&run){
+    catchUp();
+    if(audioCtx && audioCtx.state==='suspended'){
+      try{audioCtx.resume()}catch(e){}
+    }
+  }
+});
+window.addEventListener("focus",()=>{if(run) catchUp()});
+window.addEventListener("online",()=>{if(run){fc=0;st("on","网络恢复");catchUp()}});
+
+(function(){
+  const s=ld();
+  if(s){
+    rs(s);
+    if(s.run)start();
+    else{
+      cdState='idle';
+      D("cp2").textContent=s.cm?"已恢复":"等待";
+      st("",s.cm?"已恢复":"待机");
+    }
+  }
+})();
+</script>
+</body>
+</html>
