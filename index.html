@@ -14,6 +14,7 @@ body{margin:0;background:#0a0a0a;color:#eee;font-family:-apple-system,sans-serif
 .hd{padding:8px 12px;background:rgba(17,17,17,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10;padding-top:calc(8px + env(safe-area-inset-top,0));border-bottom:1px solid #1a1a1a}
 .hd h1{margin:0;font-size:14px;flex:1}
 .switch{font-size:10px;padding:3px 8px;border-radius:12px;border:1px solid #333;color:#888;text-decoration:none;white-space:nowrap}
+.switch-group{display:flex;gap:4px}
 #st{font-size:10px;padding:3px 8px;border-radius:16px;border:1px solid #333;color:#888;transition:.2s;white-space:nowrap}
 #st.on{color:#0f9;border-color:#0f9;background:rgba(0,255,153,.05)}
 #st.wn{color:#fc0;border-color:#fc0;background:rgba(255,204,0,.05)}
@@ -140,7 +141,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </style>
 </head>
 <body>
-<div class="hd"><h1>波场定时取数</h1><a href="last2.html" class="switch">二星</a><div id="st"><span id="sx">待机</span></div><button id="cfg" title="设置">⚙</button></div>
+<div class="hd"><h1>波场定时取数</h1><div class="switch-group"><a href="last2.html" class="switch">二星</a><a href="dan.html" class="switch">定位</a></div><div id="st"><span id="sx">待机</span></div><button id="cfg" title="设置">⚙</button></div>
 <main>
 
 <div class="cd">
@@ -150,7 +151,6 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="mi">高度 <b id="ht">—</b> · 尾数 <b id="ws">—</b> · 更新 <span id="lu">—</span></div>
 <div class="keepalive" id="ka"><span class="dot"></span><span id="kaText">后台保活未启用</span></div>
 </div>
-
 <div class="cd">
 <div class="rw"><span>杀号（自动 · 冷/热/随机/均衡/连中 五模综合 · 30期回测）</span></div>
 <div id="kr"><div class="ep" style="margin-top:8px">采集近3期后自动生成</div></div>
