@@ -13,6 +13,7 @@
 body{margin:0;background:#0a0a0a;color:#eee;font-family:-apple-system,sans-serif;font-size:13px;padding:0 0 72px;-webkit-user-select:none;user-select:none}
 .hd{padding:8px 12px;background:rgba(17,17,17,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10;padding-top:calc(8px + env(safe-area-inset-top,0));border-bottom:1px solid #1a1a1a}
 .hd h1{margin:0;font-size:14px;flex:1}
+.switch{font-size:10px;padding:3px 8px;border-radius:12px;border:1px solid #333;color:#888;text-decoration:none;white-space:nowrap}
 #st{font-size:10px;padding:3px 8px;border-radius:16px;border:1px solid #333;color:#888;transition:.2s;white-space:nowrap}
 #st.on{color:#0f9;border-color:#0f9;background:rgba(0,255,153,.05)}
 #st.wn{color:#fc0;border-color:#fc0;background:rgba(255,204,0,.05)}
@@ -139,11 +140,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </style>
 </head>
 <body>
-<div class="hd"><h1>波场定时取数</h1><div id="st"><span id="sx">待机</span></div><button id="cfg"<div class="hd">
-   <a href="last2.html" style="font-size:10px;padding:3px 8px;border-radius:12px;border:1px solid #333;color:#888;text-decoration:none;white-space:nowrap">后二</a>
-  <div id="st"><span id="sx">待机</span></div>
-  <button id="cfg" title="设置">⚙</button>
-</div>title="设置">⚙</button></div>
+<div class="hd"><h1>波场定时取数</h1><a href="last2.html" class="switch">切后两位版</a><div id="st"><span id="sx">待机</span></div><button id="cfg" title="设置">⚙</button></div>
 <main>
 
 <div class="cd">
@@ -832,12 +829,10 @@ function l5(s){const a=[];for(let i=s.length-1;i>=0;i--){const c=s[i];if(c>="0"&
 async function fb(h){const b=await post("/wallet/getblockbynum",{num:h});return{height:h,hash:b.blockID,digits:l5(b.blockID),ts:Number(b.block_header.raw_data.timestamp)}}
 async function nb(){const n=await post("/wallet/getnowblock",{});return{height:n.block_header.raw_data.number,ts:Number(n.block_header.raw_data.timestamp)}}
 
-/* ===== 简化 catchUp：只拉最近 6 期，快速更新，出号基于最新 3 期 ===== */
 async function catchUp(){
   if(!run || tic || catchingUp) return false;
   catchingUp = true;
   try {
-    // 1. 首次进入或数据不足：初始化加载
     if(hist100.length < 3){
       st("wn", "加载中…");
       D("cp2").textContent = "加载中…";
@@ -855,13 +850,11 @@ async function catchUp(){
         st("er", "加载失败");
         return false;
       }
-
       dg();
       st("on", "监听中");
       return true;
     }
 
-    // 2. 有基础数据：只拉最近 6 期快速更新
     st("wn", "更新中…");
     D("cp2").textContent = "更新中…";
 
@@ -871,19 +864,14 @@ async function catchUp(){
     } catch(e) { console.warn('更新失败', e); }
 
     if(winners && winners.length >= 3){
-      // 按 tg 从新到老
       const sorted = [...winners].sort((a,b) => b.tg - a.tg);
-
-      // 替换 hist100 前 N 条，更老的保留
       const oldestNewTg = sorted[sorted.length - 1].tg;
       const olderHist = hist100.filter(h => h.tg < oldestNewTg);
       hist100 = [...sorted, ...olderHist].slice(0, HIST_MAX);
       hist100.sort((a,b) => b.tg - a.tg);
-
       cm = hist100[0];
       rm(cm);
 
-      // 命中验证：只对有快照的期补，没快照就跳过
       const recentHits = [];
       for(const w of sorted){
         const snap = killAt(w.tg);
@@ -897,7 +885,6 @@ async function catchUp(){
         recentHits.push({tg: w.tg, height: w.height, kills: [...kills], open: w.digits, result, mode});
       }
 
-      // 合并去重
       const recentTgSet = new Set(sorted.map(w => w.tg));
       hh = hh.filter(h => !recentTgSet.has(h.tg));
       hh = [...recentHits, ...hh].sort((a,b) => b.tg - a.tg).slice(0, HIT_MAX);
@@ -906,19 +893,15 @@ async function catchUp(){
         lastKill = { kills: [...hh[0].kills], mode: hh[0].mode, result: hh[0].result };
       }
       recalcConsec();
-
       rhh();
       renderStats();
       sv();
     }
 
-    // 3. 基于最新 3 期出号
     dg();
 
     st("on", "监听中");
-    if(winners && winners.length > 0){
-      toast(`已更新 ${winners.length} 期`);
-    }
+    if(winners && winners.length > 0) toast(`已更新 ${winners.length} 期`);
     return true;
   } catch(e) {
     console.warn('catchUp failed', e);
