@@ -177,7 +177,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv47",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv48",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
 let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,nt=0,lp=0,nr=0;
 let consecGua=0,cdState='idle',backfilling=false,recentKills=[];
 let lastKill=null;
@@ -828,160 +828,99 @@ function l5(s){const a=[];for(let i=s.length-1;i>=0;i--){const c=s[i];if(c>="0"&
 async function fb(h){const b=await post("/wallet/getblockbynum",{num:h});return{height:h,hash:b.blockID,digits:l5(b.blockID),ts:Number(b.block_header.raw_data.timestamp)}}
 async function nb(){const n=await post("/wallet/getnowblock",{});return{height:n.block_header.raw_data.number,ts:Number(n.block_header.raw_data.timestamp)}}
 
-async function waitForBlockAt(tg){
-  try{
-    const n=await post("/wallet/getnowblock",{});
-    let h=n.block_header.raw_data.number;
-    if(Number(n.block_header.raw_data.timestamp)<tg){
-      const deadline=Date.now()+15000;
-      while(Date.now()<deadline){
-        await new Promise(r=>setTimeout(r,500));
-        try{
-          const n2=await post("/wallet/getnowblock",{});
-          if(Number(n2.block_header.raw_data.timestamp)>=tg){h=n2.block_header.raw_data.number;break}
-        }catch(e){}
-      }
-    }
-    let win=null;
-    for(let i=0;i<40;i++){
-      let b;
-      try{b=await fb(h)}catch(e){break}
-      if(b.ts<tg)break;
-      win=b;h--;
-      if(h<1)break;
-    }
-    return win;
-  }catch(e){return null}
-}
-
-/* ===== 核心：枚举所有 03/33 目标时刻，和 hist100 比对，找出所有断期补齐 ===== */
+/* ===== 简化 catchUp：只拉最近 6 期，快速更新，出号基于最新 3 期 ===== */
 async function catchUp(){
   if(!run || tic || catchingUp) return false;
   catchingUp = true;
-
-  try{
-    const now = Date.now();
-
-    // 步骤 1：确保基础数据
+  try {
+    // 1. 首次进入或数据不足：初始化加载
     if(hist100.length < 3){
-      st("wn","加载中…");
-      D("cp2").textContent = "加载近30期…";
-      try{
-        const winners = await collectBatch(30, D("cp2"));
-        if(winners.length){
+      st("wn", "加载中…");
+      D("cp2").textContent = "加载中…";
+      try {
+        const winners = await collectBatch(30, null);
+        if(winners && winners.length){
           hist100 = winners.slice(0, HIST_MAX);
-          syncHist();
-          if(hist100[0]){ cm = hist100[0]; rm(cm); }
+          cm = hist100[0];
+          rm(cm);
         }
-      }catch(e){ console.warn('首次采集失败', e); }
+      } catch(e) { console.warn('初始化失败', e); }
+
       if(hist100.length < 3){
-        D("kr").innerHTML = '<div class="kf"><div class="kc bd">加载失败，检查网络后点开始重试</div></div>';
-        st("on","监听中");
+        D("kr").innerHTML = '<div class="kf"><div class="kc bd">加载失败，点击开始重试</div></div>';
+        st("er", "加载失败");
         return false;
       }
-    }
 
-    // 步骤 2：枚举最近 15 分钟所有 03/33 秒目标时刻
-    const allTargets = [];
-    const d = new Date(now); d.setSeconds(0,0);
-    const base = d.getTime();
-    for(let m = 0; m < 15; m++){
-      const mb = base - m * 60000;
-      const t33 = mb + 33000;
-      const t03 = mb + 3000;
-      if(t33 < now - 800) allTargets.push(t33);
-      if(t03 < now - 800) allTargets.push(t03);
-    }
-    allTargets.sort((a,b) => a - b); // 从老到新
-
-    // 步骤 3：找 hist100 已有时刻
-    const existingTgs = new Set(hist100.map(h => h.tg).filter(Boolean));
-    const latestTg = hist100[0].tg;
-    const oldestTg = hist100[hist100.length - 1].tg;
-
-    // 步骤 4：找出所有需要补齐的
-    // A) hist100 内部断期：在 [oldestTg, latestTg] 之间但不在 existingTgs 里的
-    // B) latestTg 之后到现在的所有期号
-    const needFill = allTargets.filter(tg =>
-      tg >= oldestTg &&
-      !existingTgs.has(tg)
-    );
-
-    if(needFill.length === 0){
-      // 无断期，直接根据近3期检查是否需要重新生成杀号
-      if(needRegenerate() || (lastKill && lastKill.result==='挂')){
-        dg();
-      } else {
-        rk(); uh();
-      }
-      st("on","监听中");
+      dg();
+      st("on", "监听中");
       return true;
     }
 
-    // 步骤 5：从老到新逐个补齐
-    st("wn","补齐中…");
-    let added = 0, failed = 0;
+    // 2. 有基础数据：只拉最近 6 期快速更新
+    st("wn", "更新中…");
+    D("cp2").textContent = "更新中…";
 
-    for(let i = 0; i < needFill.length; i++){
-      const tg = needFill[i];
-      D("cp2").textContent = `补齐中 ${i+1}/${needFill.length}`;
+    let winners = null;
+    try {
+      winners = await collectBatch(6, null);
+    } catch(e) { console.warn('更新失败', e); }
 
-      const snap = killAt(tg);
-      const kills = snap ? snap.kills : (kr ? kr.kills : null);
-      if(!kills){ failed++; continue; }
-      const mode = snap ? snap.mode : (kr ? kr.mode : 'cold');
+    if(winners && winners.length >= 3){
+      // 按 tg 从新到老
+      const sorted = [...winners].sort((a,b) => b.tg - a.tg);
 
-      let win = null;
-      try{ win = await waitForBlockAt(tg); }catch(e){}
-      if(!win){ failed++; continue; }
+      // 替换 hist100 前 N 条，更老的保留
+      const oldestNewTg = sorted[sorted.length - 1].tg;
+      const olderHist = hist100.filter(h => h.tg < oldestNewTg);
+      hist100 = [...sorted, ...olderHist].slice(0, HIST_MAX);
+      hist100.sort((a,b) => b.tg - a.tg);
 
-      const openDigits = String(win.digits).split('').map(Number);
-      let gua = false;
-      for(let j = 0; j < 5; j++) if(kills[j] === openDigits[j]){ gua = true; break; }
-      const result = gua ? '挂' : '中';
+      cm = hist100[0];
+      rm(cm);
 
-      const key = pid(tg);
-      if(!hh.some(x => pid(x.tg) === key)){
-        hh.unshift({ tg, height: win.height, kills: [...kills], open: win.digits, result, mode });
-        if(hh.length > HIT_MAX) hh.length = HIT_MAX;
-        added++;
+      // 命中验证：只对有快照的期补，没快照就跳过
+      const recentHits = [];
+      for(const w of sorted){
+        const snap = killAt(w.tg);
+        if(!snap) continue;
+        const kills = snap.kills;
+        const mode = snap.mode;
+        const openDigits = String(w.digits).split('').map(Number);
+        let gua = false;
+        for(let j = 0; j < 5; j++) if(kills[j] === openDigits[j]){ gua = true; break; }
+        const result = gua ? '挂' : '中';
+        recentHits.push({tg: w.tg, height: w.height, kills: [...kills], open: w.digits, result, mode});
       }
 
-      if(!hist100.some(x => x.tg === tg)){
-        hist100.push({ height: win.height, digits: win.digits, ts: win.ts, tg });
-      }
+      // 合并去重
+      const recentTgSet = new Set(sorted.map(w => w.tg));
+      hh = hh.filter(h => !recentTgSet.has(h.tg));
+      hh = [...recentHits, ...hh].sort((a,b) => b.tg - a.tg).slice(0, HIT_MAX);
 
-      lastKill = { kills: [...kills], mode, result };
-      if(!cm || win.tg > cm.tg){
-        cm = win;
-        rm(win);
+      if(hh.length > 0){
+        lastKill = { kills: [...hh[0].kills], mode: hh[0].mode, result: hh[0].result };
       }
+      recalcConsec();
+
+      rhh();
+      renderStats();
+      sv();
     }
 
-    // 步骤 6：排序 + 重算连挂
-    hist100.sort((a,b) => b.tg - a.tg);
-    if(hist100.length > HIST_MAX) hist100.length = HIST_MAX;
-    hh.sort((a,b) => b.tg - a.tg);
-    if(hh.length > HIT_MAX) hh.length = HIT_MAX;
-
-    // 用 hh[0] 更新 lastKill（确保反映最新一期真实结果）
-    if(hh.length > 0){
-      lastKill = { kills: [...hh[0].kills], mode: hh[0].mode, result: hh[0].result };
-    }
-    recalcConsec();
-
-    rhh();
-    renderStats();
-    sv();
-
-    // 步骤 7：基于最新近3期出号
+    // 3. 基于最新 3 期出号
     dg();
 
-    st("on","监听中");
-    if(added > 0) toast(`已补齐 ${added} 期记录` + (failed > 0 ? `（${failed} 期失败）` : ''));
-    else if(failed > 0) toast(`补齐失败 ${failed} 期`);
-
+    st("on", "监听中");
+    if(winners && winners.length > 0){
+      toast(`已更新 ${winners.length} 期`);
+    }
     return true;
+  } catch(e) {
+    console.warn('catchUp failed', e);
+    if(hist100.length >= 3) dg();
+    st("on", "监听中");
+    return false;
   } finally {
     catchingUp = false;
   }
@@ -1092,11 +1031,10 @@ async function backfill(){
     const w=await collectBatch(100,null);
     if(w.length>hist100.length){
       hist100=w.slice(0,HIST_MAX);
-      syncHist();
+      hist100.sort((a,b)=>b.tg-a.tg);
       if(hist100[0]&&!cm){cm=hist100[0];rm(cm)}
       if(km==="auto")dg();else if(kr)rk();
       sv();
-      toast(`已补全 ${hist100.length} 期数据`);
     }
   }catch(e){}
   backfilling=false;
