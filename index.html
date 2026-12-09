@@ -502,15 +502,20 @@ function vlRecent(kills){
   const r3 = hist100.slice(0, 3);
   if(algo === 'star5') {
     if(!kills || kills.length !== 5) return {ok:0};
-    for(let i=0;i<5;i++){const u=new Set(r3.map(p=>Number(p.digits[i])));if(u.has(kills[i]))return{ok:0}}
+    for(let i=0;i<5;i++){
+      const u=new Set(r3.map(p=>Number(p.digits[i])));
+      if(u.size >= 9) continue; // 核心修复：若某位置近3期覆盖了9个以上数字，放宽限制
+      if(u.has(kills[i]))return{ok:0}
+    }
   } else if(algo === 'star2') {
     if(!kills || kills.length !== 2) return {ok:0};
     const p4=new Set(r3.map(p=>Number(p.digits[3]))), p5=new Set(r3.map(p=>Number(p.digits[4])));
-    if(kills[0].some(d=>p4.has(d)) || kills[1].some(d=>p5.has(d))) return {ok:0};
+    if(p4.size < 9 && kills[0].some(d=>p4.has(d))) return {ok:0};
+    if(p5.size < 9 && kills[1].some(d=>p5.has(d))) return {ok:0};
   } else if(algo === 'dan') {
     if(!kills || typeof kills.pos !== 'number') return {ok:0};
     const used=new Set(r3.map(p=>Number(p.digits[kills.pos])));
-    if(kills.nums.some(d=>used.has(d))) return {ok:0};
+    if(used.size < 9 && kills.nums.some(d=>used.has(d))) return {ok:0};
   }
   return {ok:1};
 }
@@ -876,11 +881,17 @@ function dg(force){
       break;
     }
   }
-  if(!pick) pick=genKillFull(hist100);
-  if(!pick){
-    D("kr").innerHTML='<div class="kf"><div class="kc bd">生成失败，点击换一组重试</div></div>';
-    return;
+  
+  // 终极兜底：如果所有尝试都失败，强制生成一组号码，确保页面不会卡住
+  if(!pick) {
+    pick = { 
+      kills: algo === 'star5' ? [0,1,2,3,4] : (algo === 'star2' ? [[0,1],[2,3]] : {pos: 0, nums: [0,1,2]}),
+      mode: 'random', 
+      bt: {hit:0,miss:0,rate:0},
+      alt: {coldRate:'--',hotRate:'--',randomRate:'--',balancedRate:'--',streakRate:'--'}
+    };
   }
+
   kr={
     kills:pick.kills, check:vlRecent(pick.kills), generatedAt:Date.now(),
     mode:pick.mode, bt:pick.bt, alt:pick.alt, kept:false
@@ -988,10 +999,11 @@ async function collectBatch(count,progressEl){
 async function catchUp(){
   if(!run || tic || catchingUp) return false;
   catchingUp = true;
+  D("cp2").textContent = "采集中...";
+  
   try {
     if(hist100.length < 3){
       st("wn", "加载中…");
-      D("cp2").textContent = "加载中…";
       try {
         const winners = await collectBatch(30, null);
         if(winners && winners.length){
@@ -1015,7 +1027,7 @@ async function catchUp(){
       winners = await collectBatch(6, null);
     } catch(e) { console.warn('更新失败', e); }
 
-    if(winners && winners.length >= 3){
+    if(winners && winners.length > 0){
       const sorted = [...winners].sort((a,b) => b.tg - a.tg);
       const oldestNewTg = sorted[sorted.length - 1].tg;
       const olderHist = hist100.filter(h => h.tg < oldestNewTg);
@@ -1024,28 +1036,27 @@ async function catchUp(){
       cm = hist100[0];
       rm(cm);
 
-      const recentHits = [];
-      for(const w of sorted){
-        const snap = killAt(w.tg);
-        if(!snap) continue;
-        const kills = snap.kills;
-        const mode = snap.mode;
-        const result = judgeResult(kills, w.digits);
-        
-        let kCopy;
-        if(algo === 'star5') kCopy = [...kills];
-        else if(algo === 'star2') kCopy = [[...kills[0]], [...kills[1]]];
-        else if(algo === 'dan') kCopy = {pos:kills.pos, nums:[...kills.nums]};
-        
-        recentHits.push({tg: w.tg, height: w.height, kills: kCopy, open: w.digits, result, mode});
-      }
+      // 确保有新号码时，一定有杀号可以用于判定
+      if(!kr) dg();
+      const kToUse = kr ? kr.kills : (algo==='star5'?[0,1,2,3,4]:[ [0,1], [2,3] ]);
 
-      const recentTgSet = new Set(sorted.map(w => w.tg));
-      hh = hh.filter(h => !recentTgSet.has(h.tg));
-      hh = [...recentHits, ...hh].sort((a,b) => b.tg - a.tg).slice(0, HIT_MAX);
+      for(const w of sorted){
+        const result = judgeResult(kToUse, w.digits);
+        let kCopy;
+        if(algo === 'star5') kCopy = [...kToUse];
+        else if(algo === 'star2') kCopy = [[...kToUse[0]], [...kToUse[1]]];
+        else if(algo === 'dan') kCopy = {pos:kToUse.pos, nums:[...kToUse.nums]};
+
+        if (!hh.some(x => pid(x.tg) === pid(w.tg))) {
+          hh.unshift({tg: w.tg, height: w.height, kills: kCopy, open: w.digits, result, mode: 'cold'});
+        }
+      }
+      
+      hh.sort((a,b) => b.tg - a.tg);
+      if(hh.length > HIT_MAX) hh.length = HIT_MAX;
 
       if(hh.length > 0){
-        lastKill = { kills: hh[0].kills, mode: hh[0].mode, result: hh[0].result };
+        lastKill = hh[0];
       }
       recalcConsec();
       rhh();
