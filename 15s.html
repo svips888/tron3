@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="波场取数">
+<title>波场定时取数 - 15s</title>
+<style>
+/* 样式完全复用 index.html 的样式，为了节约字数，这只是一小部分，如果你直接用原来的 index.html 复制样式过来也可以，这里为了完整我全贴 */
+*{box-sizing:border-box}
+body{margin:0;background:#0a0a0a;color:#eee;font-family:-apple-system,sans-serif;font-size:13px;padding:0 0 72px;-webkit-user-select:none;user-select:none}
+.hd{padding:8px 12px;background:rgba(17,17,17,.95);backdrop-filter:blur(12px);display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10;padding-top:calc(8px + env(safe-area-inset-top,0));border-bottom:1px solid #1a1a1a}
+.hd h1{margin:0;font-size:14px;flex:1;display:flex;align-items:center;gap:4px;color:#eee;cursor:pointer;}
+.hd h1 select{background:transparent;color:#eee;border:none;font-size:14px;font-weight:700;outline:none;appearance:none;font-family:inherit}
+.switch-group{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:4px}
+.switch-group::-webkit-scrollbar{display:none}
+.switch{font-size:10px;padding:3px 8px;border-radius:12px;border:1px solid #333;color:#888;text-decoration:none;white-space:nowrap}
+.switch.active{color:#0f9;border-color:#0f9;background:rgba(0,255,153,.05)}
+#st{font-size:10px;padding:3px 8px;border-radius:16px;border:1px solid #333;color:#888;transition:.2s;white-space:nowrap}
+#st.on{color:#0f9;border-color:#0f9;background:rgba(0,255,153,.05)}
+#st.wn{color:#fc0;border-color:#fc0;background:rgba(255,204,0,.05)}
+#st.er{color:#f57;border-color:#f57;background:rgba(255,85,119,.05)}
+#cfg{width:28px;height:28px;border-radius:50%;border:1px solid #333;background:#1a1a1a;color:#888;font-size:14px;cursor:pointer;display:grid;place-items:center}
+main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
+.cd{background:linear-gradient(180deg,#161616,#131313);border:1px solid #262626;border-radius:10px;padding:12px;box-shadow:0 2px 12px -6px rgba(0,0,0,.6)}
+.rw{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#888}
+.rw .bd{display:flex;gap:4px}
+#dg{font-size:42px;font-weight:800;letter-spacing:6px;margin:10px 0 8px;color:#0f9;min-height:50px;word-break:break-all;line-height:1.1;text-align:center;text-shadow:0 0 24px rgba(0,255,153,.28)}
+#dg.em{color:#2a2a2a;text-shadow:none}
+.pi{text-align:center;font-family:monospace;font-size:12px;color:#0f9;letter-spacing:1.5px;margin-bottom:2px}
+.mi{font-size:11px;color:#888;text-align:center;margin-top:4px;padding-top:6px;border-top:1px dashed #222}
+.mi b{color:#eee;font-weight:600}
+.ls{display:flex;flex-direction:column;gap:5px}
+.ep{text-align:center;color:#666;font-size:11.5px;padding:16px;border:1px dashed #2a2a2a;border-radius:8px}
+.sg{display:inline-flex;padding:2px;border-radius:16px;background:#000;border:1px solid #333}
+.sg button{border:none;background:transparent;color:#888;font-size:10.5px;padding:4px 10px;border-radius:16px;cursor:pointer}
+.sg button.on{color:#000;background:#0f9}
+.kf{margin-top:4px;padding:16px 8px 12px;border-radius:8px;background:radial-gradient(ellipse at center,rgba(0,255,153,.06),transparent 70%),#000;text-align:center;border:1px solid #1c1c1c}
+.kn{font-size:32px;font-weight:800;color:#0f9;letter-spacing:6px;word-break:break-all;line-height:1.2;text-shadow:0 0 18px rgba(0,255,153,.2)}
+.kcmp{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;font-size:10px}
+.kcmp .cmp{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:5px;padding:6px 4px;text-align:center}
+.kcmp .cmp .cn{color:#666;font-size:9px}
+.kcmp .cmp .cv{font-weight:700;font-size:13px;color:#888}
+.kcmp .cmp.pick{border-color:rgba(0,255,153,.4);background:rgba(0,255,153,.04)}
+.kcmp .cmp.pick .cv{color:#0f9}
+.kcmp .cmp.streak-pick{border-color:rgba(255,204,0,.4);background:rgba(255,204,0,.04)}
+.kcmp .cmp.streak-pick .cv{color:#fc0}
+.kstat{margin-top:10px;font-size:10.5px;color:#666;text-align:center;line-height:1.6}
+.kstat b{color:#fc0}
+.kfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.btn{width:100%;height:44px;border-radius:9px;border:none;cursor:pointer;font-size:14px;font-weight:700;color:#000;background:linear-gradient(180deg,#0f9,#0c9);box-shadow:0 2px 10px -3px rgba(0,255,153,.4)}
+.btn.stop{color:#fff;background:linear-gradient(180deg,#f57,#e44);box-shadow:0 2px 10px -3px rgba(255,85,119,.4)}
+.btn:disabled{opacity:.5;box-shadow:none}
+.btn.sm{height:32px;font-size:12px;border-radius:7px}
+.btn.gh{background:#1a1a1a;color:#eee;border:1px solid #333;width:auto;padding:0 14px;box-shadow:none}
+.dk{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0));background:rgba(17,17,17,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #1a1a1a}
+.di{max-width:600px;margin:0 auto}
+.ts{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:#222;padding:7px 14px;border-radius:6px;font-size:11.5px;opacity:0;transition:.2s;z-index:40;max-width:80vw;text-align:center;border:1px solid #333}
+.ts.on{opacity:1}
+.sk{margin-top:6px;padding:5px 8px;border-radius:5px;font-size:10.5px;color:#fc0;background:rgba(255,204,0,.08);text-align:center;border:1px solid rgba(255,204,0,.15)}
+.lk{font-size:11px;background:none;border:none;color:#09f;padding:3px;cursor:pointer}
+#cp2{font-variant-numeric:tabular-nums}
+.hit{padding:8px 10px;border-radius:7px;background:#151515;border:1px solid #262626;display:flex;flex-direction:column;gap:5px}
+.hit .top{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#888}
+.hit .top .pid{color:#0f9;font-family:monospace;letter-spacing:1px;font-size:10.5px}
+.hit .top .sp{flex:1}
+.hit .top .rule{font-size:9.5px;padding:1px 6px;border-radius:3px;font-weight:700;letter-spacing:.5px;border:1px solid transparent}
+.hit .top .rule.cold{color:#5b8cff;background:rgba(91,140,255,.12);border-color:rgba(91,140,255,.3)}
+.hit .top .rule.hot{color:#ff9e42;background:rgba(255,158,66,.12);border-color:rgba(255,158,66,.3)}
+.hit .top .rule.random{color:#b088ff;background:rgba(176,136,255,.12);border-color:rgba(176,136,255,.3)}
+.hit .top .rule.balanced{color:#3ee6c4;background:rgba(62,230,196,.12);border-color:rgba(62,230,196,.3)}
+.hit .top .rule.streak{color:#fc0;background:rgba(255,204,0,.12);border-color:rgba(255,204,0,.3)}
+.hit .res{font-size:12px;font-weight:800;padding:2px 12px;border-radius:5px;letter-spacing:1px}
+.hit .res.g{color:#0f9;background:rgba(0,255,153,.12);box-shadow:inset 0 0 0 1px rgba(0,255,153,.25)}
+.hit .res.r{color:#f57;background:rgba(255,85,119,.12);box-shadow:inset 0 0 0 1px rgba(255,85,119,.25)}
+.hit .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:5px;border-top:1px dashed #222}
+.hit .col{display:flex;flex-direction:column;align-items:center;gap:2px}
+.hit .col .lb{font-size:9.5px;color:#666}
+.hit .col .lb.p{font-family:monospace;color:#0f9}
+.hit .col .vv{font-family:monospace;font-size:12.5px;letter-spacing:2px;font-weight:600}
+.hit .col.k .vv{color:#fc0}
+.hit .col.o .vv{color:#0f9}
+.hlist{max-height:58vh;overflow-y:auto;padding-right:2px;-webkit-overflow-scrolling:touch}
+.hlist::-webkit-scrollbar{width:4px}
+.hlist::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+.hlist::-webkit-scrollbar-track{background:transparent}
+.st-hero{text-align:center;padding:14px 0 10px}
+.st-label{font-size:11px;color:#666;letter-spacing:1px;margin-bottom:10px}
+.st-main{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}
+.st-num{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+.st-num.good{color:#0f9}
+.st-num.bad{color:#f57}
+.st-num.neutral{color:#666}
+.st-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;font-size:11.5px;font-weight:700;letter-spacing:.3px}
+.st-badge.good{background:rgba(0,255,153,.12);color:#0f9}
+.st-badge.bad{background:rgba(255,85,119,.12);color:#f57}
+.st-badge.neutral{background:#1a1a1a;color:#666}
+.st-sub{font-size:12px;color:#888;margin-top:10px}
+.st-sub b{color:#ccc;font-weight:600}
+.st-cur{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #1a1a1a}
+.st-cur .box{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:10px;padding:12px 8px;text-align:center;position:relative;transition:.2s}
+.st-cur .box .lbl{font-size:10.5px;color:#666;letter-spacing:.5px;margin-bottom:6px}
+.st-cur .box .big{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;color:#555}
+.st-cur .box .unit{font-size:10px;color:#555;margin-top:3px}
+.st-cur .box.win.active{border-color:rgba(0,255,153,.5);background:rgba(0,255,153,.06);box-shadow:0 0 0 1px rgba(0,255,153,.15) inset}
+.st-cur .box.win.active .big{color:#0f9;text-shadow:0 0 20px rgba(0,255,153,.35)}
+.st-cur .box.win.active .unit{color:#0f9}
+.st-cur .box.lose.active{border-color:rgba(255,85,119,.5);background:rgba(255,85,119,.06);box-shadow:0 0 0 1px rgba(255,85,119,.15) inset}
+.st-cur .box.lose.active .big{color:#f57;text-shadow:0 0 20px rgba(255,85,119,.35)}
+.st-cur .box.lose.active .unit{color:#f57}
+.st-max{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.st-max .box{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:8px;padding:10px 8px;text-align:center;position:relative;overflow:hidden}
+.st-max .box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}
+.st-max .box.win::before{background:#0f9}
+.st-max .box.lose::before{background:#f57}
+.st-max .box .lbl{font-size:10px;color:#666;letter-spacing:.5px;margin-bottom:5px}
+.st-max .box .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.st-max .box.win .big{color:#0f9}
+.st-max .box.lose .big{color:#f57}
+.st-max .box .unit{font-size:10px;color:#666;margin-top:2px}
+.st-row{display:flex;justify-content:center;align-items:center;gap:14px;padding:12px 0 10px;margin-top:10px;border-top:1px solid #1a1a1a;font-size:11.5px;color:#666}
+.st-row .item{display:flex;align-items:center;gap:6px}
+.st-row .item b{font-weight:700;font-variant-numeric:tabular-nums}
+.st-row .item .dot{width:6px;height:6px;border-radius:50%}
+.st-row .item.good .dot{background:#0f9}
+.st-row .item.bad .dot{background:#f57}
+.st-row .item.neutral .dot{background:#555}
+.st-row .item.good b{color:#0f9}
+.st-row .item.bad b{color:#f57}
+.st-row .item.neutral b{color:#888}
+.st-divider{color:#333;font-size:10px}
+.st-trend-hd{font-size:10px;color:#666;text-align:center;margin-top:12px;margin-bottom:6px;letter-spacing:.5px}
+.st-trend{display:flex;gap:1px;height:44px;align-items:flex-end;padding:6px 2px;background:#0c0c0c;border-radius:6px;border:1px solid #1a1a1a}
+.st-trend .bar{flex:1;min-width:1px;border-radius:1px;transition:height .2s}
+.st-trend .bar.g{background:#0f9;opacity:.8}
+.st-trend .bar.r{background:#f57;opacity:.7}
+.st-empty{text-align:center;color:#444;font-size:11px;padding:24px 0}
+.keepalive{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#888;padding:6px 10px;background:#0c0c0c;border-radius:6px;border:1px solid #1a1a1a;margin-top:8px}
+.keepalive .dot{width:6px;height:6px;border-radius:50%;background:#555}
+.keepalive.on{color:#0f9;border-color:rgba(0,255,153,.2)}
+.keepalive.on .dot{background:#0f9;box-shadow:0 0 6px #0f9}
+</style>
+</head>
+<body>
+<div class="hd">
+<h1>
+  <select onchange="location.href=this.value">
+    <option value="15s.html" selected>波场定时取数 (15s)</option>
+    <option value="index.html">波场定时取数 (30s)</option>
+    <option value="1m.html">波场定时取数 (1m)</option>
+  </select>
+</h1>
+<div class="switch-group">
+  <a href="index.html" class="switch">五星</a>
+  <a href="last2.html" class="switch">二星</a>
+  <a href="dan.html" class="switch">定位胆</a>
+</div>
+<div id="st"><span id="sx">待机</span></div>
+<button id="cfg" title="设置">⚙</button>
+</div>
+<main>
+
+<div class="cd">
+<div class="rw">
+  <span>当前结果</span>
+  <div class="bd">
+    <span id="cp2">等待</span>
+  </div>
+</div>
+<div class="pi" id="pi">—期</div>
+<div id="dg" class="em">-----</div>
+<div class="mi">高度 <b id="ht">—</b> · 尾数 <b id="ws">—</b> · 更新 <span id="lu">—</span></div>
+<div class="keepalive" id="ka"><span class="dot"></span><span id="kaText">后台保活未启用</span></div>
+</div>
+
+<div class="cd">
+<div class="rw"><span>杀号（自动 · 冷/热/随机/均衡/连中 五模综合 · 30期回测）</span></div>
+<div id="kr"><div class="ep" style="margin-top:8px">采集数据后自动生成</div></div>
+<div class="kfoot">
+  <div class="sg" id="sg"><button data-m="auto" class="on">自动</button><button data-m="manual">手动</button></div>
+  <button class="btn sm gh" id="rg">换一组</button>
+</div>
+<div id="sk" class="sk" hidden>最近期已更新，点换一组</div>
+</div>
+
+<div class="cd">
+<div class="rw"><span>实盘统计（近100期）</span></div>
+<div id="stat"></div>
+</div>
+
+<div class="rw" style="margin-top:2px">
+  <span>杀号命中 <span id="hitCount">(0/100)</span></span>
+  <div class="bd"><button class="lk" id="exp">导出</button><button class="lk" id="imp">导入</button><button class="lk" id="hcl">清空</button></div>
+</div>
+<div class="hlist">
+  <div id="hls" class="ls"><div class="ep">暂无记录</div></div>
+</div>
+
+</main>
+<div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
+<div id="ts" class="ts"></div>
+<script>
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv60",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
+let run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0;
+let consecGua=0,recentKills=[],killSnapshots=[],catchingUp=false;
+let lastKill=null;
+let loopTimer=null;
+
+let worker=null,audioCtx=null,workerRunning=false;
+const WORKER_CODE="let timer=null;self.onmessage=function(e){if(e.data==='start'){if(timer)clearInterval(timer);timer=setInterval(function(){self.postMessage('tick');},1000);}else if(e.data==='stop'){if(timer)clearInterval(timer);timer=null;}};";
+function startWorker(){
+  try{
+    if(!worker){
+      const blob=new Blob([WORKER_CODE],{type:'application/javascript'});
+      worker=new Worker(URL.createObjectURL(blob));
+      worker.onmessage=function(e){if(e.data==='tick') heartbeatCheck()};
+    }
+    worker.postMessage('start');
+    workerRunning=true;
+    return true;
+  }catch(e){return false}
+}
+function stopWorker(){if(worker){worker.postMessage('stop')}workerRunning=false}
+function startAudioKeepAlive(){
+  try{
+    if(!audioCtx){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return false;
+      audioCtx=new AC();
+    }
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const osc=audioCtx.createOscillator();
+    const gain=audioCtx.createGain();
+    gain.gain.value=0.00001;
+    osc.type='sine';
+    osc.frequency.value=440;
+    osc.connect(gain);gain.connect(audioCtx.destination);
+    osc.start();
+    setTimeout(()=>{try{osc.stop();osc.disconnect()}catch(e){}},60000);
+    return true;
+  }catch(e){return false}
+}
+function updateKaUI(on){
+  const el=D("ka");
+  if(on){el.className="keepalive on";D("kaText").textContent="后台保活已启用";}
+  else{el.className="keepalive";D("kaText").textContent="后台保活未启用";}
+}
+function heartbeatCheck(){
+  if(!run||catchingUp) return;
+}
+
+function sv(){try{localStorage.setItem(SK,JSON.stringify({cm,hist100,hh,km,kr,run,lu,consecGua,lastKill,killSnapshots}))}catch(e){}}
+function ld(){try{const r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch(e){return null}}
+function getKey(){try{return localStorage.getItem(SK+"_key")||""}catch(e){return ""}}
+function setKey(v){try{localStorage.setItem(SK+"_key",v)}catch(e){}}
+function st(t,x){D("st").className=t;D("sx").textContent=x}
+function toast(x){const t=D("ts");t.textContent=x;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1600)}
+function p2(n){return String(n).padStart(2,"0")}
+function ft(ts){if(!ts)return"—";const d=new Date(ts);return p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds())}
+function pid(ts){
+  if(!ts)return "0000000000";
+  const d=new Date(ts);
+  return String(d.getFullYear()).slice(-2)+p2(d.getMonth()+1)+p2(d.getDate())+String(Math.floor((d.getHours()*3600+d.getMinutes()*60+d.getSeconds())/30)).padStart(4,"0");
+}
+function ul(){D("lu").textContent=lu?ft(lu):"—"}
+
+function rm(b){
+  const e=D("dg");e.classList.remove("em");e.textContent=b.digits;
+  D("ht").textContent=b.height;D("ws").textContent=b.height%10;
+  D("pi").textContent=(b.tg?pid(b.tg):"—")+"期";
+}
+
+function rhh(){
+  const e=D("hls");
+  D("hitCount").textContent=`(${hh.length}/${HIT_MAX})`;
+  if(!hh.length){e.innerHTML='<div class="ep">暂无记录</div>';return}
+  const modeMap={cold:'冷',hot:'热',random:'随机',balanced:'均',streak:'连'};
+  e.innerHTML=hh.map(h=>{
+    const isZ=h.result==='中';
+    const kArr=Array.isArray(h.kills)?h.kills.join(" "):"—";
+    const oArr=h.open?String(h.open).split("").join(" "):"—";
+    const pv=h.tg?pid(h.tg):"—";
+    const md=h.mode||'cold';
+    const ml=modeMap[md]||'冷';
+    return `<div class="hit">
+      <div class="top">
+        <span>${h.height}</span>
+        <span class="pid">· ${pv}期</span>
+        <span class="sp"></span>
+        <span class="rule ${md}">${ml}</span>
+        <span class="res ${isZ?'g':'r'}">${isZ?'中':'挂'}</span>
+      </div>
+      <div class="nums">
+        <div class="col k"><span class="lb">杀号</span><span class="vv">${kArr}</span></div>
+        <div class="col o"><span class="lb p">${pv}期</span><span class="vv">${oArr}</span></div>
+      </div>
+    </div>`;
+  }).join("");
+}
+function syncHist(){
+  hist100.sort((a,b)=>b.tg-a.tg);
+  if(hist100.length>HIST_MAX) hist100.length=HIST_MAX;
+}
+
+function calcStreaks(arr){
+  let maxWin=0,maxLose=0,curWin=0,curLose=0;
+  const reversed=[...arr].reverse();
+  reversed.forEach(h=>{
+    if(h.result==='中'){curWin++;curLose=0;if(curWin>maxWin) maxWin=curWin}
+    else{curLose++;curWin=0;if(curLose>maxLose) maxLose=curLose}
+  });
+  return {maxWin,maxLose};
+}
+function calcCurrentStreak(arr){
+  if(!arr.length) return {type:'none', count:0};
+  const latest = arr[0].result;
+  let count = 0;
+  for(const h of arr){
+    if(h.result === latest) count++;
+    else break;
+  }
+  return {type: latest, count};
+}
+function recalcConsec(){
+  if(hh.length === 0){ consecGua = 0; return; }
+  if(hh[0].result !== '挂'){ consecGua = 0; return; }
+  let count = 0;
+  for(const h of hh){
+    if(h.result === '挂') count++;
+    else break;
+  }
+  consecGua = count;
+}
+
+function renderStats(){
+  const r100=hh.slice(0,100);
+  const r30=hh.slice(0,30);
+  const calc=arr=>{
+    const z=arr.filter(x=>x.result==='中').length;
+    return {n:arr.length,z,m:arr.length-z,rate:arr.length?z/arr.length*100:0};
+  };
+  const s100=calc(r100),s30=calc(r30);
+  const streaks=calcStreaks(r100);
+  const current=calcCurrentStreak(hh);
+
+  let heroCls='neutral',heroNum='--',badge='等待数据',badgeCls='neutral',sub='';
+  if(s100.n>0){
+    const diff=s100.rate-BASE;
+    const sign=diff>=0?'+':'';
+    heroNum=s100.rate.toFixed(1)+'%';
+    heroCls=diff>=0?'good':'bad';
+    badge=(diff>=0?'高于基线 ':'低于基线 ')+sign+diff.toFixed(1)+'%';
+    badgeCls=diff>=0?'good':'bad';
+    sub=`中 <b>${s100.z}</b> 挂 <b>${s100.m}</b> · 共 ${s100.n} 期`;
+  }else{sub='暂无数据'}
+
+  let row30='<div class="item neutral"><span class="dot"></span>近30期 <b>--</b></div>';
+  if(s30.n>0){
+    const d30=s30.rate-BASE;
+    const cls30=d30>=0?'good':'bad';
+    const sign30=d30>=0?'+':'';
+    row30=`<div class="item ${cls30}"><span class="dot"></span>近30期 <b>${s30.rate.toFixed(1)}%</b> ${sign30}${d30.toFixed(1)}%</div>`;
+  }
+
+  const trend=hh.slice(0,100).reverse();
+  let trendHtml;
+  if(!trend.length){trendHtml='<div class="st-empty">暂无记录</div>'}
+  else{trendHtml=trend.map(h=>{const ht=h.result==='中'?36:14;const cls=h.result==='中'?'g':'r';return `<div class="bar ${cls}" style="height:${ht}px"></div>`}).join("")}
+
+  const curWinCount = current.type==='中' ? current.count : 0;
+  const curLoseCount = current.type==='挂' ? current.count : 0;
+  const winActive = current.type==='中' && current.count>0;
+  const loseActive = current.type==='挂' && current.count>0;
+
+  D("stat").innerHTML=`
+    <div class="st-hero">
+      <div class="st-label">近100期中率</div>
+      <div class="st-main">
+        <span class="st-num ${heroCls}">${heroNum}</span>
+        <span class="st-badge ${badgeCls}">${badge}</span>
+      </div>
+      <div class="st-sub">${sub}</div>
+    </div>
+    <div class="st-cur">
+      <div class="box win ${winActive?'active':''}">
+        <div class="lbl">当前连中</div>
+        <div class="big">${curWinCount}</div>
+        <div class="unit">期</div>
+      </div>
+      <div class="box lose ${loseActive?'active':''}">
+        <div class="lbl">当前连挂</div>
+        <div class="big">${curLoseCount}</div>
+        <div class="unit">期</div>
+      </div>
+    </div>
+    <div class="st-max">
+      <div class="box win"><div class="lbl">最大连中</div><div class="big">${streaks.maxWin}</div><div class="unit">期</div></div>
+      <div class="box lose"><div class="lbl">最大连挂</div><div class="big">${streaks.maxLose}</div><div class="unit">期</div></div>
+    </div>
+    <div class="st-row">
+      ${row30}
+      <span class="st-divider">|</span>
+      <div class="item neutral"><span class="dot"></span>基线 <b>59.05%</b></div>
+    </div>
+    <div class="st-trend-hd">近100期走势（绿=中 · 红=挂 · 越右越新）</div>
+    <div class="st-trend">${trendHtml}</div>
+  `;
+}
+
+function modeOf(k){const cnt=new Array(10).fill(0);k.forEach(d=>cnt[d]++);return cnt.filter(c=>c>0).sort((a,b)=>b-a).join('+')}
+function patternOK(k){
+  const cnt=new Array(10).fill(0);k.forEach(d=>cnt[d]++);
+  const s=cnt.filter(c=>c>0).sort((a
