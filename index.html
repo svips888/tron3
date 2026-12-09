@@ -145,14 +145,20 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </head>
 <body>
 <div class="hd">
-<h1>波场定时取数</h1>
+<h1>
+  <select onchange="location.href=this.value">
+    <option value="15s.html">波场定时取数 (15s)</option>
+    <option value="index.html" selected>波场定时取数 (30s)</option>
+    <option value="1m.html">波场定时取数 (1m)</option>
+  </select>
+</h1>
 <div class="switch-group">
   <a href="index.html" class="switch active">五星</a>
   <a href="last2.html" class="switch">二星</a>
   <a href="dan.html" class="switch">定位胆</a>
 </div>
 <div id="st"><span id="sx">待机</span></div>
-<button id="cfg" title="设置">⚙</button>
+<button id="cfg">⚙</button>
 </div>
 <main>
 
