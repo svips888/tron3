@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#0a0a0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="波场取数">
-<title>波场定时取数</title>
+<meta name="apple-mobile-web-app-title" content="波场30秒">
+<title>波场30秒</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0a0a0a;color:#eee;font-family:-apple-system,sans-serif;font-size:13px;padding:0 0 72px;-webkit-user-select:none;user-select:none}
-.hd{padding:8px 12px;background:rgba(17,17,17,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10;padding-top:calc(8px + env(safe-area-inset-top,0));border-bottom:1px solid #1a1a1a}
+.hd{padding:8px 12px;background:rgba(17,17,17,.95);backdrop-filter:blur(12px);display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10;padding-top:calc(8px + env(safe-area-inset-top,0));border-bottom:1px solid #1a1a1a}
 .hd h1{margin:0;font-size:14px;flex:1}
-.switch-group{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:4px}
+.switch-group{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-right:4px}
 .switch-group::-webkit-scrollbar{display:none}
 .switch{font-size:10px;padding:3px 8px;border-radius:12px;border:1px solid #333;color:#888;text-decoration:none;white-space:nowrap;transition:.2s}
 .switch.active{color:#0f9;border-color:#0f9;background:rgba(0,255,153,.05)}
@@ -25,7 +25,6 @@ body{margin:0;background:#0a0a0a;color:#eee;font-family:-apple-system,sans-serif
 main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
 .cd{background:linear-gradient(180deg,#161616,#131313);border:1px solid #262626;border-radius:10px;padding:12px;box-shadow:0 2px 12px -6px rgba(0,0,0,.6)}
 .rw{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#888}
-.rw .bd{display:flex;gap:4px}
 #dg{font-size:42px;font-weight:800;letter-spacing:6px;margin:10px 0 8px;color:#0f9;min-height:50px;word-break:break-all;line-height:1.1;text-align:center;text-shadow:0 0 24px rgba(0,255,153,.28)}
 #dg.em{color:#2a2a2a;text-shadow:none}
 .pi{text-align:center;font-family:monospace;font-size:12px;color:#0f9;letter-spacing:1.5px;margin-bottom:2px}
@@ -44,8 +43,6 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .kcmp .cmp .cv{font-weight:700;font-size:13px;color:#888}
 .kcmp .cmp.pick{border-color:rgba(0,255,153,.4);background:rgba(0,255,153,.04)}
 .kcmp .cmp.pick .cv{color:#0f9}
-.kcmp .cmp.streak-pick{border-color:rgba(255,204,0,.4);background:rgba(255,204,0,.04)}
-.kcmp .cmp.streak-pick .cv{color:#fc0}
 .kstat{margin-top:10px;font-size:10.5px;color:#666;text-align:center;line-height:1.6}
 .kstat b{color:#fc0}
 .kfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
@@ -54,7 +51,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .btn:disabled{opacity:.5;box-shadow:none}
 .btn.sm{height:32px;font-size:12px;border-radius:7px}
 .btn.gh{background:#1a1a1a;color:#eee;border:1px solid #333;width:auto;padding:0 14px;box-shadow:none}
-.dk{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0));background:rgba(17,17,17,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #1a1a1a}
+.dk{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0));background:rgba(17,17,17,.95);backdrop-filter:blur(12px);border-top:1px solid #1a1a1a}
 .di{max-width:600px;margin:0 auto}
 .ts{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:#222;padding:7px 14px;border-radius:6px;font-size:11.5px;opacity:0;transition:.2s;z-index:40;max-width:80vw;text-align:center;border:1px solid #333}
 .ts.on{opacity:1}
@@ -84,14 +81,11 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .hlist{max-height:58vh;overflow-y:auto;padding-right:2px;-webkit-overflow-scrolling:touch}
 .hlist::-webkit-scrollbar{width:4px}
 .hlist::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
-.hlist::-webkit-scrollbar-track{background:transparent}
 .st-hero{text-align:center;padding:14px 0 10px}
 .st-label{font-size:11px;color:#666;letter-spacing:1px;margin-bottom:10px}
 .st-main{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}
 .st-num{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-2px}
-.st-num.good{color:#0f9}
-.st-num.bad{color:#f57}
-.st-num.neutral{color:#666}
+.st-num.good{color:#0f9}.st-num.bad{color:#f57}.st-num.neutral{color:#666}
 .st-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;font-size:11.5px;font-weight:700;letter-spacing:.3px}
 .st-badge.good{background:rgba(0,255,153,.12);color:#0f9}
 .st-badge.bad{background:rgba(255,85,119,.12);color:#f57}
@@ -144,7 +138,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </head>
 <body>
 <div class="hd">
-<h1>波场定时取数</h1>
+<h1>波场取数 · 五星</h1>
 <div class="switch-group">
   <a href="index.html" class="switch active">五星</a>
   <a href="last2.html" class="switch">二星</a>
@@ -164,7 +158,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </div>
 
 <div class="cd">
-<div class="rw"><span>杀号（自动 · 冷/热/随机/均衡/连中 五模综合 · 30期回测）</span></div>
+<div class="rw"><span>杀号（自动 · 五模综合 · 30期回测）</span></div>
 <div id="kr"><div class="ep" style="margin-top:8px">采集近3期后自动生成</div></div>
 <div class="kfoot">
   <div class="sg" id="sg"><button data-m="auto" class="on">自动</button><button data-m="manual">手动</button></div>
@@ -190,11 +184,11 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv48",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv30s",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
 let tt=null,run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,nt=0,lp=0,nr=0;
 let consecGua=0,cdState='idle',recentKills=[],killSnapshots=[],catchingUp=false,lastKill=null;
 
-let worker=null,audioCtx=null,workerRunning=false;
+let worker=null,audioCtx=null;
 const WORKER_CODE="let timer=null;self.onmessage=function(e){if(e.data==='start'){if(timer)clearInterval(timer);timer=setInterval(function(){self.postMessage('tick');},1000);}else if(e.data==='stop'){if(timer)clearInterval(timer);timer=null;}};";
 function startWorker(){try{if(!worker){const blob=new Blob([WORKER_CODE],{type:'application/javascript'});worker=new Worker(URL.createObjectURL(blob));worker.onmessage=function(e){if(e.data==='tick') heartbeatCheck()};}worker.postMessage('start');return true;}catch(e){return false}}
 function stopWorker(){if(worker){worker.postMessage('stop')}}
@@ -204,8 +198,8 @@ function heartbeatCheck(){if(!run||catchingUp)return;const now=Date.now();if(nt&
 
 function sv(){try{localStorage.setItem(SK,JSON.stringify({cm,hist100,hh,km,kr,run,lu,nt,lp,consecGua,lastKill,killSnapshots}))}catch(e){}}
 function ld(){try{const r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch(e){return null}}
-function getKey(){return localStorage.getItem(SK+"_key")||""}
-function setKey(v){localStorage.setItem(SK+"_key",v)}
+function getKey(){return localStorage.getItem("global_tron_api_key")||""}
+function setKey(v){localStorage.setItem("global_tron_api_key",v)}
 function st(t,x){D("st").className=t;D("sx").textContent=x}
 function toast(x){const t=D("ts");t.textContent=x;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1600)}
 function p2(n){return String(n).padStart(2,"0")}
@@ -214,7 +208,7 @@ function pid(ts){if(!ts)return "0000000000";const d=new Date(ts);return String(d
 function ul(){D("lu").textContent=lu?ft(lu):"—"}
 function rm(b){const e=D("dg");e.classList.remove("em");e.textContent=b.digits;D("ht").textContent=b.height;D("ws").textContent=b.height%10;D("pi").textContent=(b.tg?pid(b.tg):"—")+"期"}
 
-function rhh(){const e=D("hls");D("hitCount").textContent=`(${hh.length}/${HIT_MAX})`;if(!hh.length){e.innerHTML='<div class="ep">暂无记录</div>';return}const modeMap={cold:'冷',hot:'热',random:'随机',balanced:'均',streak:'连'};e.innerHTML=hh.map(h=>{const isZ=h.result==='中',kArr=Array.isArray(h.kills)?h.kills.join(" "):"—",oArr=h.open?String(h.open).split("").join(" "):"—",pv=h.tg?pid(h.tg):"—",md=h.mode||'cold',ml=modeMap[md]||'冷';return `<div class="hit"><div class="top"><span>${h.height}</span><span class="pid">· ${pv}期</span><span class="sp"></span><span class="rule ${md}">${ml}</span><span class="res ${isZ?'g':'r'}">${isZ?'中':'挂'}</span></div><div class="nums"><div class="col k"><span class="lb">杀号</span><span class="vv">${kArr}</span></div><div class="col o"><span class="lb p">${pv}期</span><span class="vv">${oArr}</span></div></div></div>`}).join("")}
+function rhh(){const e=D("hls");D("hitCount").textContent=`(${hh.length}/${HIT_MAX})`;if(!hh.length){e.innerHTML='<div class="ep">暂无记录</div>';return}const modeMap={cold:'冷',hot:'热',random:'随机',balanced:'均',streak:'连'};e.innerHTML=hh.map(h=>{const isZ=h.result==='中',kArr=Array.isArray(h.kills)?h.kills.join(" "):"—",oArr=h.open?String(h.open).split("").join(" "):"—",pv=h.tg?pid(h.tg):"—",md=h.mode||'cold',ml=modeMap[md]||'冷';return `<div class="hit"><div class="top"><span>${h.height}</span><span class="pid">· ${pv}期</span><span class="sp"></span><span class="rule ${md}">${ml}</span><span class="res ${isZ?'g':'r'}">${isZ?'中':'挂'}</span></div><div class="nums"><div class="col k"><span class="lb">杀号</span><span class="vv">${kArr}</span></div><div class="col o"><span class="lb p">${pv}期开奖</span><span class="vv">${oArr}</span></div></div></div>`}).join("")}
 function syncHist(){hist100.sort((a,b)=>b.tg-a.tg);if(hist100.length>HIST_MAX)hist100.length=HIST_MAX}
 
 function calcStreaks(arr){let maxWin=0,maxLose=0,curWin=0,curLose=0;const rev=[...arr].reverse();rev.forEach(h=>{if(h.result==='中'){curWin++;curLose=0;if(curWin>maxWin)maxWin=curWin}else{curLose++;curWin=0;if(curLose>maxLose)maxLose=curLose}});return{maxWin,maxLose}}
@@ -272,40 +266,35 @@ async function fb(h){const b=await post("/wallet/getblockbynum",{num:h});return{
 async function nb(){const n=await post("/wallet/getnowblock",{});return{height:n.block_header.raw_data.number,ts:Number(n.block_header.raw_data.timestamp)}}
 
 async function collectBatch(count,pEl){
-  const now=Date.now(),d=new Date(now);d.setSeconds(0,0);const base=d.getTime(),tgs=[];
-  for(let m=0;m<Math.ceil(count/2)+3;m++){const mb=base-m*60000,t3=mb+3000,t33=mb+33000;if(t3<now-800)tgs.push(t3);if(t33<now-800)tgs.push(t33);if(tgs.length>=count)break}
-  tgs.sort((a,b)=>b-a);const targets=tgs.slice(0,count);if(!targets.length)return[];
-  const oldestTg=targets[targets.length-1];
-  let cur;try{cur=await nb()}catch(e){return[]}
+  const now=Date.now(),d=new Date(now);d.setSeconds(0,0);const base=d.getTime(),targets=[];
+  for(let m=0;m<Math.ceil(count/2)+3;m++){const mb=base-m*60000,t33=mb+33000,t03=mb+3000;if(t33<now-800)targets.push(t33);if(t03<now-800)targets.push(t03);if(targets.length>=count)break}
+  targets.sort((a,b)=>b-a);const tgs=targets.slice(0,count);if(!tgs.length)return[];
+  const oldestTg=tgs[tgs.length-1];let cur;try{cur=await nb()}catch(e){return[]}
   const bmap=new Map();let h=cur.height,stop=false;const minStopTs=oldestTg-60000;
   while(!stop&&h>=1){const slice=[];for(let i=0;i<15&&h-i>=1;i++)slice.push(h-i);const res=await Promise.all(slice.map(x=>fb(x).catch(()=>null)));let bMin=Infinity,found=0;res.forEach(b=>{if(b){bmap.set(b.height,b);found++;if(b.ts<bMin)bMin=b.ts}});if(found===0)break;if(bMin<minStopTs)stop=true;h-=15}
   const sorted=[...bmap.values()].sort((a,b)=>a.height-b.height),winners=[];
-  for(const tg of targets){let w=null;for(const b of sorted){if(b.ts>=tg){w=b;break}}if(w)winners.push({...w,tg})}
+  for(const tg of tgs){let w=null;for(const b of sorted){if(b.ts>=tg){w=b;break}}if(w)winners.push({...w,tg})}
   return winners;
 }
 
 async function catchUp(){
-  if(!run||tic||catchingUp)return false;
-  catchingUp=true;
+  if(!run||tic||catchingUp)return false;catchingUp=true;
   try{
     if(hist100.length<3){st("wn","加载中…");D("cp2").textContent="加载中…";try{const w=await collectBatch(30,null);if(w.length){hist100=w.slice(0,HIST_MAX);cm=hist100[0];rm(cm)}}catch(e){}
-      if(hist100.length<3){st("er","失败");return false}
+      if(hist100.length<3){st("er","加载失败");return false}
       dg();st("on","监听中");return true}
-    
     st("wn","更新中…");D("cp2").textContent="更新中…";
     let w=null;try{w=await collectBatch(6,null)}catch(e){}
     if(w&&w.length>=3){
       const sorted=[...w].sort((a,b)=>b.tg-a.tg),oldestNew=sorted[sorted.length-1].tg;
-      hist100=[...sorted,...hist100.filter(h=>h.tg<oldestNew)].slice(0,HIST_MAX);
-      hist100.sort((a,b)=>b.tg-a.tg);cm=hist100[0];rm(cm);
+      hist100=[...sorted,...hist100.filter(h=>h.tg<oldestNew)].slice(0,HIST_MAX);hist100.sort((a,b)=>b.tg-a.tg);cm=hist100[0];rm(cm);
       const rHits=[];
       for(const win of sorted){const snap=killAt(win.tg);if(!snap)continue;const kills=snap.kills,mode=snap.mode,open=String(win.digits).split('').map(Number);let gua=false;for(let j=0;j<5;j++)if(kills[j]===open[j]){gua=true;break}const res=gua?'挂':'中';rHits.push({tg:win.tg,height:win.height,kills:[...kills],open:win.digits,result:res,mode})}
       const rTgs=new Set(sorted.map(x=>x.tg));hh=hh.filter(x=>!rTgs.has(x.tg));hh=[...rHits,...hh].sort((a,b)=>b.tg-a.tg).slice(0,HIT_MAX);
       if(hh.length)lastKill=hh[0];
       recalcConsec();rhh();renderStats();sv();
     }
-    dg();st("on","监听中");lu=Date.now();ul();
-    if(w&&w.length>0)toast(`已更新 ${w.length} 期`);
+    dg();st("on","监听中");lu=Date.now();ul();if(w&&w.length>0)toast(`已更新 ${w.length} 期`);
   }catch(e){if(hist100.length>=3)dg();st("on","监听中")}
   finally{catchingUp=false}
 }
@@ -314,10 +303,8 @@ function ms(x){fc=0;lu=Date.now();ul();st("on",x||"监听中")}
 function mf(){fc++;st(fc<3?"wn":"er",fc<3?"重连中…":"网络异常")}
 function nT(){const now=Date.now(),d=new Date(now);d.setSeconds(0,0);const b=d.getTime();for(const t of[b+3000,b+33000,b+63000])if(t-now>=50)return t;return b+63000}
 function sN(){if(!run||tic)return;clearTimeout(tt);const now=Date.now();if(nt&&now>nt+500&&lp<nt){cdState='fetch';D("cp2").textContent="补采 "+ft(nt);tt=setTimeout(oTR,50);return}nt=nT();cdState='wait';tt=setTimeout(oTR,Math.max(100,nt-now+80))}
-
 async function oTR(){
-  if(!run||tic)return;
-  const tg=nt;if(!tg){sN();return}
+  if(!run||tic)return;const tg=nt;if(!tg){sN();return}
   tic=1;let rt=0;const wd=setTimeout(()=>{if(tic){tic=0;if(run)sN()}},25000);
   try{
     let n=null;for(let i=0;i<20;i++){try{const r=await post("/wallet/getnowblock",{});n={height:r.block_header.raw_data.number,ts:Number(r.block_header.raw_data.timestamp)}}catch(e){n=null}if(n&&n.ts>=tg)break;cdState='block';await new Promise(r=>setTimeout(r,300))}
@@ -336,7 +323,7 @@ async function oTR(){
       }
     }
   }catch(e){mf();rt=1}
-  finally{clearTimeout(wd);tic=0;if(run){if(nr){nr=0;sN();return}if(rt){const d=Math.min(600*Math.pow(1.5,Math.max(0,fc-1)),5000);tt=setTimeout(oTR,d)}else sN()}}
+  finally{clearTimeout(wd);tic=0;if(run){if(rt){const d=Math.min(600*Math.pow(1.5,Math.max(0,fc-1)),5000);tt=setTimeout(oTR,d)}else sN()}}
 }
 
 async function backfill(){if(hist100.length>=100)return;try{const w=await collectBatch(100,null);if(w.length>hist100.length){hist100=w.slice(0,HIST_MAX);hist100.sort((a,b)=>b.tg-a.tg);if(hist100[0]&&!cm){cm=hist100[0];rm(cm)}if(km==="auto")dg();else if(kr)rk();sv();}}catch(e){}}
@@ -372,7 +359,7 @@ D("sg").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");
 D("rg").onclick=()=>{if(hist100.length<3)return toast("数据不足…");dg(true);toast("已重新杀号")};
 D("exp").onclick=()=>{const d={hist100,hh,kr,consecGua,lastKill,killSnapshots};const j=JSON.stringify(d);if(navigator.clipboard){navigator.clipboard.writeText(j).then(()=>toast("已复制"))}else{const t=document.createElement("textarea");t.value=j;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("已复制")}};
 D("imp").onclick=()=>{const j=prompt("粘贴JSON：");if(!j)return;try{const d=JSON.parse(j);if(d.hist100)hist100=d.hist100.slice(0,HIST_MAX);if(d.hh)hh=d.hh.slice(0,HIT_MAX);if(d.kr)kr=d.kr;if(typeof d.consecGua==='number')consecGua=d.consecGua;if(d.lastKill)lastKill=d.lastKill;if(Array.isArray(d.killSnapshots))killSnapshots=d.killSnapshots;sv();rs({hist100,hh,kr,consecGua,lastKill,killSnapshots});dg();toast("导入成功")}catch(e){toast("导入失败")}};
-D("cfg").onclick=()=>{const cur=getKey();const v=prompt("TronGrid API Key：",cur);if(v!==null){setKey(v.trim());toast(v.trim()?"已保存":"已清空")}};
+D("cfg").onclick=()=>{const cur=getKey();const v=prompt("TronGrid API Key (全站通用)：",cur);if(v!==null){setKey(v.trim());toast(v.trim()?"已保存":"已清空")}};
 
 setInterval(()=>{if(!run)return;if(cdState==='wait'&&nt){const l=Math.max(0,Math.ceil((nt-Date.now())/1000));D("cp2").textContent=l>0?('倒计时 '+l+'s'):'即将采集'}else if(cdState==='block'&&nt){const w=Math.max(0,Math.floor((Date.now()-nt)/1000));D("cp2").textContent='等待区块 '+w+'s'}},200);
 setInterval(()=>{if(!run||tic||catchingUp)return;const now=Date.now();if(nt&&now>=nt+500&&lp<nt){clearTimeout(tt);tt=setTimeout(oTR,50)}else if(!nt){sN()}},1000);
