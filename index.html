@@ -205,14 +205,12 @@ let algo='star5', freq='30s', BASE=59.05;
 let run=0,tic=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,consecGua=0,recentKills=[],killSnapshots=[],catchingUp=false,lastKill=null,loopTimer=null;
 let worker=null,audioCtx=null;
 
-// 解析 URL 参数
 const urlParams = new URLSearchParams(window.location.search);
 let paramAlgo = urlParams.get('algo');
 if(paramAlgo && ['star5', 'star2', 'dan'].includes(paramAlgo)) algo = paramAlgo;
 let savedFreq = localStorage.getItem("tron_freq") || "30s";
 freq = savedFreq;
 
-// 初始化 UI 显示
 D("freqSelect").value = freq;
 if(algo === 'star5') {
   D("nav_star5").classList.add('active');
@@ -231,7 +229,6 @@ if(algo === 'star5') {
   D("algoTitle").textContent = "杀号（自动 · 定位胆算法）";
 }
 
-// 频率切换
 D("freqSelect").onchange = function(){
   localStorage.setItem("tron_freq", this.value);
   location.href = `?algo=${algo}`;
@@ -289,10 +286,16 @@ function st(t,x){D("st").className=t;D("sx").textContent=x}
 function toast(x){const t=D("ts");t.textContent=x;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1600)}
 function p2(n){return String(n).padStart(2,"0")}
 function ft(ts){if(!ts)return"—";const d=new Date(ts);return p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds())}
+
 function pid(ts){
   if(!ts)return "0000000000";
   const d=new Date(ts);
-  return String(d.getFullYear()).slice(-2)+p2(d.getMonth()+1)+p2(d.getDate())+String(Math.floor((d.getHours()*3600+d.getMinutes()*60+d.getSeconds())/30)).padStart(4,"0");
+  const secs = d.getHours()*3600 + d.getMinutes()*60 + d.getSeconds();
+  let idx;
+  if(freq === '15s') idx = Math.floor(secs / 15);
+  else if(freq === '1m') idx = Math.floor(secs / 60);
+  else idx = Math.floor(secs / 30);
+  return String(d.getFullYear()).slice(-2)+p2(d.getMonth()+1)+p2(d.getDate())+String(idx).padStart(4,"0");
 }
 function ul(){D("lu").textContent=lu?ft(lu):"—"}
 
@@ -914,7 +917,18 @@ function makeTargets(count) {
   const d = new Date(now); d.setSeconds(0,0);
   const base = d.getTime();
   const tgs = [];
+  
   if (freq === '15s') {
+    for (let m = 0; m < Math.ceil(count / 4) + 3; m++) {
+      const mb = base - m * 60000;
+      const t00 = mb, t15 = mb + 15000, t30 = mb + 30000, t45 = mb + 45000;
+      if (t45 < now - 800) tgs.push(t45);
+      if (t30 < now - 800) tgs.push(t30);
+      if (t15 < now - 800) tgs.push(t15);
+      if (t00 < now - 800) tgs.push(t00);
+      if (tgs.length >= count) break;
+    }
+  } else if (freq === '1m') {
     for (let m = 0; m < count + 3; m++) {
       const mb = base - m * 60000;
       const t00 = mb;
@@ -924,8 +938,7 @@ function makeTargets(count) {
   } else {
     for (let m = 0; m < Math.ceil(count / 2) + 3; m++) {
       const mb = base - m * 60000;
-      const t03 = mb + 3000;
-      const t33 = mb + 33000;
+      const t03 = mb + 3000, t33 = mb + 33000;
       if (t33 < now - 800) tgs.push(t33);
       if (t03 < now - 800) tgs.push(t03);
       if (tgs.length >= count) break;
