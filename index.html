@@ -12,8 +12,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:#0a0a0a;color:#eee;font-family:-apple-system,sans-serif;font-size:13px;padding:0 0 72px;-webkit-user-select:none;user-select:none}
 .hd{padding:8px 12px;background:rgba(17,17,17,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10;padding-top:calc(8px + env(safe-area-inset-top,0));border-bottom:1px solid #1a1a1a}
-.hd h1{margin:0;font-size:14px;flex:1}
-.switch-group{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:4px}
+.hd h1{margin:0;font-size:14px;flex:1;display:flex;align-items:center}
+.hd h1 select{background:transparent;color:#eee;border:none;font-size:14px;font-weight:700;outline:none;appearance:none;font-family:inherit;cursor:pointer;padding-right:4px}
+.switch-group{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-right:4px}
 .switch-group::-webkit-scrollbar{display:none}
 .switch{font-size:10px;padding:3px 8px;border-radius:12px;border:1px solid #333;color:#888;text-decoration:none;white-space:nowrap;transition:.2s}
 .switch.active{color:#0f9;border-color:#0f9;background:rgba(0,255,153,.05)}
@@ -38,6 +39,12 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .sg button.on{color:#000;background:#0f9}
 .kf{margin-top:4px;padding:16px 8px 12px;border-radius:8px;background:radial-gradient(ellipse at center,rgba(0,255,153,.06),transparent 70%),#000;text-align:center;border:1px solid #1c1c1c}
 .kn{font-size:32px;font-weight:800;color:#0f9;letter-spacing:6px;word-break:break-all;line-height:1.2;text-shadow:0 0 18px rgba(0,255,153,.2)}
+.knwrap{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.knpos{display:flex;flex-direction:column;gap:4px;align-items:center}
+.knpos .lbl{font-size:10px;color:#666;letter-spacing:1px}
+.knpos .digits{display:flex;gap:6px}
+.knpos .digit{display:inline-grid;place-items:center;min-width:32px;height:38px;border-radius:6px;background:rgba(0,255,153,.08);border:1px solid rgba(0,255,153,.3);color:#0f9;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(0,255,153,.3)}
+.knsep{font-size:20px;color:#333;font-weight:300}
 .kcmp{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;font-size:10px}
 .kcmp .cmp{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:5px;padding:6px 4px;text-align:center}
 .kcmp .cmp .cn{color:#666;font-size:9px}
@@ -140,39 +147,33 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .keepalive .dot{width:6px;height:6px;border-radius:50%;background:#555}
 .keepalive.on{color:#0f9;border-color:rgba(0,255,153,.2)}
 .keepalive.on .dot{background:#0f9;box-shadow:0 0 6px #0f9}
-#fmSelect{background:#0c0c0c;color:#0f9;border:1px solid #333;font-size:11px;padding:3px 6px;border-radius:6px;outline:none}
+.banner{font-size:10.5px;color:#888;padding:6px 10px;background:rgba(255,204,0,.06);border:1px solid rgba(255,204,0,.2);border-radius:6px;text-align:center;line-height:1.5;margin-bottom:4px}
+.banner b{color:#fc0}
 </style>
 </head>
 <body>
 <div class="hd">
 <h1>
-  <select onchange="location.href=this.value">
-    <option value="15s.html">波场定时取数 (15s)</option>
-    <option value="index.html" selected>波场定时取数 (30s)</option>
-    <option value="1m.html">波场定时取数 (1m)</option>
+  <select id="freqSelect">
+    <option value="15s">波场定时取数 (15s)</option>
+    <option value="30s">波场定时取数 (30s)</option>
+    <option value="1m">波场定时取数 (1m)</option>
   </select>
 </h1>
 <div class="switch-group">
-  <a href="index.html" class="switch active">五星</a>
-  <a href="last2.html" class="switch">二星</a>
-  <a href="dan.html" class="switch">定位胆</a>
+  <a href="#" id="nav_star5" class="switch">五星</a>
+  <a href="#" id="nav_star2" class="switch">二星</a>
+  <a href="#" id="nav_dan" class="switch">定位胆</a>
 </div>
 <div id="st"><span id="sx">待机</span></div>
-<button id="cfg">⚙</button>
+<button id="cfg" title="设置">⚙</button>
 </div>
 <main>
 
 <div class="cd">
 <div class="rw">
   <span>当前结果</span>
-  <div class="bd">
-    <select id="fmSelect">
-      <option value="30s">30秒 (03/33)</option>
-      <option value="1m">1分钟 (03/33)</option>
-      <option value="15s">15秒 (00)</option>
-    </select>
-    <span id="cp2" style="margin-left:6px">等待</span>
-  </div>
+  <div class="bd"><span id="cp2">等待</span></div>
 </div>
 <div class="pi" id="pi">—期</div>
 <div id="dg" class="em">-----</div>
@@ -181,8 +182,9 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 </div>
 
 <div class="cd">
-<div class="rw"><span>杀号（自动 · 冷/热/随机/均衡/连中 五模综合 · 30期回测）</span></div>
-<div id="kr"><div class="ep" style="margin-top:8px">采集数据后自动生成</div></div>
+<div id="ruleBanner" class="banner"></div>
+<div class="rw"><span id="algoTitle">杀号</span></div>
+<div id="kr"><div class="ep" style="margin-top:8px">采集近3期后自动生成</div></div>
 <div class="kfoot">
   <div class="sg" id="sg"><button data-m="auto" class="on">自动</button><button data-m="manual">手动</button></div>
   <button class="btn sm gh" id="rg">换一组</button>
@@ -207,28 +209,30 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="dk"><div class="di"><button id="tg" class="btn">开始监听</button></div></div>
 <div id="ts" class="ts"></div>
 <script>
-const API="https://api.trongrid.io",D=i=>document.getElementById(i),SK="tv48",HIT_MAX=100,HIST_MAX=100,BASE=59.05,BACKTEST_WIN=30;
-let run=0,tic=0,fc=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0;
-let consecGua=0,recentKills=[],killSnapshots=[],catchingUp=false;
-let lastKill=null;
-let fm='30s'; // 频率模式：'30s', '1m', '15s'
-let loopTimer=null;
+const API="https://api.trongrid.io",D=i=>document.getElementById(i);
+let HIT_MAX=100, HIST_MAX=100, BACKTEST_WIN=30;
+let algo='star5', freq='30s', BASE=59.05;
 
-let worker=null,audioCtx=null,workerRunning=false;
+let run=0,tic=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0;
+let consecGua=0,recentKills=[],killSnapshots=[],catchingUp=false,lastKill=null,loopTimer=null;
+let worker=null,audioCtx=null;
+
 const WORKER_CODE="let timer=null;self.onmessage=function(e){if(e.data==='start'){if(timer)clearInterval(timer);timer=setInterval(function(){self.postMessage('tick');},1000);}else if(e.data==='stop'){if(timer)clearInterval(timer);timer=null;}};";
+
+function getKey(){return localStorage.getItem("tron_key")||""}
+function setKey(v){localStorage.setItem("tron_key",v)}
+
 function startWorker(){
   try{
     if(!worker){
       const blob=new Blob([WORKER_CODE],{type:'application/javascript'});
       worker=new Worker(URL.createObjectURL(blob));
-      worker.onmessage=function(e){if(e.data==='tick') heartbeatCheck()};
     }
     worker.postMessage('start');
-    workerRunning=true;
     return true;
   }catch(e){return false}
 }
-function stopWorker(){if(worker){worker.postMessage('stop')}workerRunning=false}
+function stopWorker(){if(worker){worker.postMessage('stop')}}
 function startAudioKeepAlive(){
   try{
     if(!audioCtx){
@@ -245,22 +249,22 @@ function startAudioKeepAlive(){
     osc.connect(gain);gain.connect(audioCtx.destination);
     osc.start();
     setTimeout(()=>{try{osc.stop();osc.disconnect()}catch(e){}},60000);
-    return true;
-  }catch(e){return false}
-}
-function updateKaUI(on){
-  const el=D("ka");
-  if(on){el.className="keepalive on";D("kaText").textContent="后台保活已启用（Worker 心跳"+(audioCtx?" + 音频":"")+"）";}
-  else{el.className="keepalive";D("kaText").textContent="后台保活未启用";}
-}
-function heartbeatCheck(){
-  if(!run||catchingUp) return;
+  }catch(e){}
 }
 
-function sv(){try{localStorage.setItem(SK,JSON.stringify({cm,hist100,hh,km,kr,run,lu,consecGua,lastKill,killSnapshots,fm}))}catch(e){}}
-function ld(){try{const r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch(e){return null}}
-function getKey(){try{return localStorage.getItem(SK+"_key")||""}catch(e){return ""}}
-function setKey(v){try{localStorage.setItem(SK+"_key",v)}catch(e){}}
+function getSK(){ return "tron_" + algo + "_" + freq; }
+function sv(){
+  try{
+    localStorage.setItem(getSK(),JSON.stringify({cm,hist100,hh,km,kr,run,lu,consecGua,lastKill,killSnapshots}));
+  }catch(e){}
+}
+function ld(){
+  try{
+    const r=localStorage.getItem(getSK());
+    return r?JSON.parse(r):null;
+  }catch(e){return null}
+}
+
 function st(t,x){D("st").className=t;D("sx").textContent=x}
 function toast(x){const t=D("ts");t.textContent=x;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1600)}
 function p2(n){return String(n).padStart(2,"0")}
@@ -278,6 +282,34 @@ function rm(b){
   D("pi").textContent=(b.tg?pid(b.tg):"—")+"期";
 }
 
+function judgeResult(kills, digits){
+  if(!kills) return '中';
+  const ds = String(digits).split('').map(Number);
+  if(algo === 'star5') {
+    if(!Array.isArray(kills) || kills.length !== 5) return '中';
+    for(let i=0;i<5;i++) if(kills[i]===ds[i]) return '挂';
+    return '中';
+  }
+  else if(algo === 'star2') {
+    if(!Array.isArray(kills) || kills.length !== 2) return '中';
+    if(kills[0].includes(ds[3]) || kills[1].includes(ds[4])) return '挂';
+    return '中';
+  }
+  else if(algo === 'dan') {
+    if(typeof kills.pos !== 'number' || !Array.isArray(kills.nums)) return '中';
+    return kills.nums.includes(ds[kills.pos]) ? '挂' : '中';
+  }
+  return '中';
+}
+
+function formatKills(k){
+  if(!k) return '—';
+  if(algo === 'star5' && Array.isArray(k)) return k.join(' ');
+  if(algo === 'star2' && Array.isArray(k)) return k[0].join(' ') + ' | ' + k[1].join(' ');
+  if(algo === 'dan' && k.nums) return `第${k.pos+1}位: ${k.nums.join(' ')}`;
+  return '—';
+}
+
 function rhh(){
   const e=D("hls");
   D("hitCount").textContent=`(${hh.length}/${HIT_MAX})`;
@@ -285,7 +317,7 @@ function rhh(){
   const modeMap={cold:'冷',hot:'热',random:'随机',balanced:'均',streak:'连'};
   e.innerHTML=hh.map(h=>{
     const isZ=h.result==='中';
-    const kArr=Array.isArray(h.kills)?h.kills.join(" "):"—";
+    const kStr=formatKills(h.kills);
     const oArr=h.open?String(h.open).split("").join(" "):"—";
     const pv=h.tg?pid(h.tg):"—";
     const md=h.mode||'cold';
@@ -299,12 +331,13 @@ function rhh(){
         <span class="res ${isZ?'g':'r'}">${isZ?'中':'挂'}</span>
       </div>
       <div class="nums">
-        <div class="col k"><span class="lb">杀号</span><span class="vv">${kArr}</span></div>
-        <div class="col o"><span class="lb p">${pv}期</span><span class="vv">${oArr}</span></div>
+        <div class="col k"><span class="lb">杀号</span><span class="vv">${kStr}</span></div>
+        <div class="col o"><span class="lb p">开奖</span><span class="vv">${oArr}</span></div>
       </div>
     </div>`;
   }).join("");
 }
+
 function syncHist(){
   hist100.sort((a,b)=>b.tg-a.tg);
   if(hist100.length>HIST_MAX) hist100.length=HIST_MAX;
@@ -341,8 +374,7 @@ function recalcConsec(){
 }
 
 function renderStats(){
-  const r100=hh.slice(0,100);
-  const r30=hh.slice(0,30);
+  const r100=hh.slice(0,100), r30=hh.slice(0,30);
   const calc=arr=>{
     const z=arr.filter(x=>x.result==='中').length;
     return {n:arr.length,z,m:arr.length-z,rate:arr.length?z/arr.length*100:0};
@@ -408,23 +440,458 @@ function renderStats(){
     <div class="st-row">
       ${row30}
       <span class="st-divider">|</span>
-      <div class="item neutral"><span class="dot"></span>基线 <b>59.05%</b></div>
+      <div class="item neutral"><span class="dot"></span>基线 <b>${BASE.toFixed(2)}%</b></div>
     </div>
     <div class="st-trend-hd">近100期走势（绿=中 · 红=挂 · 越右越新）</div>
     <div class="st-trend">${trendHtml}</div>
   `;
 }
 
-function modeOf(k){const cnt=new Array(10).fill(0);k.forEach(d=>cnt[d]++);return cnt.filter(c=>c>0).sort((a,b)=>b-a).join('+')}
+function modeOf(k){
+  if(!k) return '';
+  let arr = [];
+  if(algo==='star5') arr = k;
+  else if(algo==='star2') arr = [...k[0], ...k[1]];
+  else if(algo==='dan') arr = k.nums;
+  const cnt=new Array(10).fill(0);arr.forEach(d=>cnt[d]++);
+  return cnt.filter(c=>c>0).sort((a,b)=>b-a).join('+');
+}
 function patternOK(k){
-  const cnt=new Array(10).fill(0);k.forEach(d=>cnt[d]++);
+  if(!k) return false;
+  let arr = [];
+  if(algo==='star5') arr = k;
+  else if(algo==='star2') arr = [...k[0], ...k[1]];
+  else if(algo==='dan') arr = k.nums;
+  const cnt=new Array(10).fill(0);arr.forEach(d=>cnt[d]++);
   const s=cnt.filter(c=>c>0).sort((a,b)=>b-a);
-  if(!s.length)return false;
-  if(s[0]>3)return false;
+  if(!s.length||s[0]>3)return false;
   if(s[0]===3&&(s[1]||0)>1)return false;
   return true;
 }
-function vlRecent3(kills){
-  if(!kills || kills.length !== 5) return {ok:0, reason:"杀号为空"};
-  if(hist100.length < 3) return {ok:0, reason:"数据不足3期"};
-  const recent3 = hist100
+function vlRecent(kills){
+  if(hist100.length < 3) return {ok:0};
+  const r3 = hist100.slice(0, 3);
+  if(algo === 'star5') {
+    if(!kills || kills.length !== 5) return {ok:0};
+    for(let i=0;i<5;i++){const u=new Set(r3.map(p=>Number(p.digits[i])));if(u.has(kills[i]))return{ok:0}}
+  } else if(algo === 'star2') {
+    if(!kills || kills.length !== 2) return {ok:0};
+    const p4=new Set(r3.map(p=>Number(p.digits[3]))), p5=new Set(r3.map(p=>Number(p.digits[4])));
+    if(kills[0].some(d=>p4.has(d)) || kills[1].some(d=>p5.has(d))) return {ok:0};
+  } else if(algo === 'dan') {
+    if(!kills || typeof kills.pos !== 'number') return {ok:0};
+    const used=new Set(r3.map(p=>Number(p.digits[kills.pos])));
+    if(kills.nums.some(d=>used.has(d))) return {ok:0};
+  }
+  return {ok:1};
+}
+
+function pickTargetMode(){const r=Math.random()*100;if(r<40)return '1+1+1+1+1';if(r<70)return '2+1+1+1';if(r<85)return '2+2+1';return '3+1+1'}
+const MODE_MAXREP={'1+1+1+1+1':1,'2+1+1+1':2,'2+2+1':2,'3+1+1':3};
+
+function calcCombinedScore(hist){
+  const wts=[{win:100,w:0.5},{win:30,w:0.3},{win:10,w:0.2}];
+  const score=Array.from({length:5},()=>new Array(10).fill(0));
+  wts.forEach(({win,w})=>{
+    const src=hist.slice(0,win);if(!src.length)return;
+    const posCount=Array.from({length:5},()=>new Array(10).fill(0));
+    src.forEach(p=>{const ds=String(p.digits).split('').map(Number);for(let i=0;i<5;i++) posCount[i][ds[i]]++});
+    for(let i=0;i<5;i++) for(let d=0;d<10;d++) score[i][d]+=posCount[i][d]/src.length*w;
+  });
+  return score;
+}
+function backtest(kills,hist){
+  if(!hist.length) return {hit:0,miss:0,rate:0};
+  let hit=0,miss=0;
+  hist.forEach(p=>{if(judgeResult(kills, p.digits)==='挂') miss++; else hit++;});
+  return {hit,miss,rate:hit/hist.length};
+}
+function backtestMulti(kills,hist){
+  const n=Math.min(BACKTEST_WIN,hist.length);if(n<=0) return 0;
+  return backtest(kills,hist.slice(0,n)).rate;
+}
+
+function buildCandidate(combined,totalFreq,F,mode,targetMode){
+  const maxRep=MODE_MAXREP[targetMode]||3;
+  const pool=[];const recentSigs=recentKills.map(r=>[...r].sort().join(''));
+  for(let attempt=0;attempt<500 && pool.length<25;attempt++){
+    const result=new Array(5).fill(-1);const used=new Array(10).fill(0);let ok=true;
+    const order=[4,3,2,1,0].sort(()=>Math.random()-0.5);
+    for(const i of order){
+      const cands=[];
+      for(let d=0;d<=9;d++){
+        if(F[i].has(d)||used[d]>=maxRep)continue;
+        const s=combined[i][d];const tf=totalFreq[d]||0;
+        let sc;
+        if(mode==='hot') sc = s*100+tf*15;
+        else if(mode==='cold') sc = -s*100-tf*15;
+        else sc = -Math.abs(s-0.1)*100 - tf*5;
+        cands.push({d,sc});
+      }
+      if(!cands.length){ok=false;break}
+      cands.sort((a,b)=>b.sc-a.sc);
+      const rnd=Math.random();let idx;
+      if(rnd<0.30) idx=Math.floor(Math.random()*cands.length);
+      else if(rnd<0.65) idx=Math.floor(Math.random()*Math.ceil(cands.length/2));
+      else if(rnd<0.90) idx=Math.floor(Math.random()*Math.min(3,cands.length));
+      else idx=0;
+      result[i]=cands[idx].d;used[cands[idx].d]++;
+    }
+    if(!ok||!patternOK(result)||new Set(result).size<3)continue;
+    if(modeOf(result)!==targetMode)continue;
+    const sig=[...result].sort().join('');
+    if(recentSigs.includes(sig))continue;
+    const sum=result.reduce((a,b)=>a+b,0);const odd=result.filter(d=>d%2).length;const small=result.filter(d=>d<5).length;
+    let adj=0; for(let i=1;i<5;i++) if(result[i]!==result[i-1]) adj++;
+    const tf=result.reduce((s,d)=>s+(totalFreq[d]||0),0);
+    const score=-tf*40+(3-Math.abs(odd-2.5))*25+(3-Math.abs(small-2.5))*25+adj*30+Math.max(0,10-Math.abs(sum-22.5)/2)*15;
+    pool.push({result,score});
+  }
+  if(!pool.length) return null;
+  const minS=Math.min(...pool.map(p=>p.score));
+  const weights=pool.map(p=>Math.exp((p.score-minS)/40));
+  const sumW=weights.reduce((a,b)=>a+b,0);
+  let r=Math.random()*sumW;let picked=pool[0].result;
+  for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0){picked=pool[i].result;break}}
+  recentKills.push(picked);if(recentKills.length>15) recentKills.shift();
+  return picked;
+}
+
+function genRandomKill(F,targetMode){
+  const maxRep=MODE_MAXREP[targetMode]||3;
+  const recentSigs=recentKills.map(r=>[...r].sort().join(''));
+  for(let attempt=0;attempt<400;attempt++){
+    const result=new Array(5).fill(-1);const used=new Array(10).fill(0);let ok=true;
+    const order=[0,1,2,3,4].sort(()=>Math.random()-0.5);
+    for(const i of order){
+      const cands=[];
+      for(let d=0;d<=9;d++){if(F[i].has(d)||used[d]>=maxRep)continue;cands.push(d)}
+      if(!cands.length){ok=false;break}
+      const d=cands[Math.floor(Math.random()*cands.length)];
+      result[i]=d;used[d]++;
+    }
+    if(!ok||!patternOK(result)||new Set(result).size<3)continue;
+    if(modeOf(result)!==targetMode)continue;
+    const sig=[...result].sort().join('');
+    if(recentSigs.includes(sig))continue;
+    recentKills.push(result);if(recentKills.length>15) recentKills.shift();
+    return result;
+  }
+  return null;
+}
+
+function calcStreakScore(arr){
+  const streaks=[];
+  for(let i=0;i<arr.length-2;i++){
+    if(arr[i].result==='中' && arr[i+1].result==='中' && arr[i+2].result==='中'){
+      streaks.push([arr[i],arr[i+1],arr[i+2]]);
+    }
+  }
+  if(!streaks.length) return null;
+  const score=Array.from({length:5},()=>new Array(10).fill(0));
+  streaks.forEach(st=>{
+    st.forEach(h=>{
+      if(!h.kills) return;
+      if(algo==='star5' && Array.isArray(h.kills)) {
+        for(let i=0;i<5;i++) if(typeof h.kills[i]==='number') score[i][h.kills[i]]++;
+      } else if(algo==='star2' && Array.isArray(h.kills)) {
+        h.kills[0].forEach(d=>score[3][d]++);h.kills[1].forEach(d=>score[4][d]++);
+      } else if(algo==='dan' && h.kills.nums) {
+        h.kills.nums.forEach(d=>score[h.kills.pos][d]++);
+      }
+    });
+  });
+  return {score,count:streaks.length};
+}
+function buildStreakCandidate(arr,F,targetMode){
+  const info=calcStreakScore(arr);
+  if(!info) return null;
+  const {score}=info;
+  const maxRep=MODE_MAXREP[targetMode]||3;
+  const pool=[];
+  const recentSigs=recentKills.map(r=>[...r].sort().join(''));
+  for(let attempt=0;attempt<500 && pool.length<25;attempt++){
+    const result=new Array(5).fill(-1);
+    const used=new Array(10).fill(0);
+    let ok=true;
+    const order=[4,3,2,1,0].sort(()=>Math.random()-0.5);
+    for(const i of order){
+      const cands=[];
+      for(let d=0;d<=9;d++){
+        if(F[i].has(d)||used[d]>=maxRep)continue;
+        const sc=score[i][d]*100+Math.random()*50;
+        cands.push({d,sc});
+      }
+      if(!cands.length){ok=false;break}
+      cands.sort((a,b)=>b.sc-a.sc);
+      const rnd=Math.random();let idx;
+      if(rnd<0.30) idx=Math.floor(Math.random()*cands.length);
+      else if(rnd<0.65) idx=Math.floor(Math.random()*Math.ceil(cands.length/2));
+      else if(rnd<0.90) idx=Math.floor(Math.random()*Math.min(3,cands.length));
+      else idx=0;
+      result[i]=cands[idx].d;used[cands[idx].d]++;
+    }
+    if(!ok||!patternOK(result)||new Set(result).size<3)continue;
+    if(modeOf(result)!==targetMode)continue;
+    const sig=[...result].sort().join('');
+    if(recentSigs.includes(sig))continue;
+    const sum=result.reduce((a,b)=>a+b,0);const odd=result.filter(d=>d%2).length;const small=result.filter(d=>d<5).length;
+    let adj=0; for(let i=1;i<5;i++) if(result[i]!==result[i-1]) adj++;
+    const s2=(3-Math.abs(odd-2.5))*25+(3-Math.abs(small-2.5))*25+adj*30+Math.max(0,10-Math.abs(sum-22.5)/2)*15;
+    pool.push({result,score:s2});
+  }
+  if(!pool.length) return null;
+  const minS=Math.min(...pool.map(p=>p.score));
+  const weights=pool.map(p=>Math.exp((p.score-minS)/40));
+  const sumW=weights.reduce((a,b)=>a+b,0);
+  let r=Math.random()*sumW;let picked=pool[0].result;
+  for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0){picked=pool[i].result;break}}
+  recentKills.push(picked);if(recentKills.length>15) recentKills.shift();
+  return picked;
+}
+
+function pickThreeForPos(combined, totalFreq, F, mode, pos){
+  const cands=[];
+  for(let d=0;d<=9;d++){
+    if(F[pos].has(d)) continue;
+    let sc=0;
+    if(mode==='hot') sc = combined[pos][d]*100 + (totalFreq[d]||0)*15;
+    else if(mode==='cold') sc = -combined[pos][d]*100 - (totalFreq[d]||0)*15;
+    else if(mode==='balanced') sc = -Math.abs(combined[pos][d]-0.1)*100 - (totalFreq[d]||0)*5;
+    else if(mode==='streak'){
+      const info=calcStreakScore(hh);
+      sc = info ? info.score[pos][d]*100 : 0;
+    }
+    cands.push({d,sc});
+  }
+  if(cands.length<3) return null;
+  if(mode==='random'){
+    cands.sort(()=>Math.random()-0.5);
+    return [cands[0].d, cands[1].d, cands[2].d].sort((a,b)=>a-b);
+  }
+  cands.sort((a,b)=>b.sc-a.sc);
+  const topK=cands.slice(0, Math.min(7, cands.length));
+  topK.sort(()=>Math.random()-0.5);
+  return [topK[0].d, topK[1].d, topK[2].d].sort((a,b)=>a-b);
+}
+
+function genKillFull(hist){
+  if(hist.length<3) return null;
+  const src=hist.slice(0,100), btSrc=hist.slice(0,BACKTEST_WIN);
+  const combined=calcCombinedScore(src);
+  const totalFreq=new Array(10).fill(0);
+  src.forEach(p=>String(p.digits).split('').forEach(d=>totalFreq[d]++));
+  const recent3=hist.slice(0,3);
+  const F=Array.from({length:5},(_,i)=>new Set(recent3.map(p=>Number(p.digits[i]))));
+  let targetMode=pickTargetMode();
+  let options=[];
+
+  if(algo === 'star5' || algo === 'star2') {
+    let coldK=buildCandidate(combined,totalFreq,F,'cold',targetMode);
+    let hotK=buildCandidate(combined,totalFreq,F,'hot',targetMode);
+    let randK=genRandomKill(F,targetMode);
+    let balK=buildCandidate(combined,totalFreq,F,'balanced',targetMode);
+    let streakK=buildStreakCandidate(hh,F,targetMode);
+
+    if(!coldK&&!hotK&&!randK&&!balK&&!streakK){
+      targetMode='1+1+1+1+1';
+      coldK=buildCandidate(combined,totalFreq,F,'cold',targetMode);
+      hotK=buildCandidate(combined,totalFreq,F,'hot',targetMode);
+      randK=genRandomKill(F,targetMode);
+      balK=buildCandidate(combined,totalFreq,F,'balanced',targetMode);
+      streakK=buildStreakCandidate(hh,F,targetMode);
+    }
+
+    if(coldK) options.push({kills:coldK,mode:'cold',bt:backtest(coldK,btSrc),score:backtestMulti(coldK,src)*1.00});
+    if(hotK) options.push({kills:hotK,mode:'hot',bt:backtest(hotK,btSrc),score:backtestMulti(hotK,src)*(consecGua>=3?1.35:consecGua>=2?1.20:1.00)});
+    if(randK) options.push({kills:randK,mode:'random',bt:backtest(randK,btSrc),score:backtestMulti(randK,src)*0.95});
+    if(balK) options.push({kills:balK,mode:'balanced',bt:backtest(balK,btSrc),score:backtestMulti(balK,src)*1.00});
+    if(streakK) options.push({kills:streakK,mode:'streak',bt:backtest(streakK,btSrc),score:backtestMulti(streakK,src)*1.05});
+  } else if (algo === 'dan') {
+    for(let pos=0;pos<5;pos++){
+      for(const m of ['cold','hot','random','balanced','streak']){
+        const nums = pickThreeForPos(combined,totalFreq,F,m,pos);
+        if(!nums) continue;
+        const kills = {pos, nums};
+        const bt = backtest(kills,btSrc);
+        let sc = backtestMulti(kills,src);
+        if(m==='hot') sc *= (consecGua>=3?1.35:consecGua>=2?1.20:1.00);
+        if(m==='random') sc *= 0.95;
+        if(m==='streak') sc *= 1.05;
+        options.push({kills, mode:m, bt, score:sc});
+      }
+    }
+  }
+
+  if(!options.length) return null;
+  const minS=Math.min(...options.map(o=>o.score));
+  const weights=options.map(o=>Math.exp((o.score-minS)/20));
+  const sumW=weights.reduce((a,b)=>a+b,0);
+  let r=Math.random()*sumW, pick=options[0];
+  for(let i=0;i<options.length;i++){r-=weights[i];if(r<=0){pick=options[i];break}}
+
+  const alt={};
+  const modes = ['cold','hot','random','balanced','streak'];
+  for(const m of modes){
+    const opts = options.filter(o=>o.mode===m);
+    if(opts.length){
+      const best = opts.reduce((a,b)=>a.score>b.score?a:b);
+      alt[m+'Rate'] = (best.bt.rate*100).toFixed(0);
+    } else alt[m+'Rate']='--';
+  }
+  alt.streakCount=(calcStreakScore(hh)||{count:0}).count;
+  pick.alt=alt;
+  return pick;
+}
+
+function rk(){
+  const e=D("kr");
+  if(!kr||!kr.kills){e.innerHTML='<div class="ep" style="margin-top:8px">采集近3期后自动生成</div>';return}
+  const k=kr.kills;
+  const modeMap={cold:'冷号',hot:'热号',random:'随机',balanced:'均衡',streak:'连中'};
+  const modeLabel=modeMap[kr.mode]||'冷号';
+  const consecText=consecGua>0?`<span style="color:#f57">连挂 ${consecGua} 期</span>`:`<span style="color:#0f9">状态正常</span>`;
+  const bt=kr.bt||{hit:0,miss:0,rate:0};
+  const total=bt.hit+bt.miss||BACKTEST_WIN;
+  const rate30=(bt.rate*100).toFixed(0);
+
+  let kcmp=''; let stateText='';
+  if(kr.kept){
+    if(kr.keptType==='minimal'){
+      stateText=`沿用上期 <b>${modeLabel}</b> · 只改了 ${kr.changedCount||0} 位 · 30期回测 <b>${rate30}%</b> · ${consecText}`;
+    } else {
+      stateText=`沿用上期 <b>${modeLabel}</b> · 30期回测 <b>${rate30}%</b>（${bt.hit}/${total}） · ${consecText}`;
+    }
+  }else{
+    const alt=kr.alt||{coldRate:'--',hotRate:'--',randRate:'--',balRate:'--',streakRate:'--',streakCount:0};
+    const streakCls = kr.mode==='streak' ? 'streak-pick' : '';
+    const streakCn = alt.streakCount>0 ? `连中(${alt.streakCount})` : '连中';
+    kcmp=`<div class="kcmp">
+      <div class="cmp ${kr.mode==='cold'?'pick':''}"><div class="cn">冷号</div><div class="cv">${alt.coldRate||'--'}%</div></div>
+      <div class="cmp ${kr.mode==='hot'?'pick':''}"><div class="cn">热号</div><div class="cv">${alt.hotRate||'--'}%</div></div>
+      <div class="cmp ${kr.mode==='random'?'pick':''}"><div class="cn">随机</div><div class="cv">${alt.randomRate||'--'}%</div></div>
+      <div class="cmp ${kr.mode==='balanced'?'pick':''}"><div class="cn">均衡</div><div class="cv">${alt.balancedRate||'--'}%</div></div>
+      <div class="cmp ${streakCls}"><div class="cn">${streakCn}</div><div class="cv">${alt.streakRate||'--'}%</div></div>
+    </div>`;
+    stateText=`采用 <b>${modeLabel}</b> · 30期回测 <b>${rate30}%</b>（${bt.hit}/${total}） · ${consecText}`;
+  }
+
+  let htmlContent = '';
+  if(algo === 'star5') {
+    htmlContent = `<div class="kn">${k.join(" ")}</div>`;
+  } else if(algo === 'star2') {
+    htmlContent = `<div class="knwrap">
+      <div class="knpos"><div class="lbl">第4位杀</div><div class="digits"><span class="digit">${k[0][0]}</span><span class="digit">${k[0][1]}</span></div></div>
+      <div class="knsep">|</div>
+      <div class="knpos"><div class="lbl">第5位杀</div><div class="digits"><span class="digit">${k[1][0]}</span><span class="digit">${k[1][1]}</span></div></div>
+    </div>`;
+  } else if(algo === 'dan') {
+    htmlContent = `<div class="knwrap">
+      <div class="knpos">
+        <div class="lbl">推荐 第${k.pos+1}位 · 杀以下3个数字</div>
+        <div class="digits"><span class="digit">${k.nums[0]}</span><span class="digit">${k.nums[1]}</span><span class="digit">${k.nums[2]}</span></div>
+      </div>
+    </div>`;
+  }
+
+  e.innerHTML=`<div class="kf">
+    ${htmlContent}
+    ${kcmp}
+    <div class="kstat">${stateText}</div>
+  </div>`;
+}
+
+function uh(){if(!kr||km!=="manual"){D("sk").hidden=true;return}D("sk").hidden=false}
+
+function snapshotKill(fromTg){
+  if(!kr || !kr.kills || !fromTg) return;
+  if(killSnapshots.some(s => s.fromTg === fromTg)) return;
+  let kCopy;
+  if(algo === 'star5') kCopy = [...kr.kills];
+  else if(algo === 'star2') kCopy = [[...kr.kills[0]], [...kr.kills[1]]];
+  else if(algo === 'dan') kCopy = {pos:kr.kills.pos, nums:[...kr.kills.nums]};
+  killSnapshots.push({fromTg, kills:kCopy, mode:kr.mode});
+  killSnapshots.sort((a, b) => a.fromTg - b.fromTg);
+  if(killSnapshots.length > 300) killSnapshots = killSnapshots.slice(-300);
+}
+function killAt(tg){
+  let found=null;
+  for(const s of killSnapshots){
+    if(s.fromTg<=tg) found=s;
+    else break;
+  }
+  return found;
+}
+
+function dg(force){
+  if(hist100.length<3) return;
+  const btSrc=hist100.slice(0,BACKTEST_WIN);
+  
+  if(!force && lastKill && lastKill.result==='中' && kr && kr.kills){
+    const check = vlRecent(kr.kills);
+    if(check.ok){
+      kr.kept = true;
+      kr.keptType = 'full';
+      kr.check = check;
+      kr.bt = backtest(kr.kills,btSrc);
+      rk();uh();sv();
+      return;
+    }
+  }
+
+  let pick=null;
+  for(let attempt=0; attempt<15; attempt++){
+    const cand=genKillFull(hist100);
+    if(cand && vlRecent(cand.kills).ok){
+      pick=cand;
+      break;
+    }
+  }
+  if(!pick) pick=genKillFull(hist100);
+  if(!pick){
+    D("kr").innerHTML='<div class="kf"><div class="kc bd">生成失败，点击换一组重试</div></div>';
+    return;
+  }
+  kr={
+    kills:pick.kills, check:vlRecent(pick.kills), generatedAt:Date.now(),
+    mode:pick.mode, bt:pick.bt, alt:pick.alt, kept:false
+  };
+  rk();uh();sv();
+}
+
+function addHit(blk,kills,mode){
+  if(!kills || !blk.tg) return;
+  const key=pid(blk.tg);
+  if(hh.some(x=>pid(x.tg)===key)) return;
+  const result=judgeResult(kills, blk.digits);
+  
+  let kCopy;
+  if(algo === 'star5') kCopy = [...kills];
+  else if(algo === 'star2') kCopy = [[...kills[0]], [...kills[1]]];
+  else if(algo === 'dan') kCopy = {pos:kills.pos, nums:[...kills.nums]};
+
+  hh.unshift({tg:blk.tg,height:blk.height,kills:kCopy,open:blk.digits,result,mode:mode||'cold'});
+  if(hh.length>HIT_MAX) hh.length=HIT_MAX;
+  if(result==='挂') consecGua++; else consecGua=0;
+  lastKill={kills:kCopy,mode:mode||'cold',result};
+  rhh();renderStats();
+}
+
+async function post(p,b){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+  const hd={"Content-Type":"application/json"};
+  const key=getKey();
+  if(key) hd["TRON-PRO-API-KEY"]=key;
+  try{const r=await fetch(API+p,{method:"POST",headers:hd,body:JSON.stringify(b),signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}
+}
+function l5(s){const a=[];for(let i=s.length-1;i>=0;i--){const c=s[i];if(c>="0"&&c<="9"){a.push(c);if(a.length===5)break}}return a.reverse().join("").padStart(5,"0")}
+async function fb(h){const b=await post("/wallet/getblockbynum",{num:h});return{height:h,hash:b.blockID,digits:l5(b.blockID),ts:Number(b.block_header.raw_data.timestamp)}}
+async function nb(){const n=await post("/wallet/getnowblock",{});return{height:n.block_header.raw_data.number,ts:Number(n.block_header.raw_data.timestamp)}}
+
+function makeTargets(count) {
+  const now = Date.now();
+  const d = new Date(now); d.setSeconds(0,0);
+  const base = d.getTime();
+  const tgs = [];
+  
+  if (freq === '15s')
