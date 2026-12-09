@@ -202,7 +202,7 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 const API="https://api.trongrid.io",D=i=>document.getElementById(i);
 let HIT_MAX=100, HIST_MAX=100, BACKTEST_WIN=30;
 let algo='star5', freq='30s', BASE=59.05;
-let run=0,tic=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,consecGua=0,recentKills=[],killSnapshots=[],catchingUp=false,lastKill=null,loopTimer=null;
+let run=0,tic=0,cm=null,hist100=[],hh=[],km="auto",kr=null,lu=0,consecGua=0,recentKills=[],killSnapshots=[],catchingUp=false,lastKill=null,loopTimer=null,nextTickTime=0;
 let worker=null,audioCtx=null;
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -1005,9 +1005,7 @@ async function catchUp(){
       return true;
     }
 
-    st("wn", "更新中…");
-    D("cp2").textContent = "更新中…";
-
+    // 不在这里写死“更新中...”，交给页面统一定时器刷新
     let winners = null;
     try {
       winners = await collectBatch(6, null);
@@ -1084,7 +1082,12 @@ async function start(){
   
   if(loopTimer) clearInterval(loopTimer);
   let ms = freq === '15s' ? 15000 : (freq === '1m' ? 60000 : 30000);
-  loopTimer = setInterval(() => { if(run && !catchingUp) catchUp(); }, ms);
+  
+  nextTickTime = Date.now() + ms;
+  loopTimer = setInterval(() => { 
+    nextTickTime = Date.now() + ms;
+    if(run && !catchingUp) catchUp(); 
+  }, ms);
 }
 
 function stop(){
@@ -1169,16 +1172,34 @@ D("cfg").onclick=()=>{
   toast(v.trim()?"已保存 API Key":"已清空 API Key");
 };
 
-setInterval(()=>{
-  if(!run)return;
-  if(D("cp2").textContent.includes('倒计时')){
-    let left=parseInt(D("cp2").textContent.replace(/[^0-9]/g,''));
-    if(left>1) D("cp2").textContent = '倒计时 '+(left-1)+'s';
+// 统一的倒计时控制心跳
+setInterval(() => {
+  if(!run) return;
+  
+  if (catchingUp || tic) {
+    D("cp2").textContent = "采集中...";
+    return;
   }
-},1000);
+  
+  if (hist100.length < 3) {
+    if(D("cp2").textContent !== "加载中…") D("cp2").textContent = "等待数据";
+    return;
+  }
+
+  if (nextTickTime > 0) {
+    const left = Math.ceil((nextTickTime - Date.now()) / 1000);
+    if (left > 0) {
+      D("cp2").textContent = "倒计时 " + left + "s";
+    } else {
+      D("cp2").textContent = "即将采集";
+    }
+  }
+}, 200);
 
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden&&run){
+    let ms = freq === '15s' ? 15000 : (freq === '1m' ? 60000 : 30000);
+    nextTickTime = Date.now() + ms;
     catchUp();
     if(audioCtx && audioCtx.state==='suspended'){
       try{audioCtx.resume()}catch(e){}
