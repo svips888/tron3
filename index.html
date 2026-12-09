@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="波场取数">
-<meta name="description" content="波场区块哈希取数 · 五星 / 二星 / 定位胆 三合一">
-<title>波场取数 · 三合一</title>
+<meta name="description" content="波场区块哈希取数 · 30秒 / 1分钟 双开奖源 · 五星 / 二星 / 定位胆">
+<title>波场取数 · 双源三合一</title>
 <style>
 :root{
   --bg:#0a0a0a; --panel:#141414; --panel2:#0c0c0c; --line:#242424;
@@ -79,6 +79,16 @@ main{padding:10px 8px;max-width:600px;margin:0 auto;display:flex;flex-direction:
   text-align:center;color:#666;font-size:11.5px;padding:16px;
   border:1px dashed #2a2a2a;border-radius:8px;margin-top:8px;
 }
+
+/* ── 开奖源切换 ── */
+.srcbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 10px;background:#101010;border:1px solid #222;border-radius:9px;
+}
+.srcbar .lab{font-size:10.5px;color:#6e6e6e;letter-spacing:.5px}
+.srcbar .lab b{color:#cfcfcf;font-weight:600}
+.srcbar .seg button{padding:4px 14px;font-size:11px}
+.srcmeta{font-size:10.5px;color:#666;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 /* ── 开奖号 ── */
 .pid{text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--ok);letter-spacing:1.5px;margin-top:10px}
@@ -258,6 +268,17 @@ main{padding:10px 8px;max-width:600px;margin:0 auto;display:flex;flex-direction:
 </nav>
 
 <main>
+  <div class="srcbar">
+    <div>
+      <div class="lab">开奖源</div>
+      <div class="seg" id="srcSeg" style="margin-top:4px">
+        <button data-src="s30" class="on">30 秒</button>
+        <button data-src="m60">1 分钟</button>
+      </div>
+    </div>
+    <div class="srcmeta" id="srcMeta">每日 2880 期</div>
+  </div>
+
   <section class="card">
     <div class="row"><span>当前结果</span><span id="cd">等待</span></div>
     <div class="pid" id="pid">—期</div>
@@ -302,16 +323,19 @@ main{padding:10px 8px;max-width:600px;margin:0 auto;display:flex;flex-direction:
 <script>
 "use strict";
 /* ══════════════════════════════════════════════════════════════
-   波场取数 · 三合一
-   单文件 / 零依赖 / 三玩法共享一份链上数据
+   波场取数 · 双开奖源三合一
+   · 30 秒源：每分钟 :03 / :33 两个采样点，每日 2880 期
+   · 1 分钟源：每分钟 :33 一个采样点，每日 1440 期
+   两个源共享同一份区块缓存，历史 / 命中记录 / 杀号 / 统计完全隔离
    ══════════════════════════════════════════════════════════════ */
 
 /* ── §0 常量与工具 ─────────────────────────────────────────── */
 const API = "https://api.trongrid.io";
-const HIT_MAX = 100;      // 每个玩法保留的命中记录上限
-const HIST_MAX = 100;     // 共享历史期数上限
-const BT_WIN = 30;        // 回测窗口
-const SNAP_MAX = 200;     // 杀号快照上限
+const HIT_MAX = 100;       // 每个玩法保留的命中记录上限
+const HIST_MAX = 100;      // 每个源的历史期数上限
+const BT_WIN = 30;         // 回测窗口
+const SNAP_MAX = 200;      // 杀号快照上限
+const BLOCK_MAX = 240;     // 区块缓存上限（30 秒粒度，够 1 分钟源取满 100 期）
 
 const $ = id => document.getElementById(id);
 const p2 = n => String(n).padStart(2, "0");
@@ -334,15 +358,6 @@ function hhmmss(ts) {
   return p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
 }
 
-/** 期号：YYMMDD + 当日第几期（30 秒一期，共 2880 期） */
-function periodId(ts) {
-  if (!ts) return "0000000000";
-  const d = new Date(ts);
-  const secs = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
-  return String(d.getFullYear()).slice(-2) + p2(d.getMonth() + 1) + p2(d.getDate())
-    + String(Math.floor(secs / 30)).padStart(4, "0");
-}
-
 /** 区块哈希取末尾 5 位数字 */
 function tail5(hash) {
   let out = "";
@@ -353,14 +368,57 @@ function tail5(hash) {
   return out.padStart(5, "0");
 }
 
-/* ── §1 本地存储 ───────────────────────────────────────────── */
+/* ── §1 开奖源定义 ─────────────────────────────────────────── */
+const SRC = {
+  s30: {
+    key: "s30",
+    name: "30 秒",
+    step: 30000,          // 一期 30 秒
+    slots: [3, 33],       // 每分钟内的采样秒
+    perDay: 2880,
+    /** 期号：YYMMDD + 当日第几期（4 位） */
+    pid(ts) {
+      if (!ts) return "0000000000";
+      const d = new Date(ts);
+      const secs = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+      return String(d.getFullYear()).slice(-2) + p2(d.getMonth() + 1) + p2(d.getDate())
+        + String(Math.floor(secs / 30)).padStart(4, "0");
+    },
+  },
+  m60: {
+    key: "m60",
+    name: "1 分钟",
+    step: 60000,          // 一期 60 秒
+    slots: [33],          // 每分钟只取 :33 这一个采样点
+    perDay: 1440,
+    pid(ts) {
+      if (!ts) return "0000000000";
+      const d = new Date(ts);
+      const secs = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+      return String(d.getFullYear()).slice(-2) + p2(d.getMonth() + 1) + p2(d.getDate())
+        + String(Math.floor(secs / 60)).padStart(4, "0");
+    },
+  },
+};
+const SRC_KEYS = ["s30", "m60"];
+
+/** 该 tg 是否属于某个源的采样点 */
+function tgInSource(srcKey, tg) {
+  if (!tg) return false;
+  return SRC[srcKey].slots.indexOf(new Date(tg).getSeconds()) >= 0;
+}
+
+/* ── §2 本地存储 ───────────────────────────────────────────── */
 const LS = {
-  hist: "bc:hist",
+  blocks: "bc:blocks",   // 共享区块缓存
+  hist: "bc:hist",       // 旧版本键（迁移用）
   lu: "bc:lu",
   key: "bc:key",
   mode: "bc:mode",
+  src: "bc:src",
   run: "bc:run",
-  st: sid => "bc:st:" + sid,
+  st: (src, sid) => "bc:st:" + src + ":" + sid,
+  stOld: sid => "bc:st:" + sid,
 };
 
 function loadJSON(k, def) {
@@ -373,7 +431,7 @@ function saveJSON(k, v) {
   try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
 }
 
-/* ── §2 全局状态 ───────────────────────────────────────────── */
+/* ── §3 全局状态 ───────────────────────────────────────────── */
 const SIDS = ["five", "duo", "dan"];
 
 function blankState() {
@@ -382,9 +440,9 @@ function blankState() {
 
 const S = {
   mode: "five",
-  hist: [],        // 三个玩法共享的区块历史（按 tg 降序）
-  cm: null,        // 当前最新区块
-  lu: 0,           // 最后更新时间
+  src: "s30",
+  blocks: [],      // 共享区块缓存（30 秒粒度，按 tg 降序）
+  lu: 0,
   run: false,
   apiKey: "",
   cd: "idle",      // idle | wait | block | done
@@ -395,24 +453,52 @@ const S = {
   catchingUp: false,
   backfilling: false,
   fails: 0,
-  data: {},
+  data: {},        // data[src][sid]
 };
 
-SIDS.forEach(sid => {
-  S.data[sid] = Object.assign(blankState(), loadJSON(LS.st(sid), null) || {});
+/* 区块缓存：优先读新键，读不到则从旧键迁移 */
+(function loadBlocks() {
+  let arr = loadJSON(LS.blocks, null);
+  if (!Array.isArray(arr)) arr = loadJSON(LS.hist, []);
+  S.blocks = (Array.isArray(arr) ? arr : [])
+    .filter(b => b && b.tg && b.digits && b.height)
+    .sort((a, b) => b.tg - a.tg)
+    .slice(0, BLOCK_MAX);
+})();
+
+/* 各源 × 各玩法的独立状态 */
+SRC_KEYS.forEach(src => {
+  S.data[src] = {};
+  SIDS.forEach(sid => {
+    let v = loadJSON(LS.st(src, sid), null);
+    if (!v && src === "s30") v = loadJSON(LS.stOld(sid), null); // 老版本数据迁移
+    S.data[src][sid] = Object.assign(blankState(), v || {});
+  });
 });
+
 S.mode = loadJSON(LS.mode, "five");
 if (SIDS.indexOf(S.mode) < 0) S.mode = "five";
-S.hist = (loadJSON(LS.hist, []) || [])
-  .filter(b => b && b.tg && b.digits)
-  .sort((a, b) => b.tg - a.tg)
-  .slice(0, HIST_MAX);
+S.src = loadJSON(LS.src, "s30");
+if (SRC_KEYS.indexOf(S.src) < 0) S.src = "s30";
 S.lu = Number(loadJSON(LS.lu, 0)) || 0;
 S.apiKey = localStorage.getItem(LS.key) || "";
 
-function saveState(sid) {
-  const d = S.data[sid];
-  saveJSON(LS.st(sid), {
+/** 取某个源的历史（按 tg 降序，最多 HIST_MAX 期） */
+function histOf(srcKey) {
+  if (srcKey === "s30") return S.blocks.slice(0, HIST_MAX);
+  const out = [];
+  for (const b of S.blocks) {
+    if (tgInSource(srcKey, b.tg)) {
+      out.push(b);
+      if (out.length >= HIST_MAX) break;
+    }
+  }
+  return out;
+}
+
+function saveState(src, sid) {
+  const d = S.data[src][sid];
+  saveJSON(LS.st(src, sid), {
     hh: d.hh,
     kr: d.kr,
     km: d.km,
@@ -421,9 +507,12 @@ function saveState(sid) {
     snaps: d.snaps.slice(-SNAP_MAX),
   });
 }
-function saveHist() { saveJSON(LS.hist, S.hist); }
+function saveBlocks() { saveJSON(LS.blocks, S.blocks); }
+function saveAllStates() {
+  for (const src of SRC_KEYS) for (const sid of SIDS) saveState(src, sid);
+}
 
-/* ── §3 链上 RPC ───────────────────────────────────────────── */
+/* ── §4 链上 RPC ───────────────────────────────────────────── */
 async function rpc(path, body) {
   const ctl = new AbortController();
   const to = setTimeout(() => ctl.abort(), 12000);
@@ -460,8 +549,8 @@ async function fetchBlock(num) {
 }
 
 /**
- * 批量采集：生成最近 count 个「期」的时间戳，回溯区块找出每期之后产生的第一个块。
- * 返回按 tg 降序排列的区块数组。
+ * 批量采集：按 30 秒粒度生成最近 count 个采样点的时间戳，
+ * 回溯区块找出每个采样点之后产生的第一个块（即该期「获胜区块」）。
  */
 async function collect(count) {
   const now = Date.now();
@@ -518,7 +607,24 @@ async function collect(count) {
   return out;
 }
 
-/* ── §4 调度与保活 ─────────────────────────────────────────── */
+/** 把新采到的区块并进缓存（去重 + 按 tg 降序 + 截断） */
+function mergeBlocks(fresh) {
+  if (!fresh || !fresh.length) return [];
+  const seen = new Set();
+  const merged = [];
+  for (const b of fresh.concat(S.blocks)) {
+    if (!b || !b.tg || !b.digits) continue;
+    if (seen.has(b.tg)) continue;
+    seen.add(b.tg);
+    merged.push(b);
+  }
+  merged.sort((a, b) => b.tg - a.tg);
+  S.blocks = merged.slice(0, BLOCK_MAX);
+  saveBlocks();
+  return fresh;
+}
+
+/* ── §5 调度与保活 ─────────────────────────────────────────── */
 let worker = null, audioCtx = null, osc = null, oscTimer = null, lastAudio = 0;
 
 const WORKER_SRC =
@@ -580,17 +686,15 @@ function heartbeat() {
   if (!S.run || S.catchingUp) return;
   const now = Date.now();
 
-  // 每 30 秒补充一次音频振荡器
   if (now - lastAudio > 30000) { keepAudio(); lastAudio = now; }
 
-  // 定时器可能被系统挂起，这里兜底补采
   if (S.nextTg && now >= S.nextTg + 500 && S.lastTg < S.nextTg && !S.ticking) {
     clearTimeout(S.timer);
     S.timer = setTimeout(tick, 50);
   }
 }
 
-/** 下一个采集时间点：整分的 :03 或 :33 */
+/** 采集用的下一个采样点（两个源的并集，即整分 :03 / :33） */
 function nextTarget() {
   const now = Date.now();
   const d = new Date(now);
@@ -601,12 +705,26 @@ function nextTarget() {
   return b + 63000;
 }
 
+/** 当前源的下一个开奖点（用于倒计时展示） */
+function nextDisplayTg() {
+  const now = Date.now();
+  const d = new Date(now);
+  d.setSeconds(0, 0);
+  const b = d.getTime();
+  const cands = [];
+  for (let k = 0; k <= 1; k++) {
+    for (const s of SRC[S.src].slots) cands.push(b + k * 60000 + s * 1000);
+  }
+  cands.sort((x, y) => x - y);
+  for (const t of cands) if (t - now >= 50) return t;
+  return cands[cands.length - 1];
+}
+
 function schedule() {
   if (!S.run || S.ticking) return;
   clearTimeout(S.timer);
 
   const now = Date.now();
-  // 已经错过采集点但还没采到 → 立刻补采
   if (S.nextTg && now > S.nextTg + 500 && S.lastTg < S.nextTg) {
     S.timer = setTimeout(tick, 50);
     return;
@@ -621,7 +739,7 @@ async function tick() {
   const tg = S.nextTg;
   if (!tg) { schedule(); return; }
 
-  // 目标点已过去超过 2 分钟，说明设备挂起太久，直接放弃这期重新排程
+  // 目标点已过去超过 2 分钟，说明设备挂起太久，放弃这期
   if (Date.now() - tg > 120000) { S.nextTg = 0; schedule(); return; }
 
   S.ticking = true;
@@ -631,7 +749,6 @@ async function tick() {
   }, 25000);
 
   try {
-    // 1. 等区块时间戳越过目标点
     let head = null;
     for (let i = 0; i < 20; i++) {
       try { head = await fetchNow(); } catch (e) { head = null; }
@@ -643,7 +760,6 @@ async function tick() {
     if (!head || head.ts < tg) {
       retry = true;
     } else {
-      // 2. 从当前高度往回找 tg 之后产生的第一个块
       let h = head.height, win = null;
       for (let i = 0; i < 30; i++) {
         if (h < 1) break;
@@ -678,30 +794,17 @@ async function tick() {
   }
 }
 
-/** 新区块落地：更新历史 → 三个玩法分别判奖 → 自动模式重算杀号 → 打快照 */
+/** 新区块落地：写缓存 → 命中的源分别结算 → 重算杀号 → 打快照 */
 async function settle(win, tg) {
   win.tg = tg;
   S.lastTg = tg;
-  S.cm = win;
   S.lu = Date.now();
 
-  S.hist = [win].concat(S.hist.filter(x => x.tg !== tg)).sort((a, b) => b.tg - a.tg).slice(0, HIST_MAX);
-  saveHist();
+  mergeBlocks([win]);
   saveJSON(LS.lu, S.lu);
 
-  // 1) 先用各玩法「当前这组杀号」判定本期结果
-  for (const sid of SIDS) {
-    const d = S.data[sid];
-    if (d.kr && d.kr.kills) record(sid, win, d.kr.kills, d.kr.mode);
-  }
-
-  // 2) 自动模式重算，然后记录「下一期起生效」的快照
-  const C = buildCtx();
-  for (const sid of SIDS) {
-    const d = S.data[sid];
-    if (d.km === "auto") regen(sid, false, C);
-    if (d.kr && d.kr.kills) snapshot(sid, tg + 30000);
-    saveState(sid);
+  for (const src of SRC_KEYS) {
+    if (tgInSource(src, tg)) settleSource(src, win, tg);
   }
 
   S.nextTg = 0;
@@ -713,30 +816,42 @@ async function settle(win, tg) {
   if (navigator.vibrate) { try { navigator.vibrate([80, 40, 80]); } catch (e) {} }
 }
 
-/** 开机 / 回到前台时的补采 */
+/** 单个源的结算：先按旧杀号判奖，再自动重算，最后记录下一期生效的快照 */
+function settleSource(src, win, tg) {
+  const step = SRC[src].step;
+
+  for (const sid of SIDS) {
+    const d = S.data[src][sid];
+    if (d.kr && d.kr.kills) record(src, sid, win, d.kr.kills, d.kr.mode);
+  }
+
+  const C = buildCtx(src);
+  for (const sid of SIDS) {
+    const d = S.data[src][sid];
+    if (d.km === "auto") regen(src, sid, false, C);
+    if (d.kr && d.kr.kills) snapshot(src, sid, tg + step);
+    saveState(src, sid);
+  }
+}
+
+/** 开机 / 回到前台 / 切源时的补采 */
 async function catchUp() {
   if (!S.run || S.ticking || S.catchingUp) return false;
   S.catchingUp = true;
   try {
-    if (S.hist.length < 3) {
+    const src = S.src;
+
+    if (histOf(src).length < 3) {
       setPill("wn", "加载中…");
       $("cd").textContent = "加载中…";
       let w = [];
-      try { w = await collect(30); } catch (e) { w = []; }
-      if (w.length) {
-        S.hist = w.slice(0, HIST_MAX).sort((a, b) => b.tg - a.tg);
-        S.cm = S.hist[0];
-        saveHist();
-      }
-      if (S.hist.length < 3) { setPill("er", "加载失败"); return false; }
+      try { w = await collect(40); } catch (e) { w = []; }
+      if (w.length) mergeBlocks(w);
 
-      const C = buildCtx();
-      for (const sid of SIDS) {
-        const d = S.data[sid];
-        if (!d.kr) regen(sid, false, C);
-        if (d.kr && d.kr.kills) snapshot(sid, S.hist[0].tg + 30000);
-        saveState(sid);
-      }
+      if (histOf(src).length < 3) { setPill("er", "加载失败"); return false; }
+
+      /* 两个源一起初始化，保证 1 分钟源即使没被切到也在同步记录 */
+      for (const s of SRC_KEYS) initKills(s);
       S.lu = Date.now();
       saveJSON(LS.lu, S.lu);
       render();
@@ -748,94 +863,111 @@ async function catchUp() {
     $("cd").textContent = "更新中…";
 
     let w = null;
-    try { w = await collect(6); } catch (e) { w = null; }
+    try { w = await collect(8); } catch (e) { w = null; }
 
-    if (w && w.length >= 3) {
+    if (w && w.length) {
+      mergeBlocks(w);
       const fresh = w.slice().sort((a, b) => b.tg - a.tg);
-      const oldest = fresh[fresh.length - 1].tg;
 
-      S.hist = fresh.concat(S.hist.filter(h => h.tg < oldest))
-        .sort((a, b) => b.tg - a.tg).slice(0, HIST_MAX);
-      S.cm = S.hist[0];
-      saveHist();
+      for (const s of SRC_KEYS) {
+        const mine = fresh.filter(b => tgInSource(s, b.tg));
+        if (!mine.length) continue;
+        const mTgs = new Set(mine.map(x => x.tg));
 
-      const freshTgs = new Set(fresh.map(x => x.tg));
-      for (const sid of SIDS) {
-        const d = S.data[sid];
-        const hits = [];
-        for (const blk of fresh) {
-          const snap = snapshotAt(sid, blk.tg);
-          if (!snap) continue;
-          hits.push({
-            tg: blk.tg,
-            height: blk.height,
-            kills: clone(snap.kills),
-            open: blk.digits,
-            result: STRAT[sid].judge(snap.kills, String(blk.digits)),
-            mode: snap.mode,
-          });
+        for (const sid of SIDS) {
+          const d = S.data[s][sid];
+          const hits = [];
+          for (const blk of mine) {
+            const snap = snapshotAt(s, sid, blk.tg);
+            if (!snap) continue;
+            hits.push({
+              tg: blk.tg,
+              height: blk.height,
+              kills: clone(snap.kills),
+              open: blk.digits,
+              result: STRAT[sid].judge(snap.kills, String(blk.digits)),
+              mode: snap.mode,
+            });
+          }
+          d.hh = hits.concat(d.hh.filter(x => !mTgs.has(x.tg)))
+            .sort((a, b) => b.tg - a.tg).slice(0, HIT_MAX);
+          if (d.hh.length) {
+            d.lastKill = { kills: clone(d.hh[0].kills), mode: d.hh[0].mode, result: d.hh[0].result };
+          }
+          recalcConsec(d);
+          saveState(s, sid);
         }
-        d.hh = hits.concat(d.hh.filter(x => !freshTgs.has(x.tg)))
-          .sort((a, b) => b.tg - a.tg).slice(0, HIT_MAX);
-        if (d.hh.length) {
-          d.lastKill = { kills: clone(d.hh[0].kills), mode: d.hh[0].mode, result: d.hh[0].result };
-        }
-        recalcConsec(d);
-        saveState(sid);
       }
 
-      const C = buildCtx();
-      for (const sid of SIDS) {
-        if (S.data[sid].km === "auto") regen(sid, false, C);
+      for (const s of SRC_KEYS) {
+        const C = buildCtx(s);
+        for (const sid of SIDS) {
+          if (S.data[s][sid].km === "auto" && histOf(s).length >= 3) regen(s, sid, false, C);
+        }
       }
 
       S.lu = Date.now();
       saveJSON(LS.lu, S.lu);
       render();
-      toast("已更新 " + w.length + " 期");
+      toast("已更新 " + w.length + " 个采样点");
     } else {
-      const C = buildCtx();
-      for (const sid of SIDS) {
-        if (S.data[sid].km === "auto") regen(sid, false, C);
+      for (const s of SRC_KEYS) {
+        const C = buildCtx(s);
+        for (const sid of SIDS) {
+          if (S.data[s][sid].km === "auto" && histOf(s).length >= 3) regen(s, sid, false, C);
+        }
       }
     }
 
     setPill("on", "监听中");
     return true;
   } catch (e) {
-    if (S.hist.length >= 3) setPill("on", "监听中");
+    if (histOf(S.src).length >= 3) setPill("on", "监听中");
     return false;
   } finally {
     S.catchingUp = false;
   }
 }
 
+/** 把某个源的三个玩法都初始化一遍（缺杀号才生成） */
+function initKills(src) {
+  if (histOf(src).length < 3) return;
+  const C = buildCtx(src);
+  for (const sid of SIDS) {
+    const d = S.data[src][sid];
+    if (!d.kr) regen(src, sid, false, C);
+    recalcConsec(d);
+    saveState(src, sid);
+  }
+}
+
+/** 当前源需要多少采样点才能填满 HIST_MAX 期 */
+function goalPoints(src) {
+  if (src === "s30") return S.apiKey ? 112 : 60;
+  return S.apiKey ? 212 : 110;
+}
+
 /**
- * 后台补齐历史数据。
- * 延迟 5 秒启动、错开正在进行的采集；无 API Key 时只补到 40 期，
- * 避免一次性打几百个请求触发 TronGrid 限流。
+ * 后台补齐当前源的历史。
+ * 延迟 5 秒启动、错开正在进行的采集；无 API Key 时只补一半左右，避免限流。
  */
 function backfill() {
-  if (S.backfilling || S.hist.length >= HIST_MAX) return;
+  if (S.backfilling) return;
+  if (histOf(S.src).length >= HIST_MAX) return;
   S.backfilling = true;
 
   setTimeout(async () => {
     try {
       while (S.ticking) await sleep(800);
-      const goal = S.apiKey ? HIST_MAX : 40;
-      if (S.hist.length >= goal) return;
+      const src = S.src;
+      if (histOf(src).length >= HIST_MAX) return;
 
-      const w = await collect(goal);
-      if (w.length <= S.hist.length) return;
+      const w = await collect(goalPoints(src));
+      if (!w || !w.length) return;
+      if (histOf(src).length >= HIST_MAX) { S.backfilling = false; return; }
 
-      S.hist = w.slice(0, HIST_MAX).sort((a, b) => b.tg - a.tg);
-      if (!S.cm) S.cm = S.hist[0];
-      saveHist();
-
-      const C = buildCtx();
-      for (const sid of SIDS) {
-        if (S.data[sid].km === "auto") regen(sid, false, C);
-      }
+      mergeBlocks(w);
+      for (const s of SRC_KEYS) initKills(s);
       render();
     } catch (e) {
       /* 补齐失败不影响主流程 */
@@ -845,7 +977,7 @@ function backfill() {
   }, 5000);
 }
 
-/* ── §5 通用打分 / 回测 ────────────────────────────────────── */
+/* ── §6 通用打分 / 回测 ────────────────────────────────────── */
 
 /** 各位置数字的加权出现频率（100期 0.5 / 30期 0.3 / 10期 0.2） */
 function posScore(hist) {
@@ -924,7 +1056,7 @@ function rankDigits(score, freq, pos, mode, streak, banned) {
 }
 
 /** 回测：给定一组杀号，在 hist 上跑多少期中多少期 */
-function backtest(sid, kills, hist) {
+function backtest(src, sid, kills, hist) {
   if (!hist || !hist.length) return { hit: 0, miss: 0, rate: 0 };
   const st = STRAT[sid];
   let hit = 0, miss = 0;
@@ -957,7 +1089,7 @@ function weightedPick(items) {
 }
 
 /** 统计「连中三联」里用过的数字分布 */
-function streakMatrix(sid, hh) {
+function streakMatrix(src, sid, hh) {
   if (!hh || hh.length < 3) return null;
   const st = STRAT[sid];
   const trips = [];
@@ -980,17 +1112,18 @@ function streakMatrix(sid, hh) {
   return { sc, count: trips.length };
 }
 
-function buildCtx() {
-  const src = S.hist.slice(0, HIST_MAX);
+function buildCtx(src) {
+  const hist = histOf(src);
   return {
-    score: posScore(src),
-    freq: digitFreq(src),
-    F: recentSets(S.hist, 3),
-    btSrc: S.hist.slice(0, BT_WIN),
+    hist,
+    score: posScore(hist),
+    freq: digitFreq(hist),
+    F: recentSets(hist, 3),
+    btSrc: hist.slice(0, BT_WIN),
   };
 }
 
-/* ── §6 三个玩法定义 ───────────────────────────────────────── */
+/* ── §7 三个玩法定义 ───────────────────────────────────────── */
 const MODE_LABEL = { cold: "冷", hot: "热", random: "随机", balanced: "均", streak: "连" };
 const MODE_FULL = { cold: "冷号", hot: "热号", random: "随机", balanced: "均衡", streak: "连中" };
 const ALL_MODES = ["cold", "hot", "random", "balanced", "streak"];
@@ -1017,21 +1150,22 @@ STRAT.five = {
     return out;
   },
 
-  valid(k) {
+  valid(k, src) {
     if (!Array.isArray(k) || k.length !== 5) return false;
     for (const d of k) if (typeof d !== "number" || d < 0 || d > 9) return false;
     if (new Set(k).size < 3) return false;
-    if (S.hist.length < 3) return false;
-    const F = recentSets(S.hist, 3);
+    const hist = histOf(src || S.src);
+    if (hist.length < 3) return false;
+    const F = recentSets(hist, 3);
     for (let i = 0; i < 5; i++) if (F[i].has(k[i])) return false;
     return true;
   },
 
-  roll(ctx, sid) {
+  roll(ctx, src, sid) {
     const out = [];
     for (const mode of ALL_MODES) {
       for (let attempt = 0; attempt < 8; attempt++) {
-        const k = buildFive(ctx, mode, streakMatrix(sid, S.data[sid].hh));
+        const k = buildFive(ctx, mode, streakMatrix(src, sid, S.data[src][sid].hh));
         if (k) { out.push({ kills: k, mode }); break; }
       }
     }
@@ -1039,11 +1173,12 @@ STRAT.five = {
   },
 
   /** 最小改动：只替换与近 3 期冲突的位 */
-  minimal(old) {
+  minimal(old, src) {
     if (!Array.isArray(old) || old.length !== 5) return null;
-    if (S.hist.length < 3) return null;
+    const hist = histOf(src || S.src);
+    if (hist.length < 3) return null;
 
-    const F = recentSets(S.hist, 3);
+    const F = recentSets(hist, 3);
     const conflict = [];
     for (let i = 0; i < 5; i++) if (F[i].has(old[i])) conflict.push(i);
     if (!conflict.length) return { kills: old.slice(), changed: 0 };
@@ -1069,7 +1204,7 @@ STRAT.five = {
         used[p.d]++;
       }
       if (!ok) continue;
-      if (!this.valid(k)) continue;
+      if (!this.valid(k, src)) continue;
       return { kills: k, changed: conflict.length };
     }
     return null;
@@ -1108,22 +1243,23 @@ STRAT.duo = {
     return [{ pos: 3, digits: k[0] }, { pos: 4, digits: k[1] }];
   },
 
-  valid(k) {
+  valid(k, src) {
     if (!Array.isArray(k) || k.length !== 2) return false;
     if (!Array.isArray(k[0]) || k[0].length !== 2) return false;
     if (!Array.isArray(k[1]) || k[1].length !== 2) return false;
     if (k[0][0] === k[0][1]) return false;
     if (k[1][0] === k[1][1]) return false;
-    if (S.hist.length < 3) return false;
+    const hist = histOf(src || S.src);
+    if (hist.length < 3) return false;
 
-    const F = recentSets(S.hist, 3);
+    const F = recentSets(hist, 3);
     for (const d of k[0]) if (F[3].has(d)) return false;
     for (const d of k[1]) if (F[4].has(d)) return false;
     return true;
   },
 
-  roll(ctx, sid) {
-    const streak = streakMatrix(sid, S.data[sid].hh);
+  roll(ctx, src, sid) {
+    const streak = streakMatrix(src, sid, S.data[src][sid].hh);
     const out = [];
     for (const mode of ALL_MODES) {
       const a = pick2(ctx, mode, streak, 3);
@@ -1133,11 +1269,12 @@ STRAT.duo = {
     return out;
   },
 
-  minimal(old) {
+  minimal(old, src) {
     if (!Array.isArray(old) || old.length !== 2) return null;
-    if (S.hist.length < 3) return null;
+    const hist = histOf(src || S.src);
+    if (hist.length < 3) return null;
 
-    const F = recentSets(S.hist, 3);
+    const F = recentSets(hist, 3);
     const out = [[old[0][0], old[0][1]], [old[1][0], old[1][1]]];
     let changed = 0;
 
@@ -1162,7 +1299,7 @@ STRAT.duo = {
 
     if (!fix(0, [])) return null;
     if (!fix(1, [])) return null;
-    if (!this.valid(out)) return null;
+    if (!this.valid(out, src)) return null;
     return { kills: out, changed };
   },
 
@@ -1203,17 +1340,18 @@ STRAT.dan = {
     return [{ pos: k.pos, digits: k.nums }];
   },
 
-  valid(k) {
+  valid(k, src) {
     if (!k || typeof k.pos !== "number" || k.pos < 0 || k.pos > 4) return false;
     if (!Array.isArray(k.nums) || k.nums.length !== 3) return false;
-    if (S.hist.length < 3) return false;
-    const F = recentSets(S.hist, 3);
+    const hist = histOf(src || S.src);
+    if (hist.length < 3) return false;
+    const F = recentSets(hist, 3);
     for (const d of k.nums) if (F[k.pos].has(d)) return false;
     return true;
   },
 
-  roll(ctx, sid) {
-    return buildDan(ctx, streakMatrix(sid, S.data[sid].hh));
+  roll(ctx, src, sid) {
+    return buildDan(ctx, streakMatrix(src, sid, S.data[src][sid].hh));
   },
 
   minimal() { return null; },
@@ -1246,7 +1384,6 @@ const FIVE_FORMS = [
 ];
 
 function buildFive(ctx, mode, streak) {
-  // 按权重挑一个目标形态
   const totalW = FIVE_FORMS.reduce((a, b) => a + b.w, 0);
   let r = Math.random() * totalW;
   let shape = FIVE_FORMS[0];
@@ -1284,7 +1421,6 @@ function buildFive(ctx, mode, streak) {
     if (!ok) continue;
     if (new Set(out).size < 3) continue;
 
-    // 形态校验
     const cnt = new Array(10).fill(0);
     for (const d of out) cnt[d]++;
     const s = cnt.filter(x => x > 0).sort((a, b) => b - a);
@@ -1322,37 +1458,39 @@ function buildDan(ctx, streak) {
   return out;
 }
 
-/* ── §7 杀号生成主流程 ────────────────────────────────────── */
+/* ── §8 杀号生成主流程 ────────────────────────────────────── */
 
-function regen(sid, force, ctx) {
+function regen(src, sid, force, ctx) {
   const st = STRAT[sid];
-  const d = S.data[sid];
-  if (S.hist.length < 3) return;
+  const d = S.data[src][sid];
+  if (histOf(src).length < 3) return;
 
-  const C = ctx || buildCtx();
+  const C = ctx || buildCtx(src);
   const btSrc = C.btSrc;
 
   // 1) 上期中了且没冲突 → 尽量沿用，减少抖动
   if (!force && st.keepable && d.kr && d.kr.kills && d.lastKill && d.lastKill.result === "中") {
-    if (st.valid(d.kr.kills)) {
+    if (st.valid(d.kr.kills, src)) {
       d.kr = {
         kills: clone(d.kr.kills), mode: d.kr.mode,
-        bt: backtest(sid, d.kr.kills, btSrc),
+        bt: backtest(src, sid, d.kr.kills, btSrc),
         alt: null, streakCount: 0,
         kept: true, keptType: "full", changed: 0,
       };
-      renderKill(); saveState(sid);
+      if (src === S.src) renderKill();
+      saveState(src, sid);
       return;
     }
-    const m = st.minimal(d.kr.kills);
+    const m = st.minimal(d.kr.kills, src);
     if (m) {
       d.kr = {
         kills: m.kills, mode: d.kr.mode,
-        bt: backtest(sid, m.kills, btSrc),
+        bt: backtest(src, sid, m.kills, btSrc),
         alt: null, streakCount: 0,
         kept: true, keptType: "minimal", changed: m.changed,
       };
-      renderKill(); saveState(sid);
+      if (src === S.src) renderKill();
+      saveState(src, sid);
       return;
     }
   }
@@ -1361,25 +1499,26 @@ function regen(sid, force, ctx) {
   let cands = [];
   for (let round = 0; round < 4 && !cands.length; round++) {
     let raw = [];
-    try { raw = st.roll(C, sid) || []; } catch (e) { raw = []; }
+    try { raw = st.roll(C, src, sid) || []; } catch (e) { raw = []; }
     cands = raw.filter(c => {
-      try { return st.valid(c.kills); } catch (e) { return false; }
+      try { return st.valid(c.kills, src); } catch (e) { return false; }
     });
   }
   if (!cands.length) {
-    // 实在凑不出合规的，放宽约束再试一次
     try {
-      cands = (st.roll(C, sid) || []).filter(c => st.judge && c && c.kills);
+      cands = (st.roll(C, src, sid) || []).filter(c => st.judge && c && c.kills);
     } catch (e) { cands = []; }
   }
   if (!cands.length) {
-    $("killBody").innerHTML = '<div class="empty">数据不足或生成失败，点「换一组」重试</div>';
+    if (src === S.src) {
+      $("killBody").innerHTML = '<div class="empty">数据不足或生成失败，点「换一组」重试</div>';
+    }
     return;
   }
 
   // 3) 回测打分 → 加权抽取
   for (const c of cands) {
-    c.bt = backtest(sid, c.kills, btSrc);
+    c.bt = backtest(src, sid, c.kills, btSrc);
     c.w = Math.max(0.001, c.bt.rate) * modeBonus(c.mode, d.consec);
   }
   const win = weightedPick(cands);
@@ -1391,7 +1530,7 @@ function regen(sid, force, ctx) {
       if (!(key in alt)) alt[key] = (c.bt.rate * 100).toFixed(0);
     }
   }
-  const sm = streakMatrix(sid, d.hh);
+  const sm = streakMatrix(src, sid, d.hh);
 
   d.kr = {
     kills: clone(win.kills),
@@ -1402,14 +1541,14 @@ function regen(sid, force, ctx) {
     kept: false, keptType: null, changed: 0,
   };
 
-  renderKill();
-  saveState(sid);
+  if (src === S.src) renderKill();
+  saveState(src, sid);
 }
 
 /* ── 命中的记录与快照 ─────────────────────────────────────── */
 
-function snapshot(sid, fromTg) {
-  const d = S.data[sid];
+function snapshot(src, sid, fromTg) {
+  const d = S.data[src][sid];
   if (!d.kr || !d.kr.kills || !fromTg) return;
   if (d.snaps.some(s => s.fromTg === fromTg)) return;
   d.snaps.push({ fromTg, kills: clone(d.kr.kills), mode: d.kr.mode });
@@ -1417,8 +1556,8 @@ function snapshot(sid, fromTg) {
   if (d.snaps.length > SNAP_MAX) d.snaps = d.snaps.slice(-SNAP_MAX);
 }
 
-function snapshotAt(sid, tg) {
-  const snaps = S.data[sid].snaps;
+function snapshotAt(src, sid, tg) {
+  const snaps = S.data[src][sid].snaps;
   let found = null;
   for (const s of snaps) {
     if (s.fromTg <= tg) found = s;
@@ -1427,10 +1566,9 @@ function snapshotAt(sid, tg) {
   return found;
 }
 
-function record(sid, blk, kills, mode) {
-  const d = S.data[sid];
-  const key = periodId(blk.tg);
-  if (d.hh.some(x => periodId(x.tg) === key)) return;
+function record(src, sid, blk, kills, mode) {
+  const d = S.data[src][sid];
+  if (d.hh.some(x => x.tg === blk.tg)) return;
 
   const res = STRAT[sid].judge(kills, String(blk.digits));
   d.hh.unshift({
@@ -1456,7 +1594,7 @@ function recalcConsec(d) {
   d.consec = c;
 }
 
-/* ── §8 渲染 ──────────────────────────────────────────────── */
+/* ── §9 渲染 ──────────────────────────────────────────────── */
 
 function setPill(cls, txt) {
   $("pill").className = "pill" + (cls ? " " + cls : "");
@@ -1473,11 +1611,19 @@ function toast(msg) {
 }
 
 function render() {
+  renderSrc();
   renderResult();
   renderTabs();
   renderKill();
   renderStats();
   renderList();
+}
+
+function renderSrc() {
+  const btns = $("srcSeg").querySelectorAll("button");
+  for (const b of btns) b.classList.toggle("on", b.dataset.src === S.src);
+  const s = SRC[S.src];
+  $("srcMeta").textContent = "每日 " + s.perDay + " 期 · 每 " + (s.step / 1000) + " 秒一期";
 }
 
 function renderTabs() {
@@ -1486,7 +1632,7 @@ function renderTabs() {
 }
 
 function renderResult() {
-  const b = S.cm;
+  const b = histOf(S.src)[0] || null;
   const el = $("dg");
   if (!b) {
     el.textContent = "-----";
@@ -1497,7 +1643,7 @@ function renderResult() {
   } else {
     el.textContent = b.digits;
     el.classList.remove("idle");
-    $("pid").textContent = (b.tg ? periodId(b.tg) : "—") + "期";
+    $("pid").textContent = SRC[S.src].pid(b.tg) + "期";
     $("ht").textContent = b.height;
     $("ws").textContent = b.height % 10;
   }
@@ -1547,9 +1693,9 @@ function killFrame(mainHtml, kr, d, st) {
 function renderKill() {
   const sid = S.mode;
   const st = STRAT[sid];
-  const d = S.data[sid];
+  const d = S.data[S.src][sid];
 
-  $("killTitle").textContent = "杀号（" + st.name + " · 五模综合 · 30 期回测）";
+  $("killTitle").textContent = "杀号（" + SRC[S.src].name + " · " + st.name + " · 五模综合 · 30 期回测）";
 
   const seg = $("seg").querySelectorAll("button");
   for (const b of seg) b.classList.toggle("on", b.dataset.km === d.km);
@@ -1558,7 +1704,8 @@ function renderKill() {
 
   const box = $("killBody");
   if (!d.kr || !d.kr.kills) {
-    box.innerHTML = '<div class="empty">' + (S.hist.length < 3 ? "采集近 3 期后自动生成" : "点击「换一组」生成") + '</div>';
+    box.innerHTML = '<div class="empty">' +
+      (histOf(S.src).length < 3 ? "采集近 3 期后自动生成" : "点击「换一组」生成") + '</div>';
     return;
   }
   try {
@@ -1571,7 +1718,7 @@ function renderKill() {
 function renderStats() {
   const sid = S.mode;
   const st = STRAT[sid];
-  const d = S.data[sid];
+  const d = S.data[S.src][sid];
   const hh = d.hh;
   const base = st.base;
 
@@ -1585,7 +1732,6 @@ function renderStats() {
   const r100 = calc(slice(100));
   const r30 = calc(slice(30));
 
-  // 连中 / 连挂
   let maxWin = 0, maxLose = 0, curW = 0, curL = 0;
   for (let i = 0; i < hh.length; i++) {
     const r = hh[hh.length - 1 - i];
@@ -1608,7 +1754,6 @@ function renderStats() {
     badgeCls = diff >= 0 ? "good" : "bad";
     sub = "中 <b>" + r100.z + "</b> 挂 <b>" + r100.m + "</b> · 共 " + r100.n + " 期";
 
-    // 样本太少时偏差没有意义，避免出现 "-59%" 这种误导性数字
     if (r100.n < 10) {
       heroCls = "neutral";
       badge = "数据积累中 " + r100.n + "/10";
@@ -1625,7 +1770,6 @@ function renderStats() {
     row30 = '<div class="item ' + cls + '"><span class="dot"></span>近30期 <b>' + r30.rate.toFixed(1) + '%</b>' + tail + '</div>';
   }
 
-  // 走势条：样本太少时画出来全是宽条，不如直接提示
   const trendArr = hh.slice(0, 100).reverse();
   const trendHtml = trendArr.length >= 5
     ? trendArr.map(h => {
@@ -1639,7 +1783,7 @@ function renderStats() {
 
   $("stats").innerHTML =
     '<div class="st-hero">' +
-      '<div class="st-label">近 100 期中率 · 基线 ' + base.toFixed(2) + '%</div>' +
+      '<div class="st-label">' + SRC[S.src].name + '源 · 近 100 期中率 · 基线 ' + base.toFixed(2) + '%</div>' +
       '<div class="st-main">' +
         '<span class="st-num ' + heroCls + '">' + heroNum + '</span>' +
         '<span class="st-badge ' + badgeCls + '">' + badge + '</span>' +
@@ -1664,7 +1808,8 @@ function renderStats() {
 function renderList() {
   const sid = S.mode;
   const st = STRAT[sid];
-  const d = S.data[sid];
+  const d = S.data[S.src][sid];
+  const pid = SRC[S.src].pid;
 
   $("cnt").textContent = "(" + d.hh.length + "/" + HIT_MAX + ")";
 
@@ -1677,18 +1822,19 @@ function renderList() {
   const parts = [];
   for (const r of d.hh) {
     const win = r.result === "中";
+    const pv = pid(r.tg);
     parts.push(
       '<div class="hit">' +
         '<div class="top">' +
           '<span class="h">' + r.height + '</span>' +
-          '<span class="pid2">· ' + periodId(r.tg) + '期</span>' +
+          '<span class="pid2">· ' + pv + '期</span>' +
           '<span class="grow"></span>' +
           '<span class="tag ' + (r.mode || "cold") + '">' + (MODE_LABEL[r.mode] || "冷") + '</span>' +
           '<span class="res ' + (win ? "w" : "l") + '">' + (win ? "中" : "挂") + '</span>' +
         '</div>' +
         '<div class="nums">' +
           '<div class="col"><span class="lb">杀号</span><span class="vv k">' + st.fmt(r.kills) + '</span></div>' +
-          '<div class="col"><span class="lb">' + periodId(r.tg) + '期开奖</span><span class="vv o">' + String(r.open).split("").join(" ") + '</span></div>' +
+          '<div class="col"><span class="lb">' + pv + '期开奖</span><span class="vv o">' + String(r.open).split("").join(" ") + '</span></div>' +
         '</div>' +
       '</div>'
     );
@@ -1696,14 +1842,28 @@ function renderList() {
   box.innerHTML = parts.join("");
 }
 
-/* ── §9 交互 ──────────────────────────────────────────────── */
+/* ── §10 交互 ─────────────────────────────────────────────── */
+
+function setSrc(k) {
+  if (!SRC[k]) k = "s30";
+  S.src = k;
+  saveJSON(LS.src, k);
+
+  if (histOf(k).length >= 3) initKills(k);
+
+  render();
+  if (histOf(k).length < HIST_MAX) backfill();
+  toast("已切换到 " + SRC[k].name + "源 · 每日 " + SRC[k].perDay + " 期");
+}
 
 function setMode(sid, syncHash) {
   if (!STRAT[sid]) sid = "five";
   S.mode = sid;
   saveJSON(LS.mode, sid);
 
-  if (S.hist.length >= 3 && !S.data[sid].kr) regen(sid, false, buildCtx());
+  if (histOf(S.src).length >= 3 && !S.data[S.src][sid].kr) {
+    regen(S.src, sid, false, buildCtx(S.src));
+  }
 
   render();
   if (syncHash !== false) {
@@ -1756,14 +1916,16 @@ function stop() {
 }
 
 function exportData() {
+  const src = S.src;
   const sid = S.mode;
-  const d = S.data[sid];
+  const d = S.data[src][sid];
   const payload = {
     app: "tron-lottery-3in1",
-    version: 1,
+    version: 2,
+    src,
     mode: sid,
     exportedAt: new Date().toISOString(),
-    hist: S.hist,
+    blocks: S.blocks,
     state: { hh: d.hh, kr: d.kr, km: d.km, consec: d.consec, lastKill: d.lastKill, snaps: d.snaps },
   };
   const json = JSON.stringify(payload);
@@ -1796,14 +1958,12 @@ function importData() {
   try {
     const p = JSON.parse(raw);
 
-    if (Array.isArray(p.hist) && p.hist.length) {
-      S.hist = p.hist.filter(x => x && x.tg).sort((a, b) => b.tg - a.tg).slice(0, HIST_MAX);
-      S.cm = S.hist[0] || null;
-      saveHist();
-    }
+    const blocks = Array.isArray(p.blocks) ? p.blocks : (Array.isArray(p.hist) ? p.hist : null);
+    if (blocks && blocks.length) mergeBlocks(blocks);
 
+    const src = SRC[p.src] ? p.src : S.src;
     const sid = STRAT[p.mode] ? p.mode : S.mode;
-    const d = S.data[sid];
+    const d = S.data[src][sid];
     const st = p.state || {};
 
     if (Array.isArray(st.hh)) {
@@ -1817,17 +1977,28 @@ function importData() {
     if (st.kr && st.kr.kills) d.kr = st.kr;
     if (st.lastKill) d.lastKill = st.lastKill;
     recalcConsec(d);
-    saveState(sid);
+    saveState(src, sid);
 
+    S.src = src;
     S.mode = sid;
+    saveJSON(LS.src, src);
+    saveJSON(LS.mode, sid);
+    initKills(src);
     render();
-    toast("导入成功：" + S.hist.length + " 期 / " + d.hh.length + " 条记录");
+    toast("导入成功：" + histOf(src).length + " 期 / " + d.hh.length + " 条记录");
   } catch (e) {
     toast("导入失败：" + e.message);
   }
 }
 
 /* ── 事件绑定 ─────────────────────────────────────────────── */
+
+$("srcSeg").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-src]");
+  if (!btn) return;
+  if (btn.dataset.src === S.src) return;
+  setSrc(btn.dataset.src);
+});
 
 $("tabs").addEventListener("click", e => {
   const btn = e.target.closest("button[data-sid]");
@@ -1839,30 +2010,33 @@ $("tabs").addEventListener("click", e => {
 $("seg").addEventListener("click", e => {
   const btn = e.target.closest("button[data-km]");
   if (!btn) return;
-  const d = S.data[S.mode];
+  const d = S.data[S.src][S.mode];
   if (btn.dataset.km === d.km) return;
   d.km = btn.dataset.km;
-  saveState(S.mode);
+  saveState(S.src, S.mode);
   renderKill();
-  if (d.km === "auto" && S.hist.length >= 3) regen(S.mode, false, buildCtx());
+  if (d.km === "auto" && histOf(S.src).length >= 3) {
+    regen(S.src, S.mode, false, buildCtx(S.src));
+  }
   toast(d.km === "auto" ? "自动模式" : "手动模式：换一组后需手动更换");
 });
 
 $("btnReroll").addEventListener("click", () => {
-  if (S.hist.length < 3) { toast("数据不足，请先开始监听"); return; }
-  regen(S.mode, true, buildCtx());
+  if (histOf(S.src).length < 3) { toast("数据不足，请先开始监听"); return; }
+  regen(S.src, S.mode, true, buildCtx(S.src));
   toast("已重新杀号");
 });
 
 $("btnClr").addEventListener("click", () => {
-  const d = S.data[S.mode];
+  const d = S.data[S.src][S.mode];
   if (!d.hh.length) { toast("已经是空的了"); return; }
-  if (!confirm("清空【" + STRAT[S.mode].name + "】的 " + d.hh.length + " 条命中记录？")) return;
+  const tip = "清空【" + SRC[S.src].name + "源 · " + STRAT[S.mode].name + "】的 " + d.hh.length + " 条命中记录？";
+  if (!confirm(tip)) return;
   d.hh = [];
   d.consec = 0;
   d.lastKill = null;
   d.snaps = [];
-  saveState(S.mode);
+  saveState(S.src, S.mode);
   renderStats();
   renderList();
   toast("已清空");
@@ -1876,6 +2050,7 @@ $("btnCfg").addEventListener("click", () => {
   const tip = "TronGrid API Key（可留空）\n\n" +
     "申请：https://www.trongrid.io/register\n" +
     "填写后每小时 6 万次请求；不填仅 30 次左右，极易被限流。\n" +
+    "1 分钟源需要回溯更久的区块，没有 Key 基本跑不动。\n" +
     "仅保存在本机浏览器 localStorage。";
   const v = prompt(tip, S.apiKey || "");
   if (v === null) return;
@@ -1917,12 +2092,13 @@ window.addEventListener("hashchange", () => {
   if (STRAT[h] && h !== S.mode) setMode(h, false);
 });
 
-/* 倒计时 UI */
+/* 倒计时 UI（按当前源的开奖节奏） */
 setInterval(() => {
   if (!S.run) return;
-  if (S.cd === "wait" && S.nextTg) {
-    const left = Math.ceil((S.nextTg - Date.now()) / 1000);
-    $("cd").textContent = left > 0 ? "倒计时 " + left + "s" : "即将采集";
+  if (S.cd === "wait") {
+    const tg = nextDisplayTg();
+    const left = Math.ceil((tg - Date.now()) / 1000);
+    $("cd").textContent = left > 0 ? "倒计时 " + left + "s" : "即将开奖";
   } else if (S.cd === "block" && S.nextTg) {
     const waited = Math.max(0, Math.floor((Date.now() - S.nextTg) / 1000));
     $("cd").textContent = "等待区块 " + waited + "s";
@@ -1935,27 +2111,17 @@ setInterval(() => {
   if (STRAT[h]) S.mode = h;
 
   updateKeyHint();
-  renderTabs();
-  renderResult();
-  renderKill();
-  renderStats();
-  renderList();
+  render();
 
-  if (S.hist.length >= 3) {
-    const C = buildCtx();
-    for (const sid of SIDS) {
-      const d = S.data[sid];
-      if (!d.kr) regen(sid, false, C);
-      recalcConsec(d);
-    }
-    render();
+  if (histOf(S.src).length >= 3) {
+    for (const s of SRC_KEYS) initKills(s);
   }
 
   if (loadJSON(LS.run, false)) {
     start();
   } else {
-    $("cd").textContent = S.cm ? "已恢复" : "等待";
-    setPill("", S.cm ? "已恢复" : "待机");
+    $("cd").textContent = histOf(S.src).length ? "已恢复" : "等待";
+    setPill("", histOf(S.src).length ? "已恢复" : "待机");
   }
 })();
 </script>
