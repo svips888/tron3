@@ -155,7 +155,6 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 <div class="hd">
 <h1>
   <select id="freqSelect">
-    <option value="15s">波场取数 (15s)</option>
     <option value="30s">波场取数 (30s)</option>
     <option value="1m">波场取数 (1m)</option>
   </select>
@@ -209,6 +208,7 @@ const urlParams = new URLSearchParams(window.location.search);
 let paramAlgo = urlParams.get('algo');
 if(paramAlgo && ['star5', 'star2', 'dan'].includes(paramAlgo)) algo = paramAlgo;
 let savedFreq = localStorage.getItem("tron_freq") || "30s";
+if(savedFreq === '15s') savedFreq = '30s'; // 如果之前存的是15s，强制重置为30s
 freq = savedFreq;
 
 D("freqSelect").value = freq;
@@ -297,9 +297,8 @@ function pid(ts){
   const d=new Date(ts);
   const secs = d.getHours()*3600 + d.getMinutes()*60 + d.getSeconds();
   let idx;
-  if(freq === '15s') idx = Math.floor(secs / 15);
-  else if(freq === '1m') idx = Math.floor(secs / 60);
-  else idx = Math.floor(secs / 30);
+  if(freq === '1m') idx = Math.floor(secs / 60);
+  else idx = Math.floor(secs / 30); // 默认 30s
   return String(d.getFullYear()).slice(-2)+p2(d.getMonth()+1)+p2(d.getDate())+String(idx).padStart(4,"0");
 }
 function ul(){D("lu").textContent=lu?ft(lu):"—"}
@@ -502,20 +501,15 @@ function vlRecent(kills){
   const r3 = hist100.slice(0, 3);
   if(algo === 'star5') {
     if(!kills || kills.length !== 5) return {ok:0};
-    for(let i=0;i<5;i++){
-      const u=new Set(r3.map(p=>Number(p.digits[i])));
-      if(u.size >= 9) continue; // 核心修复：若某位置近3期覆盖了9个以上数字，放宽限制
-      if(u.has(kills[i]))return{ok:0}
-    }
+    for(let i=0;i<5;i++){const u=new Set(r3.map(p=>Number(p.digits[i])));if(u.has(kills[i]))return{ok:0}}
   } else if(algo === 'star2') {
     if(!kills || kills.length !== 2) return {ok:0};
     const p4=new Set(r3.map(p=>Number(p.digits[3]))), p5=new Set(r3.map(p=>Number(p.digits[4])));
-    if(p4.size < 9 && kills[0].some(d=>p4.has(d))) return {ok:0};
-    if(p5.size < 9 && kills[1].some(d=>p5.has(d))) return {ok:0};
+    if(kills[0].some(d=>p4.has(d)) || kills[1].some(d=>p5.has(d))) return {ok:0};
   } else if(algo === 'dan') {
     if(!kills || typeof kills.pos !== 'number') return {ok:0};
     const used=new Set(r3.map(p=>Number(p.digits[kills.pos])));
-    if(used.size < 9 && kills.nums.some(d=>used.has(d))) return {ok:0};
+    if(kills.nums.some(d=>used.has(d))) return {ok:0};
   }
   return {ok:1};
 }
@@ -881,17 +875,11 @@ function dg(force){
       break;
     }
   }
-  
-  // 终极兜底：如果所有尝试都失败，强制生成一组号码，确保页面不会卡住
-  if(!pick) {
-    pick = { 
-      kills: algo === 'star5' ? [0,1,2,3,4] : (algo === 'star2' ? [[0,1],[2,3]] : {pos: 0, nums: [0,1,2]}),
-      mode: 'random', 
-      bt: {hit:0,miss:0,rate:0},
-      alt: {coldRate:'--',hotRate:'--',randomRate:'--',balancedRate:'--',streakRate:'--'}
-    };
+  if(!pick) pick=genKillFull(hist100);
+  if(!pick){
+    D("kr").innerHTML='<div class="kf"><div class="kc bd">生成失败，点击换一组重试</div></div>';
+    return;
   }
-
   kr={
     kills:pick.kills, check:vlRecent(pick.kills), generatedAt:Date.now(),
     mode:pick.mode, bt:pick.bt, alt:pick.alt, kept:false
@@ -934,17 +922,7 @@ function makeTargets(count) {
   const base = d.getTime();
   const tgs = [];
   
-  if (freq === '15s') {
-    for (let m = 0; m < Math.ceil(count / 4) + 3; m++) {
-      const mb = base - m * 60000;
-      const t00 = mb, t15 = mb + 15000, t30 = mb + 30000, t45 = mb + 45000;
-      if (t45 < now - 800) tgs.push(t45);
-      if (t30 < now - 800) tgs.push(t30);
-      if (t15 < now - 800) tgs.push(t15);
-      if (t00 < now - 800) tgs.push(t00);
-      if (tgs.length >= count) break;
-    }
-  } else if (freq === '1m') {
+  if (freq === '1m') {
     for (let m = 0; m < count + 3; m++) {
       const mb = base - m * 60000;
       const t00 = mb;
@@ -999,11 +977,10 @@ async function collectBatch(count,progressEl){
 async function catchUp(){
   if(!run || tic || catchingUp) return false;
   catchingUp = true;
-  D("cp2").textContent = "采集中...";
-  
   try {
     if(hist100.length < 3){
       st("wn", "加载中…");
+      D("cp2").textContent = "加载中…";
       try {
         const winners = await collectBatch(30, null);
         if(winners && winners.length){
@@ -1027,7 +1004,7 @@ async function catchUp(){
       winners = await collectBatch(6, null);
     } catch(e) { console.warn('更新失败', e); }
 
-    if(winners && winners.length > 0){
+    if(winners && winners.length >= 3){
       const sorted = [...winners].sort((a,b) => b.tg - a.tg);
       const oldestNewTg = sorted[sorted.length - 1].tg;
       const olderHist = hist100.filter(h => h.tg < oldestNewTg);
@@ -1036,27 +1013,28 @@ async function catchUp(){
       cm = hist100[0];
       rm(cm);
 
-      // 确保有新号码时，一定有杀号可以用于判定
-      if(!kr) dg();
-      const kToUse = kr ? kr.kills : (algo==='star5'?[0,1,2,3,4]:[ [0,1], [2,3] ]);
-
+      const recentHits = [];
       for(const w of sorted){
-        const result = judgeResult(kToUse, w.digits);
+        const snap = killAt(w.tg);
+        if(!snap) continue;
+        const kills = snap.kills;
+        const mode = snap.mode;
+        const result = judgeResult(kills, w.digits);
+        
         let kCopy;
-        if(algo === 'star5') kCopy = [...kToUse];
-        else if(algo === 'star2') kCopy = [[...kToUse[0]], [...kToUse[1]]];
-        else if(algo === 'dan') kCopy = {pos:kToUse.pos, nums:[...kToUse.nums]};
-
-        if (!hh.some(x => pid(x.tg) === pid(w.tg))) {
-          hh.unshift({tg: w.tg, height: w.height, kills: kCopy, open: w.digits, result, mode: 'cold'});
-        }
+        if(algo === 'star5') kCopy = [...kills];
+        else if(algo === 'star2') kCopy = [[...kills[0]], [...kills[1]]];
+        else if(algo === 'dan') kCopy = {pos:kills.pos, nums:[...kills.nums]};
+        
+        recentHits.push({tg: w.tg, height: w.height, kills: kCopy, open: w.digits, result, mode});
       }
-      
-      hh.sort((a,b) => b.tg - a.tg);
-      if(hh.length > HIT_MAX) hh.length = HIT_MAX;
+
+      const recentTgSet = new Set(sorted.map(w => w.tg));
+      hh = hh.filter(h => !recentTgSet.has(h.tg));
+      hh = [...recentHits, ...hh].sort((a,b) => b.tg - a.tg).slice(0, HIT_MAX);
 
       if(hh.length > 0){
-        lastKill = hh[0];
+        lastKill = { kills: hh[0].kills, mode: hh[0].mode, result: hh[0].result };
       }
       recalcConsec();
       rhh();
@@ -1097,7 +1075,7 @@ async function start(){
   st("on","监听中");sv();
   
   if(loopTimer) clearInterval(loopTimer);
-  let ms = freq === '15s' ? 15000 : (freq === '1m' ? 60000 : 30000);
+  let ms = freq === '1m' ? 60000 : 30000;
   
   nextTickTime = Date.now() + ms;
   loopTimer = setInterval(() => { 
@@ -1214,7 +1192,7 @@ setInterval(() => {
 
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden&&run){
-    let ms = freq === '15s' ? 15000 : (freq === '1m' ? 60000 : 30000);
+    let ms = freq === '1m' ? 60000 : 30000;
     nextTickTime = Date.now() + ms;
     catchUp();
     if(audioCtx && audioCtx.state==='suspended'){
