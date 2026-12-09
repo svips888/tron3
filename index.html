@@ -143,8 +143,8 @@ main{padding:8px;max-width:600px;margin:0 auto;display:flex;flex-direction:colum
 .st-trend .bar.g{background:#0f9;opacity:.8}
 .st-trend .bar.r{background:#f57;opacity:.7}
 .st-empty{text-align:center;color:#444;font-size:11px;padding:24px 0}
-.keepalive{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#888;padding:6px 10px;background:#0c0c0c;border-radius:6px;border:1px solid #1a1a1a;margin-top:8px}
-.keepalive .dot{width:6px;height:6px;border-radius:50%;background:#555}
+.keepalive{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#888;padding:6px 10px;background:#0c0c0c;border-radius:6px;border:1px solid #1a1a1a;margin-top:8px;transition:.2s}
+.keepalive .dot{width:6px;height:6px;border-radius:50%;background:#555;transition:.2s}
 .keepalive.on{color:#0f9;border-color:rgba(0,255,153,.2)}
 .keepalive.on .dot{background:#0f9;box-shadow:0 0 6px #0f9}
 .banner{font-size:10.5px;color:#888;padding:6px 10px;background:rgba(255,204,0,.06);border:1px solid rgba(255,204,0,.2);border-radius:6px;text-align:center;line-height:1.5;margin-bottom:4px}
@@ -267,6 +267,11 @@ function startAudioKeepAlive(){
     osc.start();
     setTimeout(()=>{try{osc.stop();osc.disconnect()}catch(e){}},60000);
   }catch(e){}
+}
+function updateKaUI(on){
+  const el=D("ka");
+  if(on){el.className="keepalive on";D("kaText").textContent="后台保活已启用";}
+  else{el.className="keepalive";D("kaText").textContent="后台保活未启用";}
 }
 
 function getSK(){ return "tron_" + algo + "_" + freq; }
@@ -1005,7 +1010,6 @@ async function catchUp(){
       return true;
     }
 
-    // 不在这里写死“更新中...”，交给页面统一定时器刷新
     let winners = null;
     try {
       winners = await collectBatch(6, null);
@@ -1068,8 +1072,9 @@ async function start(){
   run=1;sv();
   D("tg").disabled=true;D("tg").textContent="加载中…";st("on","加载中…");
   
-  startWorker();
+  const workerOk = startWorker();
   startAudioKeepAlive();
+  updateKaUI(workerOk);
   
   if(cm)rm(cm);rhh();renderStats();if(kr)rk();
   
@@ -1094,6 +1099,7 @@ function stop(){
   run=0;
   if(loopTimer)clearInterval(loopTimer);loopTimer=null;
   stopWorker();
+  updateKaUI(false);
   D("cp2").textContent="已暂停";
   D("tg").textContent="开始监听";
   D("tg").classList.remove("stop");
@@ -1172,7 +1178,6 @@ D("cfg").onclick=()=>{
   toast(v.trim()?"已保存 API Key":"已清空 API Key");
 };
 
-// 统一的倒计时控制心跳
 setInterval(() => {
   if(!run) return;
   
