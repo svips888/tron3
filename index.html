@@ -1253,10 +1253,11 @@ function recentSets(hist, n) {
 function digitScore(score, freq, pos, d, mode) {
   const f = freq[d] || 0;
   switch (mode) {
-    case "hot": return score[pos][d] * 100 + f * 15;
-    case "cold": return -score[pos][d] * 100 - f * 15;
-    case "balanced": return -Math.abs(score[pos][d] - 0.1) * 100 - f * 5;
-    default: return /** 按模式排序某位置的可选数字 */
+   default: return 0;
+  }
+}
+
+/** 按模式排序某位置的可选数字 */
 function rankDigits(score, freq, pos, mode, streak, banned) {
   const out = [];
   for (let d = 0; d < 10; d++) {
