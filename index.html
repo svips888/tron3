@@ -426,7 +426,7 @@ const SRC = {
    key: "m60",
    name: "1 分钟",
    step: 60000,          // 一期 60 秒
-   slots: [03],          // 每分钟只取 :03 这一个采样点
+   slots: [3],          // 每分钟只取 :3 这一个采样点
    perDay: 1440,
    pid(ts) {
      if (!ts) return "0000000000";
