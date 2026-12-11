@@ -1,2 +1,2562 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0a0a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="波场取数"><meta name="description" content="波场区块哈希取数 · 30秒 / 1分钟 双开奖源 · 五星 / 二星 / 定位胆"><title>波场取数 · 双源三合一</title><style>:root{  --bg:#0a0a0a; --panel:#141414; --panel2:#0c0c0c; --line:#242424;  --fg:#eee; --dim:#888; --dimmer:#5a5a5a;  --ok:#0f9; --bad:#f57; --warn:#fc0;  --c-cold:#5b8cff; --c-hot:#ff9e42; --c-rand:#b088ff; --c-bal:#3ee6c4; --c-streak:#fc0;}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0}body{  background:var(--bg);color:var(--fg);  font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;  padding-bottom:calc(70px + env(safe-area-inset-bottom,0));  -webkit-user-select:none;user-select:none;overscroll-behavior-y:contain;}button{font-family:inherit}/* ── 顶栏 ── */.top{  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;  padding:calc(8px + env(safe-area-inset-top,0)) 12px 8px;  background:rgba(15,15,15,.94);backdrop-filter:blur(12px);  border-bottom:1px solid #1a1a1a;}.top h1{margin:0;font-size:14px;font-weight:700;flex:1;letter-spacing:.3px}.pill{  font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid #333;  color:var(--dim);white-space:nowrap;transition:.2s;}.pill.on{color:var(--ok);border-color:var(--ok);background:rgba(0,255,153,.06)}.pill.wn{color:var(--warn);border-color:var(--warn);background:rgba(255,204,0,.06)}.pill.er{color:var(--bad);border-color:var(--bad);background:rgba(255,85,119,.06)}.icon{  width:28px;height:28px;flex:none;border-radius:50%;border:1px solid #333;  background:#1a1a1a;color:var(--dim);font-size:14px;line-height:1;  display:grid;place-items:center;cursor:pointer;}.icon:active{background:#222}/* ── 玩法切换 ── */.tabs{  position:sticky;z-index:19;display:flex;gap:6px;padding:8px 12px;  top:calc(45px + env(safe-area-inset-top,0));  background:rgba(10,10,10,.94);backdrop-filter:blur(12px);  border-bottom:1px solid #161616;}.tabs button{  flex:1;padding:7px 4px;border-radius:8px;border:1px solid #262626;  background:#131313;color:var(--dim);font-size:12px;font-weight:600;  cursor:pointer;transition:.15s;}.tabs button.on{  color:#000;background:linear-gradient(180deg,#0f9,#0c9);  border-color:transparent;box-shadow:0 2px 10px -4px rgba(0,255,153,.6);}/* ── 布局 ── */main{padding:10px 8px;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:9px}.card{  background:linear-gradient(180deg,#161616,#131313);  border:1px solid #262626;border-radius:11px;padding:12px;  box-shadow:0 2px 14px -8px rgba(0,0,0,.9);}.row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--dim)}.row.between{margin-top:10px;gap:8px}.row .grow{flex:1}.empty{  text-align:center;color:#666;font-size:11.5px;padding:16px;  border:1px dashed #2a2a2a;border-radius:8px;margin-top:8px;}/* ── 开奖源切换 ── */.srcbar{  display:flex;align-items:center;justify-content:space-between;gap:10px;  padding:7px 10px;background:#101010;border:1px solid #222;border-radius:9px;}.srcbar .lab{font-size:10.5px;color:#6e6e6e;letter-spacing:.5px}.srcbar .lab b{color:#cfcfcf;font-weight:600}.srcbar .seg button{padding:4px 14px;font-size:11px}.srcmeta{font-size:10.5px;color:#666;white-space:nowrap;font-variant-numeric:tabular-nums}/* ── 开奖号 ── */.pid{text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--ok);letter-spacing:1.5px;margin-top:10px}.digits{  font-size:42px;font-weight:800;letter-spacing:6px;margin:8px 0;  color:var(--ok);min-height:50px;line-height:1.1;text-align:center;  word-break:break-all;font-variant-numeric:tabular-nums;  text-shadow:0 0 24px rgba(0,255,153,.28);}.digits.idle{color:#3a3a3a;text-shadow:none}.meta{font-size:11px;color:var(--dim);text-align:center;padding-top:6px;border-top:1px dashed #222;margin-top:4px}.meta b{color:var(--fg);font-weight:600}.keep{  display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--dim);  padding:6px 10px;background:var(--panel2);border-radius:6px;border:1px solid #1a1a1a;margin-top:8px;}.keep i{width:6px;height:6px;border-radius:50%;background:#555;flex:none;font-style:normal}.keep.on{color:var(--ok);border-color:rgba(0,255,153,.2)}.keep.on i{background:var(--ok);box-shadow:0 0 6px var(--ok)}.hint{  margin-top:8px;padding:6px 10px;border-radius:6px;font-size:10.5px;line-height:1.6;  color:var(--warn);background:rgba(255,204,0,.07);border:1px solid rgba(255,204,0,.18);text-align:center;}.hint a{color:var(--warn);text-decoration:underline}/* ── 杀号区 ── */.killbox{  margin-top:8px;padding:16px 8px 12px;border-radius:9px;text-align:center;  background:radial-gradient(ellipse at center,rgba(0,255,153,.06),transparent 70%),#000;  border:1px solid #1c1c1c;}.knrow{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}.knpos{display:flex;flex-direction:column;gap:5px;align-items:center}.knpos .lbl{font-size:9.5px;color:#666;letter-spacing:.8px}.knpos .lbl b{color:#3ee6c4;font-size:11px}.knpos .digits-row{display:flex;gap:6px}.digit{  display:inline-grid;place-items:center;min-width:34px;height:40px;padding:0 2px;  border-radius:7px;background:rgba(0,255,153,.08);border:1px solid rgba(0,255,153,.3);  color:var(--ok);font-size:25px;font-weight:800;line-height:1;  font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(0,255,153,.3);}.knsep{font-size:20px;color:#333;font-weight:300}.kcmp{margin-top:11px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:10px}.kcmp .cmp{background:var(--panel2);border:1px solid #1e1e1e;border-radius:5px;padding:6px 2px;text-align:center}.kcmp .cn{color:#666;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kcmp .cv{font-weight:700;font-size:12px;color:#888;font-variant-numeric:tabular-nums}.kcmp .cmp.pick{border-color:rgba(0,255,153,.4);background:rgba(0,255,153,.05)}.kcmp .cmp.pick .cv{color:var(--ok)}.kstat{margin-top:10px;font-size:10.5px;color:#666;text-align:center;line-height:1.65}.kstat b{color:var(--warn)}.kstat .guabadge{color:var(--bad)}.kstat .okbadge{color:var(--ok)}.note{margin-top:6px;padding:5px 8px;border-radius:5px;font-size:10.5px;color:var(--warn);background:rgba(255,204,0,.08);text-align:center;border:1px solid rgba(255,204,0,.15)}/* ── 分段控件 / 按钮 ── */.seg{display:inline-flex;padding:2px;border-radius:16px;background:#000;border:1px solid #333}.seg button{border:none;background:transparent;color:var(--dim);font-size:10.5px;padding:4px 12px;border-radius:14px;cursor:pointer;transition:.15s}.seg button.on{color:#000;background:var(--ok);font-weight:700}.btn{  width:100%;height:46px;border-radius:10px;border:none;cursor:pointer;  font-size:14.5px;font-weight:700;color:#000;  background:linear-gradient(180deg,#0f9,#0c9);  box-shadow:0 3px 12px -4px rgba(0,255,153,.45);transition:.15s;}.btn:active{transform:scale(.99)}.btn:disabled{opacity:.5;box-shadow:none}.btn.live{color:#fff;background:linear-gradient(180deg,#f57,#e44);box-shadow:0 3px 12px -4px rgba(255,85,119,.45)}.btn.ghost{  background:#1a1a1a;color:var(--fg);border:1px solid #333;  width:auto;padding:0 14px;box-shadow:none;height:32px;font-size:12px;border-radius:7px;}.btn.ghost:active{background:#222}.link{font-size:11px;background:none;border:none;color:#09f;padding:3px 5px;cursor:pointer}.acts{display:flex;gap:2px}/* ── 统计 ── */.st-hero{text-align:center;padding:14px 0 10px}.st-label{font-size:10.5px;color:#666;letter-spacing:.8px;margin-bottom:10px}.st-main{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}.st-num{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-2px}.st-num.good{color:var(--ok)} .st-num.bad{color:var(--bad)} .st-num.neutral{color:#666}.st-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;font-size:11.5px;font-weight:700}.st-badge.good{background:rgba(0,255,153,.12);color:var(--ok)}.st-badge.bad{background:rgba(255,85,119,.12);color:var(--bad)}.st-badge.neutral{background:#1a1a1a;color:#666}.st-sub{font-size:12px;color:var(--dim);margin-top:10px}.st-sub b{color:#ccc;font-weight:600}.st-cur{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #1a1a1a}.st-cur .box{background:var(--panel2);border:1px solid #1e1e1e;border-radius:10px;padding:12px 8px;text-align:center;transition:.2s}.st-cur .box .lbl{font-size:10.5px;color:#666;margin-bottom:6px}.st-cur .box .big{font-size:32px;font-weight:800;line-height:1;color:#555;font-variant-numeric:tabular-nums}.st-cur .box .unit{font-size:10px;color:#555;margin-top:3px}.st-cur .box.win.active{border-color:rgba(0,255,153,.5);background:rgba(0,255,153,.06)}.st-cur .box.win.active .big{color:var(--ok);text-shadow:0 0 20px rgba(0,255,153,.35)}.st-cur .box.win.active .unit{color:var(--ok)}.st-cur .box.lose.active{border-color:rgba(255,85,119,.5);background:rgba(255,85,119,.06)}.st-cur .box.lose.active .big{color:var(--bad);text-shadow:0 0 20px rgba(255,85,119,.35)}.st-cur .box.lose.active .unit{color:var(--bad)}.st-max{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.st-max .box{background:var(--panel2);border:1px solid #1e1e1e;border-radius:8px;padding:10px 8px;text-align:center;position:relative;overflow:hidden}.st-max .box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}.st-max .box.win::before{background:var(--ok)}.st-max .box.lose::before{background:var(--bad)}.st-max .box .lbl{font-size:10px;color:#666;margin-bottom:5px}.st-max .box .big{font-size:22px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.st-max .box.win .big{color:var(--ok)}.st-max .box.lose .big{color:var(--bad)}.st-max .box .unit{font-size:10px;color:#666;margin-top:2px}.st-row{display:flex;justify-content:center;align-items:center;gap:12px;padding:12px 0 10px;margin-top:10px;border-top:1px solid #1a1a1a;font-size:11.5px;color:#666;flex-wrap:wrap}.st-row .item{display:flex;align-items:center;gap:6px}.st-row .item b{font-weight:700;font-variant-numeric:tabular-nums}.st-row .item .dot{width:6px;height:6px;border-radius:50%;background:#555}.st-row .item.good .dot{background:var(--ok)} .st-row .item.good b{color:var(--ok)}.st-row .item.bad .dot{background:var(--bad)} .st-row .item.bad b{color:var(--bad)}.st-row .item.neutral b{color:var(--dim)}.st-divider{color:#333;font-size:10px}.st-trend-hd{font-size:10px;color:#666;text-align:center;margin:12px 0 6px;letter-spacing:.5px}.st-trend{display:flex;gap:1px;height:44px;align-items:flex-end;padding:6px 2px;background:var(--panel2);border-radius:6px;border:1px solid #1a1a1a}.st-trend .bar{flex:1;min-width:1px;border-radius:1px;transition:height .2s}.st-trend .bar.g{background:var(--ok);opacity:.8}.st-trend .bar.r{background:var(--bad);opacity:.7}/* ── 记录列表 ── */.listbar{margin-top:2px;padding:0 2px}.hlist{display:flex;flex-direction:column;gap:5px;max-height:60vh;overflow-y:auto;padding-right:2px;-webkit-overflow-scrolling:touch}.hlist::-webkit-scrollbar{width:4px}.hlist::-webkit-scrollbar-thumb{background:#333;border-radius:2px}.hit{padding:8px 10px;border-radius:7px;background:#151515;border:1px solid #262626;display:flex;flex-direction:column;gap:5px}.hit .top{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--dim)}.hit .top .h{font-variant-numeric:tabular-nums;color:#aaa}.hit .top .pid2{color:var(--ok);font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}.hit .top .tag{font-size:9.5px;padding:1px 6px;border-radius:3px;font-weight:700;border:1px solid transparent}.tag.cold{color:var(--c-cold);background:rgba(91,140,255,.12);border-color:rgba(91,140,255,.3)}.tag.hot{color:var(--c-hot);background:rgba(255,158,66,.12);border-color:rgba(255,158,66,.3)}.tag.random{color:var(--c-rand);background:rgba(176,136,255,.12);border-color:rgba(176,136,255,.3)}.tag.balanced{color:var(--c-bal);background:rgba(62,230,196,.12);border-color:rgba(62,230,196,.3)}.tag.streak{color:var(--c-streak);background:rgba(255,204,0,.12);border-color:rgba(255,204,0,.3)}.tag.replay{color:#8a8a8a;background:#1e1e1e;border-color:#333}.hit .res{font-size:12px;font-weight:800;padding:2px 12px;border-radius:5px;letter-spacing:1px}.hit .res.w{color:var(--ok);background:rgba(0,255,153,.12);box-shadow:inset 0 0 0 1px rgba(0,255,153,.25)}.hit .res.l{color:var(--bad);background:rgba(255,85,119,.12);box-shadow:inset 0 0 0 1px rgba(255,85,119,.25)}.hit .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:5px;border-top:1px dashed #222}.hit .col{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.hit .lb{font-size:9.5px;color:#666}.hit .vv{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:1.5px;font-weight:600;white-space:nowrap}.hit .vv.k{color:var(--warn)} .hit .vv.o{color:var(--ok)}/* ── 底栏 / 吐司 ── */.dock{  position:fixed;left:0;right:0;bottom:0;z-index:30;  padding:8px 12px calc(8px + env(safe-area-inset-bottom,0));  background:rgba(15,15,15,.95);backdrop-filter:blur(12px);border-top:1px solid #1a1a1a;}.dock-in{max-width:600px;margin:0 auto}.toast{  position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0));  transform:translateX(-50%);background:#222;padding:7px 14px;border-radius:6px;  font-size:11.5px;opacity:0;transition:.2s;z-index:40;max-width:82vw;  text-align:center;border:1px solid #333;pointer-events:none;}.toast.on{opacity:1}/* ── 设置弹层（微信内置浏览器禁用 prompt，必须自绘） ── */.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px}.modal[hidden]{display:none}.modal-in{width:100%;max-width:360px;background:#161616;border:1px solid #2c2c2c;border-radius:12px;padding:16px;box-shadow:0 20px 50px -20px #000}.modal-t{font-size:14px;font-weight:700;margin-bottom:6px}.modal-d{font-size:11px;color:#888;line-height:1.7;margin-bottom:12px}.modal-d a{color:#09f}.modal input{  width:100%;height:40px;border-radius:8px;border:1px solid #333;background:#0c0c0c;color:#eee;  padding:0 10px;font-size:16px;font-family:ui-monospace,Menlo,monospace;  -webkit-user-select:text;user-select:text;outline:none;}.modal input:focus{border-color:#0f9}.modal-btns{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}.modal-btns .btn.ghost{height:34px}@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style></head><body><header class="top">  <h1>波场取数</h1>  <div class="pill" id="pill"><span id="pillTxt">待机</span></div>  <button class="icon" id="btnCfg" title="设置" aria-label="设置">⚙</button></header><nav class="tabs" id="tabs">  <button data-sid="five">五星</button>  <button data-sid="duo">二星</button>  <button data-sid="dan">定位胆</button></nav><main>  <div class="srcbar">    <div>      <div class="lab">开奖源</div>      <div class="seg" id="srcSeg" style="margin-top:4px">        <button data-src="s30" class="on">30 秒</button>        <button data-src="m60">1 分钟</button>      </div>    </div>    <div class="srcmeta" id="srcMeta">每日 2880 期</div>  </div>  <section class="card">    <div class="row"><span>当前结果</span><span id="cd">等待</span></div>    <div class="pid" id="pid">—期</div>    <div class="digits idle" id="dg">-----</div>    <div class="meta">高度 <b id="ht">—</b> · 尾数 <b id="ws">—</b> · 更新 <span id="lu">—</span></div>    <div class="keep" id="ka"><i></i><span id="kaTxt">后台保活未启用</span></div>    <div class="hint" id="errHint" hidden></div>    <div class="hint" id="keyHint" hidden>未设置 TronGrid API Key，容易被限流 · <a href="#" id="hintSet">去设置</a></div>  </section>  <section class="card">    <div class="row"><span id="killTitle">杀号</span></div>    <div id="killBody"></div>    <div class="row between">      <div class="seg" id="seg">        <button data-km="auto" class="on">自动</button>        <button data-km="manual">手动</button>      </div>      <button class="btn ghost" id="btnReroll">换一组</button>    </div>    <div class="note" id="manualNote" hidden>最近期已更新，点「换一组」</div>  </section>  <section class="card">    <div class="row"><span>实盘统计（近 100 期）</span></div>    <div id="stats"></div>  </section>  <div class="row listbar">    <span>命中记录 <span id="cnt">(0/100)</span></span>    <div class="acts">      <button class="link" id="btnExp">导出</button>      <button class="link" id="btnImp">导入</button>      <button class="link" id="btnClr">清空</button>    </div>  </div>  <div class="hlist" id="hlist"></div></main><div class="dock"><div class="dock-in"><button class="btn" id="btnRun">开始监听</button></div></div><div class="toast" id="toast"></div><div class="modal" id="cfgModal" hidden>  <div class="modal-in">    <div class="modal-t">TronGrid API Key</div>    <div class="modal-d">      可留空。填写后每小时 6 万次请求，采集明显更快（不填约 4 次/秒，会被限流）。<br>      申请：<a href="https://www.trongrid.io/register" target="_blank" rel="noopener">trongrid.io/register</a>（免费）。<br>      仅保存在本机浏览器，请用只读权限的 Key。    </div>    <input id="cfgInput" type="text" inputmode="latin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴 API Key（可留空）">    <div class="modal-btns">      <button class="btn ghost" id="cfgClear">清空</button>      <button class="btn ghost" id="cfgCancel">取消</button>      <button class="btn ghost" id="cfgSave">保存</button>    </div>  </div></div><script>"use strict";/* ══════════════════════════════════════════════════════════════   波场取数 · 双开奖源三合一   · 30 秒源：每分钟 :03 / :33 两个采样点，每日 2880 期   · 1 分钟源：每分钟 :03 一个采样点，每日 1440 期   两个源共享同一份区块缓存，历史 / 命中记录 / 杀号 / 统计完全隔离   ══════════════════════════════════════════════════════════════ *//* ── §0 常量与工具 ─────────────────────────────────────────── */const API = "https://api.trongrid.io";const HIT_MAX = 100;       // 每个玩法保留的命中记录上限const HIST_MAX = 100;      // 每个源的历史期数上限const BT_WIN = 30;         // 回测窗口const SNAP_MAX = 200;      // 杀号快照上限const BLOCK_MAX = 320;     // 区块缓存上限（30 秒粒度；1 分钟源取满 100 期需 ~200 条）const BOOT_POINTS = 4;     // 首屏先取几个采样点（约 2 分钟），拿到就立刻出号const FETCH_WAIT = 25000;  // 等区块落链的最长时间const $ = id => document.getElementById(id);const p2 = n => String(n).padStart(2, "0");const ri = n => Math.floor(Math.random() * n);const pickOne = a => a[ri(a.length)];const clone = v => JSON.parse(JSON.stringify(v));const sleep = ms => new Promise(r => setTimeout(r, ms));function shuffle(a) {  for (let i = a.length - 1; i > 0; i--) {    const j = ri(i + 1);    const t = a[i]; a[i] = a[j]; a[j] = t;  }  return a;}function hhmmss(ts) {  if (!ts) return "—";  const d = new Date(ts);  return p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());}/** 区块哈希取末尾 5 位数字 */function tail5(hash) {  let out = "";  for (let i = hash.length - 1; i >= 0 && out.length < 5; i--) {    const ch = hash[i];    if (ch >= "0" && ch <= "9") out = ch + out;  }  return out.padStart(5, "0");}/* ── §1 开奖源定义 ─────────────────────────────────────────── */const SRC = {  s30: {    key: "s30",    name: "30 秒",    step: 30000,          // 一期 30 秒    slots: [3, 33],       // 每分钟内的采样秒    perDay: 2880,    /** 期号：YYMMDD + 当日第几期（4 位） */    pid(ts) {      if (!ts) return "0000000000";      const d = new Date(ts);      const secs = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();      return String(d.getFullYear()).slice(-2) + p2(d.getMonth() + 1) + p2(d.getDate())        + String(Math.floor(secs / 30)).padStart(4, "0");    },  },  m60: {    key: "m60",    name: "1 分钟",    step: 60000,          // 一期 60 秒    slots: [3],           // 每分钟只取 :03 这一个采样点    perDay: 1440,    pid(ts) {      if (!ts) return "0000000000";      const d = new Date(ts);      const secs = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();      return String(d.getFullYear()).slice(-2) + p2(d.getMonth() + 1) + p2(d.getDate())        + String(Math.floor(secs / 60)).padStart(4, "0");    },  },};const SRC_KEYS = ["s30", "m60"];/** 该 tg 是否属于某个源的采样点 */function tgInSource(srcKey, tg) {  if (!tg) return false;  return SRC[srcKey].slots.indexOf(new Date(tg).getSeconds()) >= 0;}/* ── §2 本地存储 ───────────────────────────────────────────── */const LS = {  blocks: "bc:blocks",   // 共享区块缓存  hist: "bc:hist",       // 旧版本键（迁移用）  lu: "bc:lu",  key: "bc:key",  mode: "bc:mode",  src: "bc:src",  run: "bc:run",  slot: "bc:slot",       // 采样点方案版本（换方案时作废旧源记录）  st: (src, sid) => "bc:st:" + src + ":" + sid,  stOld: sid => "bc:st:" + sid,};function loadJSON(k, def) {  try {    const v = localStorage.getItem(k);    return v ? JSON.parse(v) : def;  } catch (e) { return def; }}function saveJSON(k, v) {  try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}}/* ── §3 全局状态 ───────────────────────────────────────────── */const SIDS = ["five", "duo", "dan"];function blankState() {  return { hh: [], kr: null, km: "auto", consec: 0, lastKill: null, snaps: [] };}const S = {  mode: "five",  src: "s30",  blocks: [],      // 共享区块缓存（30 秒粒度，按 tg 降序）  lu: 0,  run: false,  apiKey: "",  cd: "idle",      // idle | wait | block | done  nextTg: 0,  lastTg: 0,  timer: null,  ticking: false,  catchingUp: false,  extending: false,  fails: 0,  lastErr: "",  data: {},        // data[src][sid]};/* 区块缓存：优先读新键，读不到则从旧键迁移 */(function loadBlocks() {  let arr = loadJSON(LS.blocks, null);  if (!Array.isArray(arr)) arr = loadJSON(LS.hist, []);  S.blocks = (Array.isArray(arr) ? arr : [])    .filter(b => b && b.tg && b.digits)    .map(b => ({      height: b.height || b.h || b.num || 0,      hash: b.hash || b.id || "",      digits: String(b.digits),      ts: b.ts || 0,      tg: b.tg,    }))    .filter(b => b.height && b.digits.length >= 5)    .sort((a, b) => b.tg - a.tg)    .slice(0, BLOCK_MAX);})();/* 各源 × 各玩法的独立状态 */SRC_KEYS.forEach(src => {  S.data[src] = {};  SIDS.forEach(sid => {    let v = loadJSON(LS.st(src, sid), null);    if (!v && src === "s30") v = loadJSON(LS.stOld(sid), null); // 老版本数据迁移    const d = Object.assign(blankState(), v || {});    // 老数据可能有脏字段，全部兜底成正确类型    if (!Array.isArray(d.hh)) d.hh = [];    if (!Array.isArray(d.snaps)) d.snaps = [];    if (!d.km) d.km = "auto";    if (typeof d.consec !== "number") d.consec = 0;    d.hh = d.hh.filter(x => x && x.tg && x.kills).sort((a, b) => b.tg - a.tg);    d.snaps = d.snaps.filter(x => x && x.fromTg && x.kills).sort((a, b) => a.fromTg - b.fromTg);    S.data[src][sid] = d;  });});/* 1 分钟源的采样点由 :33 改成 :03 后，旧记录对应的是另一批区块，一次性作废重算 */(function migrateSlotVersion() {  let ver = "";  try { ver = localStorage.getItem(LS.slot) || ""; } catch (e) {}  if (ver === "m60@03") return;  SIDS.forEach(sid => {    S.data.m60[sid] = blankState();    try { localStorage.removeItem(LS.st("m60", sid)); } catch (e) {}  });  try { localStorage.setItem(LS.slot, "m60@03"); } catch (e) {}})();S.mode = loadJSON(LS.mode, "five");if (SIDS.indexOf(S.mode) < 0) S.mode = "five";S.src = loadJSON(LS.src, "s30");if (SRC_KEYS.indexOf(S.src) < 0) S.src = "s30";S.lu = Number(loadJSON(LS.lu, 0)) || 0;try { S.apiKey = localStorage.getItem(LS.key) || ""; } catch (e) { S.apiKey = ""; }/** 取某个源的历史（按 tg 降序，最多 HIST_MAX 期） */function histOf(srcKey) {  if (srcKey === "s30") return S.blocks.slice(0, HIST_MAX);  const out = [];  for (const b of S.blocks) {    if (tgInSource(srcKey, b.tg)) {      out.push(b);      if (out.length >= HIST_MAX) break;    }  }  return out;}function saveState(src, sid) {  const d = S.data[src][sid];  saveJSON(LS.st(src, sid), {    hh: d.hh,    kr: d.kr,    km: d.km,    consec: d.consec,    lastKill: d.lastKill,    snaps: d.snaps.slice(-SNAP_MAX),  });}function saveBlocks() { saveJSON(LS.blocks, S.blocks); }function saveAllStates() {  for (const src of SRC_KEYS) for (const sid of SIDS) saveState(src, sid);}/* ── §4 链上 RPC ───────────────────────────────────────────── *//** * 请求闸门 = 漏桶限速 + 自适应退避。 * 实测：不带 API Key 时节点约 4 次/秒，8 次/秒有一半是 429； * 带 Key 可到 10 次/秒左右。旧实现每批 15 并发，第一批就被限流打死。 */const NET = {  active: 0, max: 6, gap: 280, base: 280,  q: [], ok: 0, err: 0, lastErr: "",  pen: 0, reward: 0, last: 0, pt: null,};/** 按有没有 API Key 设定基础速率 */function netBase() {  if (S.apiKey) return { max: 6, gap: 90 };  return { max: 6, gap: 280 };}/** 被限流：短期冷却 + 放慢出闸（不必太狠，否则吞吐直接崩） */function penalize() {  NET.pen = Math.min(NET.pen + 1, 4);  NET.gap = Math.min(Math.round(NET.gap * 1.6), 700);  NET.last = Math.max(NET.last, Date.now() + 350 * NET.pen);}/** 连续成功：慢慢恢复到基础速率 */function reward() {  NET.reward++;  if (NET.reward < 10) return;  NET.reward = 0;  const b = netBase();  NET.gap = Math.max(b.gap, Math.round(NET.gap * 0.9));  if (NET.pen > 0) NET.pen--;}function gate(fn, urgent) {  return new Promise((res, rej) => {    const job = { fn, res, rej };    if (urgent) NET.q.unshift(job); else NET.q.push(job);    pumpNet();  });}function pumpNet() {  if (!NET.q.length) return;  const now = Date.now();  if (now < NET.last) {    clearTimeout(NET.pt);    NET.pt = setTimeout(pumpNet, NET.last - now + 15);    return;  }  if (NET.active >= NET.max) return;   // 等有任务结束再出闸  const job = NET.q.shift();  NET.active++;  NET.last = Date.now() + NET.gap;  Promise.resolve()    .then(job.fn)    .then(v => { NET.ok++; reward(); job.res(v); }, e => { NET.err++; job.rej(e); })    .then(() => { NET.active = Math.max(0, NET.active - 1); pumpNet(); });  if (NET.q.length) {    clearTimeout(NET.pt);    NET.pt = setTimeout(pumpNet, NET.gap + 5);  }}async function rawRpc(path, body) {  const ctl = new AbortController();  const to = setTimeout(() => ctl.abort(), 9000);  const headers = { "Content-Type": "application/json" };  if (S.apiKey) headers["TRON-PRO-API-KEY"] = S.apiKey;  try {    const res = await fetch(API + path, {      method: "POST", headers, body: JSON.stringify(body), signal: ctl.signal, cache: "no-store",    });    if (!res.ok) throw new Error("HTTP " + res.status);    const txt = await res.text();    let json = null;    try { json = JSON.parse(txt); } catch (e) { throw new Error("节点响应异常"); }    if (json && json.Error) throw new Error("节点:" + json.Error);    return json;  } finally {    clearTimeout(to);  }}const RETRY_RE = /HTTP (429|5\d\d)|abort|Abort|Failed to fetch|network|响应异常|节点:|超时/i;/** 带重试的 RPC：限流 / 超时 / 5xx 指数退避（429 走全局冷却） */async function rpc(path, body, tries, urgent) {  const max = tries || 4;  let last = null;  for (let i = 0; i < max; i++) {    try {      const v = await gate(() => rawRpc(path, body), urgent);      NET.lastErr = "";      return v;    } catch (e) {      last = e;      NET.lastErr = (e && e.message) || "网络错误";      if (!RETRY_RE.test(NET.lastErr)) break;      if (/429/.test(NET.lastErr)) penalize();      else await sleep(400 * Math.pow(2, i) + ri(300));    }  }  throw last || new Error("请求失败");}async function fetchNow(urgent) {  const r = await rpc("/wallet/getnowblock", {}, 2, urgent);  const raw = r && r.block_header && r.block_header.raw_data;  if (!raw || !raw.number) throw new Error("节点无返回");  const out = { height: raw.number, ts: Number(raw.timestamp), at: Date.now() };  S.head = out;  return out;}/** 复用 3 秒内的链头，避免一轮同步里反复打节点 */async function getHead(maxAge) {  const age = maxAge === undefined ? 3000 : maxAge;  if (S.head && Date.now() - (S.head.at || 0) < age) return S.head;  return await fetchNow();}/* 区块缓存（内存，只用于定位「获胜区块」） */const BLC = new Map();function trimBlk() {  if (BLC.size <= 1200) return;  const keys = Array.from(BLC.keys()).sort((a, b) => a - b);  for (let i = 0; i < keys.length - 900; i++) BLC.delete(keys[i]);}async function blockAt(num, urgent) {  if (!num || num < 1) return null;  const hit = BLC.get(num);  if (hit) return hit;  const r = await rpc("/wallet/getblockbynum", { num }, 4, urgent);  const hdr = r && r.block_header && r.block_header.raw_data;  if (!r || !r.blockID || !hdr) throw new Error("区块 " + num + " 为空");  const b = { height: num, hash: r.blockID, digits: tail5(r.blockID), ts: Number(hdr.timestamp) };  BLC.set(num, b);  trimBlk();  return b;}/** 一次取多个高度（用于定位边界，少走来回） */async function batchBlocks(nums, urgent) {  const uniq = [];  const seen = new Set();  for (const n of nums) {    if (n >= 1 && n <= 1e9 && !seen.has(n)) { seen.add(n); uniq.push(n); }  }  const arr = await Promise.all(uniq.map(n => blockAt(n, urgent).catch(() => null)));  const m = new Map();  for (const b of arr) if (b) m.set(b.height, b);  return m;}/** * 找到「第一个时间戳 ≥ tg 的区块」，即该期的获胜区块。 * · 实时（tg 刚过 ≤15 秒）：从链头后退 1~3 块 * · 补历史：按实测「每块毫秒数」估高，一次只取相邻两块，通常 2 次请求； *   每成功一次就用（链头 − 结果）反推真实块间隔，后面的点位估得更准。 */async function findWinner(tg, head, urgent) {  if (!head || head.ts < tg) return null;  if (head.ts - tg <= 15000) {    let h = head.height;    let cur = await blockAt(h, urgent);    for (let i = 0; i < 12; i++) {      if (!cur || cur.ts < tg) return null;      if (h <= 1) return cur;      const prev = await blockAt(h - 1, urgent);      if (!prev) return cur;      if (prev.ts < tg) return cur;      cur = prev;      h--;    }    return cur;  }  const k = head.k && head.k > 2000 && head.k < 6000 ? head.k : 3000;  let n = head.height - Math.round((head.ts - tg) / k);  if (n < 2) n = 2;  if (n > head.height) n = head.height;  let win = null;  for (let round = 0; round < 5 && !win; round++) {    const m = await batchBlocks([n - 1, n], urgent);    const cur = m.get(n);    if (!cur) break;    if (cur.ts >= tg) {      const prev = m.get(n - 1);      if (!prev || prev.ts < tg) { win = cur; break; }      n -= 1;                       // 估计偏晚，往前挪一格      if (n < 2) { win = cur; break; }      continue;    }    // 估计偏早：往前找第一个 ≥ tg 的块    const ahead = await batchBlocks([Math.min(n + 1, head.height), Math.min(n + 2, head.height)], urgent);    const b1 = ahead.get(n + 1), b2 = ahead.get(n + 2);    if (b1 && b1.ts >= tg) { win = b1; break; }    if (b2 && b2.ts >= tg) { win = b2; break; }    n += 3;    if (n > head.height) break;  }  // 用结果反推真实块间隔，供同一链头下的其它点位复用  if (win && head.height > win.height && head.ts > win.ts) {    const per = (head.ts - win.ts) / (head.height - win.height);    if (per > 2000 && per < 6000) head.k = per;  }  return win;}/** 把一批 tg 解析成获胜区块（3 路并发，解析完一次性入缓存） */async function resolvePoints(tgs, onOne, bg) {  if (!tgs || !tgs.length) return 0;  // 已经有数据的点位不再重复请求（省配额）  const have = new Set();  for (const b of S.blocks) have.add(b.tg);  const todo = tgs.filter(tg => !have.has(tg));  if (!todo.length) return 0;  let head = null;  try { head = await getHead(4000); } catch (e) { head = null; }  if (!head) { S.lastErr = NET.lastErr || "获取链头失败"; return 0; }  const got = [];  let idx = 0;  async function worker() {    while (idx < todo.length) {      // 后台补历史时给实时结算让路      if (bg) { for (let g = 0; g < 40 && S.ticking; g++) await sleep(200); }      const tg = todo[idx++];      if (head.ts < tg) continue;      let b = null;      try { b = await findWinner(tg, head); } catch (e) { b = null; }      if (!b || b.ts < tg) continue;      const entry = { height: b.height, hash: b.hash, digits: b.digits, ts: b.ts, tg };      got.push(entry);      if (onOne) { try { onOne(entry); } catch (e) {} }    }  }  await Promise.all([worker(), worker(), worker()]);  if (!got.length) return 0;  mergeBlocks(got);  return got.length;}/** 最近 count 个采样点（两个源的并集：:03 / :33），降序 */function recentTgs(count) {  const now = Date.now();  const d = new Date(now);  d.setSeconds(0, 0);  const b = d.getTime();  const out = [];  const limit = Math.ceil(count / 2) + 3;  for (let m = 0; m < limit && out.length < count; m++) {    const mb = b - m * 60000;    if (mb + 33000 <= now - 1200) out.push(mb + 33000);    if (mb + 3000 <= now - 1200) out.push(mb + 3000);  }  return out.sort((x, y) => y - x).slice(0, count);}/** 某个源、fromTg 之前的 count 个采样点（按该源步长后退，用于补历史） */function tgsBefore(src, fromTg, count) {  const step = SRC[src].step;  const out = [];  let t = fromTg - step;  for (let i = 0; i < count && t > 1e12; i++, t -= step) out.push(t);  return out;}/** 合并进缓存（按 tg 去重、降序、截断），返回新增条数 */function mergeBlocks(fresh) {  if (!fresh || !fresh.length) return 0;  const oldTgs = new Set();  for (const b of S.blocks) oldTgs.add(b.tg);  const seen = new Set();  const merged = [];  let added = 0;  const push = b => {    if (!b || !b.tg || !b.digits || !b.height) return;    if (seen.has(b.tg)) return;    seen.add(b.tg);    if (!oldTgs.has(b.tg)) added++;    merged.push({ height: b.height, hash: b.hash || "", digits: String(b.digits), ts: b.ts || 0, tg: b.tg });  };  for (const b of fresh) push(b);  for (const b of S.blocks) push(b);  merged.sort((a, b) => b.tg - a.tg);  S.blocks = merged.slice(0, BLOCK_MAX);  saveBlocks();  return added;}/* ── §5 调度与保活 ─────────────────────────────────────────── */let worker = null, audioCtx = null, osc = null, oscTimer = null, lastAudio = 0;const WORKER_SRC =  "let t=null;self.onmessage=function(e){if(e.data==='start'){if(t)clearInterval(t);" +  "t=setInterval(function(){self.postMessage('tick')},1000)}else{clearInterval(t);t=null}};";function keepRunWorker(on) {  try {    if (on) {      if (!worker) {        const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: "application/javascript" }));        worker = new Worker(url);        worker.onmessage = () => heartbeat();      }      worker.postMessage("start");      return true;    } else {      if (worker) worker.postMessage("stop");      return false;    }  } catch (e) { return false; }}/** 极低音量的无声振荡器，配合 Worker 提高移动端后台存活率 */function keepAudio() {  try {    if (!audioCtx) {      const AC = window.AudioContext || window.webkitAudioContext;      if (!AC) return false;      audioCtx = new AC();    }    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});    if (!osc) {      osc = audioCtx.createOscillator();      const gain = audioCtx.createGain();      gain.gain.value = 0.00001;      osc.type = "sine";      osc.frequency.value = 440;      osc.connect(gain);      gain.connect(audioCtx.destination);      osc.start();    }    clearTimeout(oscTimer);    oscTimer = setTimeout(() => {      try { osc.stop(); osc.disconnect(); } catch (e) {}      osc = null;    }, 55000);    return true;  } catch (e) { return false; }}function setKeepUI(on) {  const el = $("ka");  el.className = on ? "keep on" : "keep";  $("kaTxt").textContent = on ? "后台保活已启用" : "后台保活未启用";}function heartbeat() {  if (!S.run || S.catchingUp || S.ticking) return;  const now = Date.now();  if (now - lastAudio > 30000) { keepAudio(); lastAudio = now; }  if (!S.nextTg) { schedule(); return; }  if (now >= S.nextTg + 400 && S.lastTg < S.nextTg) {    clearTimeout(S.timer);    S.timer = setTimeout(tick, 30);  }}/** 采集用的下一个采样点（两个源的并集，即整分 :03 / :33） */function nextTarget() {  const now = Date.now();  const d = new Date(now);  d.setSeconds(0, 0);  const b = d.getTime();  const cands = [b + 3000, b + 33000, b + 63000];  // 允许回头补「刚错过 2 秒内」的那一期；已结算过的（≤ lastTg）跳过  for (const t of cands) {    if (t - now >= -2000 && t > S.lastTg + 400) return t;  }  return b + 63000;}/** 当前源的下一个开奖点（用于倒计时展示） */function nextDisplayTg() {  const now = Date.now();  const d = new Date(now);  d.setSeconds(0, 0);  const b = d.getTime();  const cands = [];  for (let k = 0; k <= 1; k++) {    for (const s of SRC[S.src].slots) cands.push(b + k * 60000 + s * 1000);  }  cands.sort((x, y) => x - y);  for (const t of cands) if (t - now >= 50) return t;  return cands[cands.length - 1];}function schedule() {  if (!S.run || S.ticking) return;  clearTimeout(S.timer);  const now = Date.now();  if (S.nextTg && now > S.nextTg + 400 && S.lastTg < S.nextTg) {    S.timer = setTimeout(tick, 30);    return;  }  S.nextTg = nextTarget();  S.cd = "wait";  S.timer = setTimeout(tick, Math.max(60, S.nextTg - now + 60));}let tickSeq = 0;async function tick() {  if (!S.run || S.ticking) return;  const seq = ++tickSeq;  const tg = S.nextTg || nextTarget();  S.nextTg = tg;  // 设备挂起太久（>3 分钟）就跳过这期，交给同步流程补  if (Date.now() - tg > 180000) { S.nextTg = 0; schedule(); return; }  S.ticking = true;  S.tickAt = Date.now();  S.cd = "block";  let done = false;  try {    // 1) 等链上出现覆盖 tg 的区块    let head = null;    const deadline = Date.now() + FETCH_WAIT;    let wait = 250;    while (Date.now() < deadline) {      try { head = await fetchNow(true); } catch (e) { head = null; }      if (head && head.ts >= tg) break;      head = null;      await sleep(wait);      wait = Math.min(wait + 120, 900);    }    if (!head) throw new Error(NET.lastErr || "区块未出");    // 2) 定位该期的获胜区块（第一个 ts ≥ tg 的块）    const win = await findWinner(tg, head, true);    if (!win || win.ts < tg) throw new Error("定位获胜区块失败");    // 3) 结算    settle(win, tg);    done = true;    S.fails = 0;  } catch (e) {    S.fails++;    S.lastErr = (e && e.message) || "网络异常";  }  if (seq === tickSeq) S.ticking = false;  if (!S.run) return;  if (done) {    schedule();  } else {    const delay = Math.min(700 * Math.pow(1.6, Math.max(0, S.fails - 1)), 6000);    setPill(S.fails < 4 ? "wn" : "er", S.fails < 4 ? "重连中…" : "网络异常");    showErr();    S.timer = setTimeout(tick, delay);  }}/** 新区块落地：写缓存 → 命中的源分别结算 → 重算杀号 → 打快照 */function settle(win, tg) {  S.lastTg = tg;  S.lu = Date.now();  const entry = { height: win.height, hash: win.hash, digits: win.digits, ts: win.ts, tg };  mergeBlocks([entry]);  saveJSON(LS.lu, S.lu);  for (const src of SRC_KEYS) {    if (!tgInSource(src, tg)) continue;    try { settleSource(src, entry, tg); } catch (e) {}  }  S.nextTg = 0;  S.cd = "done";  S.lastErr = "";  setPill("on", "监听中");  hideErr();  try { render(); } catch (e) {}  $("cd").textContent = "已更新 " + hhmmss(Date.now());  lastHeal = Date.now();  if (navigator.vibrate) { try { navigator.vibrate([80, 40, 80]); } catch (e) {} }}/** 单个源的结算：先按旧杀号判奖，再自动重算，最后记录下一期生效的快照 */function settleSource(src, blk, tg) {  const step = SRC[src].step;  for (const sid of SIDS) {    const d = S.data[src][sid];    if (d.kr && d.kr.kills) {      try { record(src, sid, blk, d.kr.kills, d.kr.mode); } catch (e) {}    }  }  const C = buildCtx(src);  for (const sid of SIDS) {    const d = S.data[src][sid];    if (d.km === "auto") { try { regen(src, sid, false, C); } catch (e) {} }    if (d.kr && d.kr.kills) snapshot(src, sid, tg + step);    saveState(src, sid);  }}/** 开机 / 回到前台 / 切源时的补采：先取最近的期号，保证界面立刻有数据 */let lastCatch = 0;async function catchUp(force) { if (S.ticking || S.catchingUp) return false; if (!force && Date.now() - lastCatch < 4000) return false;  lastCatch = Date.now();  S.catchingUp = true;  S.catchAt = Date.now();  try {    const src = S.src;    const first = histOf(src).length < 6;    setPill("wn", first ? "加载中…" : "更新中…");    $("cd").textContent = first ? "加载最近的期号…" : "更新中…";    let n = 0;    // 首屏只取最近 4 个点位（约 2 分钟），拿到就立刻出号；剩下的交给后台补齐    // 1 分钟源每 2 个采样点才凑 1 期，首屏多取一点才能立刻生成杀号    const want = recentTgs(first ? (src === "m60" ? BOOT_POINTS + 2 : BOOT_POINTS) : 6);    try { n = await resolvePoints(want); } catch (e) { n = 0; }    if (!histOf(src).length) {      setPill("er", "加载失败");      $("cd").textContent = "无数据 · 自动重试中";      showErr();      return false;    }    /* 两个源一起初始化，保证 1 分钟源即使没被切到也在同步记录 */    for (const s of SRC_KEYS) initKills(s);    S.lu = Date.now();    saveJSON(LS.lu, S.lu);    scheduleReplay();    render();    setPill("on", "监听中");    $("cd").textContent = n ? "已补 " + n + " 期" : "已是最新";    if (n > 2) toast("已同步 " + n + " 个采样点");    return true;  } catch (e) {    S.lastErr = (e && e.message) || "同步异常";    showErr();    return false;  } finally {    S.catchingUp = false;  }}/** 把某个源的三个玩法都初始化一遍（缺杀号才生成） */function initKills(src) {  if (histOf(src).length < 3) return;  const C = buildCtx(src);  for (const sid of SIDS) {    const d = S.data[src][sid];    if (!d.kr || !d.kr.kills) {      try { regen(src, sid, false, C); } catch (e) {}    }    recalcConsec(d);    saveState(src, sid);  }}/** * 后台补齐历史：按当前源步长一期一期往前推，分批进行， * 每一批完成就落盘渲染，随时可被下一期开奖打断。 */function extend() {  if (S.extending) return;  if (histOf(S.src).length >= HIST_MAX) return;  S.extending = true;  setTimeout(async () => {    let progressed = false;    try {      for (let round = 0; round < 12; round++) {        const src = S.src;        // 1 分钟源要 100 期就得覆盖 100 分钟，所以按「两个源都满」来算终点        if (histOf(src).length >= HIST_MAX && histOf("m60").length >= HIST_MAX) break;        if (S.blocks.length >= BLOCK_MAX - 8) break;   // 缓存快满了，别再挤        // 有采集中在跑就先让路，避免抢配额        for (let g = 0; g < 30 && (S.ticking || S.catchingUp); g++) await sleep(400);        const oldest = S.blocks.length ? S.blocks[S.blocks.length - 1].tg : Date.now();        const want = tgsBefore("s30", oldest, 20);   // 统一走 30 秒网格，两个源一起长        if (!want.length) break;        const before = S.blocks.length;        let n = 0;        try { n = await resolvePoints(want, null, true); } catch (e) { n = 0; }        if (!n || S.blocks.length <= before) break;  // 被限流或没有更早的数据        progressed = true;        for (const k of SRC_KEYS) initKills(k);        scheduleReplay();        render();        await sleep(600);      }    } catch (e) {      /* 补齐失败不影响主流程 */    } finally {      S.extending = false;      // 还有缺口就隔几秒再来一轮（有进展才续跑，避免被限流时空转）      if (progressed && S.run && histOf(S.src).length < HIST_MAX) setTimeout(extend, 4000);    }  }, 3000);}/* ── §6 通用打分 / 回测 ────────────────────────────────────── *//** 各位置数字的加权出现频率（100期 0.5 / 30期 0.3 / 10期 0.2） */function posScore(hist) {  const score = [];  for (let i = 0; i < 5; i++) score.push(new Array(10).fill(0));  const layers = [[100, 0.5], [30, 0.3], [10, 0.2]];  for (const layer of layers) {    const win = layer[0], w = layer[1];    const src = hist.slice(0, win);    if (!src.length) continue;    const cnt = [];    for (let i = 0; i < 5; i++) cnt.push(new Array(10).fill(0));    for (const p of src) {      const ds = String(p.digits);      for (let i = 0; i < 5; i++) cnt[i][+ds[i]]++;    }    for (let i = 0; i < 5; i++) {      for (let d = 0; d < 10; d++) score[i][d] += cnt[i][d] / src.length * w;    }  }  return score;}/** 全位置数字总频次 */function digitFreq(hist) {  const f = new Array(10).fill(0);  for (const p of hist) {    const ds = String(p.digits);    for (let i = 0; i < 5; i++) f[+ds[i]]++;  }  return f;}/** 近 N 期每个位置出现过的数字集合（用于排除） */function recentSets(hist, n) {  const seg = hist.slice(0, n);  const out = [];  for (let i = 0; i < 5; i++) {    const s = new Set();    for (const p of seg) s.add(+String(p.digits)[i]);    out.push(s);  }  return out;}/** 单数字得分 */function digitScore(score, freq, pos, d, mode) {  const f = freq[d] || 0;  switch (mode) {    case "hot": return score[pos][d] * 100 + f * 15;    case "cold": return -score[pos][d] * 100 - f * 15;    case "balanced": return -Math.abs(score[pos][d] - 0.1) * 100 - f * 5;    default: return 0;  }}/** 按模式排序某位置的可选数字 */function rankDigits(score, freq, pos, mode, streak, banned) {  const out = [];  for (let d = 0; d < 10; d++) {    if (banned && banned.has(d)) continue;    let s;    if (mode === "random") {      s = Math.random();    } else if (mode === "streak") {      s = streak && streak.sc[pos] ? streak.sc[pos][d] * 100 + Math.random() * 50 : Math.random() * 10;    } else {      s = digitScore(score, freq, pos, d, mode);    }    out.push({ d, s });  }  out.sort((a, b) => b.s - a.s);  return out;}/** 回测：给定一组杀号，在 hist 上跑多少期中多少期 */function backtest(src, sid, kills, hist) {  if (!hist || !hist.length) return { hit: 0, miss: 0, rate: 0 };  const st = STRAT[sid];  let hit = 0, miss = 0;  for (const p of hist) {    if (st.judge(kills, String(p.digits)) === "挂") miss++;    else hit++;  }  return { hit, miss, rate: hit / hist.length };}/** 连挂时的热号加权 */function modeBonus(mode, consec) {  if (mode === "hot") return consec >= 3 ? 1.35 : consec >= 2 ? 1.2 : 1;  if (mode === "random") return 0.95;  if (mode === "streak") return 1.05;  return 1;}/** 按权重随机挑一个（温度 0.08，温和偏向回测高的） */function weightedPick(items) {  const max = Math.max.apply(null, items.map(x => x.w));  const ws = items.map(x => Math.exp((x.w - max) / 0.08));  const sum = ws.reduce((a, b) => a + b, 0);  let r = Math.random() * sum;  for (let i = 0; i < items.length; i++) {    r -= ws[i];    if (r <= 0) return items[i];  }  return items[items.length - 1];}/** 统计「连中三联」里用过的数字分布 */function streakMatrix(src, sid, hh) {  if (!hh || hh.length < 3) return null;  const st = STRAT[sid];  const trips = [];  for (let i = 0; i + 2 < hh.length; i++) {    if (hh[i].result === "中" && hh[i + 1].result === "中" && hh[i + 2].result === "中") {      trips.push([hh[i], hh[i + 1], hh[i + 2]]);    }  }  if (!trips.length) return null;  const sc = [];  for (let i = 0; i < 5; i++) sc.push(new Array(10).fill(0));  for (const t of trips) {    for (const rec of t) {      const picks = st.picks(rec.kills);      if (!picks) continue;      for (const p of picks) for (const d of p.digits) sc[p.pos][d]++;    }  }  return { sc, count: trips.length };}function buildCtx(src) {  const hist = histOf(src);  return {    hist,    score: posScore(hist),    freq: digitFreq(hist),    F: recentSets(hist, 3),    btSrc: hist.slice(0, BT_WIN),  };}/* ── §7 三个玩法定义 ───────────────────────────────────────── */const MODE_LABEL = { cold: "冷", hot: "热", random: "随机", balanced: "均", streak: "连" };const MODE_FULL = { cold: "冷号", hot: "热号", random: "随机", balanced: "均衡", streak: "连中" };const ALL_MODES = ["cold", "hot", "random", "balanced", "streak"];const STRAT = {};/* ─── 五星：5 位各杀 1 个，任一位命中即挂。基线 59.05% ─── */STRAT.five = {  key: "five",  name: "五星",  base: 59.05,  keepable: true,  showAlt: true,  rule: "5 个位置各杀 1 个数字，任一位开奖号落入即挂",  judge(k, digits) {    for (let i = 0; i < 5; i++) if (k[i] === +digits[i]) return "挂";    return "中";  },  picks(k) {    const out = [];    for (let i = 0; i < 5; i++) out.push({ pos: i, digits: [k[i]] });    return out;  },  valid(k, src) {    if (!Array.isArray(k) || k.length !== 5) return false;    for (const d of k) if (typeof d !== "number" || d < 0 || d > 9) return false;    if (new Set(k).size < 3) return false;    const hist = histOf(src || S.src);    if (hist.length < 3) return false;    const F = recentSets(hist, 3);    for (let i = 0; i < 5; i++) if (F[i].has(k[i])) return false;    return true;  },  roll(ctx, src, sid) {    const out = [];    for (const mode of ALL_MODES) {      for (let attempt = 0; attempt < 8; attempt++) {        const k = buildFive(ctx, mode, streakMatrix(src, sid, S.data[src][sid].hh));        if (k) { out.push({ kills: k, mode }); break; }      }    }    return out;  },  /** 最小改动：只替换与近 3 期冲突的位 */  minimal(old, src) {    if (!Array.isArray(old) || old.length !== 5) return null;    const hist = histOf(src || S.src);    if (hist.length < 3) return null;    const F = recentSets(hist, 3);    const conflict = [];    for (let i = 0; i < 5; i++) if (F[i].has(old[i])) conflict.push(i);    if (!conflict.length) return { kills: old.slice(), changed: 0 };    const confSet = new Set(conflict);    for (let t = 0; t < 800; t++) {      const k = old.slice();      const used = new Array(10).fill(0);      for (let i = 0; i < 5; i++) if (!confSet.has(i)) used[k[i]]++;      let ok = true;      for (const i of shuffle(conflict.slice())) {        const cands = [];        for (let d = 0; d < 10; d++) {          if (F[i].has(d)) continue;          if (used[d] >= 3) continue;          cands.push({ d, dist: Math.abs(d - old[i]) + Math.random() * 3 });        }        if (!cands.length) { ok = false; break; }        cands.sort((a, b) => a.dist - b.dist);        const p = cands[ri(Math.min(2, cands.length))];        k[i] = p.d;        used[p.d]++;      }      if (!ok) continue;      if (!this.valid(k, src)) continue;      return { kills: k, changed: conflict.length };    }    return null;  },  fmt(k) { return k.join(" "); },  view(kr, d) {    const digits = kr.kills.map(x => '<span class="digit">' + x + '</span>').join("");    return killFrame(      '<div class="knrow"><div class="knpos"><div class="lbl">杀 5 位</div><div class="digits-row">' + digits + '</div></div></div>',      kr, d, this    );  },};/* ─── 二星：只杀第 4、5 位，每位 2 个。基线 64.00% ─── */STRAT.duo = {  key: "duo",  name: "二星",  base: 64.0,  keepable: true,  showAlt: true,  rule: "只杀第 4 位和第 5 位，每位杀 2 个数字，两位都不落入即中",  judge(k, digits) {    if (!Array.isArray(k) || k.length !== 2) return "中";    if (!Array.isArray(k[0]) || !Array.isArray(k[1])) return "中";    if (k[0].indexOf(+digits[3]) >= 0) return "挂";    if (k[1].indexOf(+digits[4]) >= 0) return "挂";    return "中";  },  picks(k) {    if (!Array.isArray(k) || k.length !== 2) return null;    return [{ pos: 3, digits: k[0] }, { pos: 4, digits: k[1] }];  },  valid(k, src) {    if (!Array.isArray(k) || k.length !== 2) return false;    if (!Array.isArray(k[0]) || k[0].length !== 2) return false;    if (!Array.isArray(k[1]) || k[1].length !== 2) return false;    if (k[0][0] === k[0][1]) return false;    if (k[1][0] === k[1][1]) return false;    const hist = histOf(src || S.src);    if (hist.length < 3) return false;    const F = recentSets(hist, 3);    for (const d of k[0]) if (F[3].has(d)) return false;    for (const d of k[1]) if (F[4].has(d)) return false;    return true;  },  roll(ctx, src, sid) {    const streak = streakMatrix(src, sid, S.data[src][sid].hh);    const out = [];    for (const mode of ALL_MODES) {      const a = pick2(ctx, mode, streak, 3);      const b = pick2(ctx, mode, streak, 4);      if (a && b) out.push({ kills: [a, b], mode });    }    return out;  },  minimal(old, src) {    if (!Array.isArray(old) || old.length !== 2) return null;    const hist = histOf(src || S.src);    if (hist.length < 3) return null;    const F = recentSets(hist, 3);    const out = [[old[0][0], old[0][1]], [old[1][0], old[1][1]]];    let changed = 0;    const fix = (slot, banned) => {      for (let i = 0; i < 2; i++) {        if (banned.indexOf(out[slot][i]) < 0 && !F[slot === 0 ? 3 : 4].has(out[slot][i])) continue;        const keep = out[slot][1 - i];        const cands = [];        for (let d = 0; d < 10; d++) {          if (F[slot === 0 ? 3 : 4].has(d)) continue;          if (d === keep) continue;          cands.push(d);        }        if (!cands.length) return false;        const v = pickOne(cands);        if (v !== out[slot][i]) changed++;        out[slot][i] = v;        banned.push(v);      }      return true;    };    if (!fix(0, [])) return null;    if (!fix(1, [])) return null;    if (!this.valid(out, src)) return null;    return { kills: out, changed };  },  fmt(k) {    if (!Array.isArray(k) || k.length !== 2) return "—";    return k[0].join(" ") + " | " + k[1].join(" ");  },  view(kr, d) {    const g = i => '<span class="digit">' + kr.kills[i][0] + '</span><span class="digit">' + kr.kills[i][1] + '</span>';    return killFrame(      '<div class="knrow">' +        '<div class="knpos"><div class="lbl">第 4 位杀</div><div class="digits-row">' + g(0) + '</div></div>' +        '<div class="knsep">|</div>' +        '<div class="knpos"><div class="lbl">第 5 位杀</div><div class="digits-row">' + g(1) + '</div></div>' +      '</div>',      kr, d, this    );  },};/* ─── 定位胆：推荐 1 个位置杀 3 个。基线 70.00% ─── */STRAT.dan = {  key: "dan",  name: "定位胆",  base: 70.0,  keepable: false,   // 每期都重新择优，不沿用  showAlt: false,  rule: "择优推荐 1 个位置，杀该位置 3 个数字，开奖号不在其中即中",  judge(k, digits) {    if (!k || typeof k.pos !== "number" || !Array.isArray(k.nums)) return "中";    return k.nums.indexOf(+digits[k.pos]) >= 0 ? "挂" : "中";  },  picks(k) {    if (!k || typeof k.pos !== "number") return null;    return [{ pos: k.pos, digits: k.nums }];  },  valid(k, src) {    if (!k || typeof k.pos !== "number" || k.pos < 0 || k.pos > 4) return false;    if (!Array.isArray(k.nums) || k.nums.length !== 3) return false;    const hist = histOf(src || S.src);    if (hist.length < 3) return false;    const F = recentSets(hist, 3);    for (const d of k.nums) if (F[k.pos].has(d)) return false;    return true;  },  roll(ctx, src, sid) {    return buildDan(ctx, streakMatrix(src, sid, S.data[src][sid].hh));  },  minimal() { return null; },  fmt(k) {    if (!k || typeof k.pos !== "number") return "—";    return "第" + (k.pos + 1) + "位 " + k.nums.join(" ");  },  view(kr, d) {    const k = kr.kills;    const digits = k.nums.map(x => '<span class="digit">' + x + '</span>').join("");    return killFrame(      '<div class="knrow"><div class="knpos">' +        '<div class="lbl">推荐 <b>第 ' + (k.pos + 1) + ' 位</b> · 杀 3 个</div>' +        '<div class="digits-row">' + digits + '</div>' +      '</div></div>',      kr, d, this    );  },};/* ── 生成器 ───────────────────────────────────────────────── */const FIVE_FORMS = [  { form: "1+1+1+1+1", maxRep: 1, w: 40 },  { form: "2+1+1+1", maxRep: 2, w: 30 },  { form: "2+2+1", maxRep: 2, w: 15 },  { form: "3+1+1", maxRep: 3, w: 15 },];function buildFive(ctx, mode, streak) {  const totalW = FIVE_FORMS.reduce((a, b) => a + b.w, 0);  let r = Math.random() * totalW;  let shape = FIVE_FORMS[0];  for (const f of FIVE_FORMS) { r -= f.w; if (r <= 0) { shape = f; break; } }  for (let attempt = 0; attempt < 120; attempt++) {    const used = new Array(10).fill(0);    const out = new Array(5).fill(-1);    let ok = true;    for (const i of shuffle([0, 1, 2, 3, 4])) {      const cands = [];      for (let d = 0; d < 10; d++) {        if (ctx.F[i].has(d)) continue;        if (used[d] >= shape.maxRep) continue;        let s;        if (mode === "random") s = Math.random();        else if (mode === "streak") s = streak ? streak.sc[i][d] * 100 + Math.random() * 50 : Math.random() * 10;        else s = digitScore(ctx.score, ctx.freq, i, d, mode);        cands.push({ d, s });      }      if (!cands.length) { ok = false; break; }      cands.sort((a, b) => b.s - a.s);      const p = Math.random();      let idx;      if (p < 0.30) idx = ri(cands.length);      else if (p < 0.65) idx = ri(Math.ceil(cands.length / 2));      else if (p < 0.90) idx = ri(Math.min(3, cands.length));      else idx = 0;      out[i] = cands[idx].d;      used[cands[idx].d]++;    }    if (!ok) continue;    if (new Set(out).size < 3) continue;    const cnt = new Array(10).fill(0);    for (const d of out) cnt[d]++;    const s = cnt.filter(x => x > 0).sort((a, b) => b - a);    if (s[0] > 3) continue;    if (s[0] === 3 && (s[1] || 0) > 1) continue;    if (s.join("+") !== shape.form) continue;    return out;  }  return null;}function pick2(ctx, mode, streak, pos) {  const cands = rankDigits(ctx.score, ctx.freq, pos, mode, streak, ctx.F[pos]);  if (cands.length < 2) return null;  const top = cands.slice(0, Math.min(5, cands.length));  const i = ri(top.length);  let j = ri(top.length - 1);  if (j >= i) j++;  return [top[i].d, top[j].d].sort((a, b) => a - b);}function buildDan(ctx, streak) {  const out = [];  for (let pos = 0; pos < 5; pos++) {    for (const mode of ALL_MODES) {      const cands = rankDigits(ctx.score, ctx.freq, pos, mode, streak, ctx.F[pos]);      if (cands.length < 3) continue;      const top = cands.slice(0, Math.min(5, cands.length));      const idx = shuffle(top.map((_, i) => i)).slice(0, 3);      const nums = idx.map(i => top[i].d).sort((a, b) => a - b);      out.push({ kills: { pos, nums }, mode });    }  }  return out;}/* ── §8 杀号生成主流程 ────────────────────────────────────── *//** 生成一批候选 → 30 期回测加权 → 挑一组；返回 {kills, mode, bt, alts} */function pickKills(src, sid, C, consec) {  const st = STRAT[sid];  let cands = [];  for (let round = 0; round < 3 && !cands.length; round++) {    let raw = [];    try { raw = st.roll(C, src, sid) || []; } catch (e) { raw = []; }    cands = raw.filter(c => {      if (!c || !c.kills) return false;      try { return st.valid(c.kills, src); } catch (e) { return false; }    });  }  if (!cands.length) {    try {      cands = (st.roll(C, src, sid) || []).filter(c => c && c.kills);    } catch (e) { cands = []; }  }  if (!cands.length) return null;  for (const c of cands) {    c.bt = backtest(src, sid, c.kills, C.btSrc);    c.w = Math.max(0.001, c.bt.rate) * modeBonus(c.mode, consec || 0);  }  const alts = {};  if (st.showAlt) {    for (const c of cands) {      const key = c.mode + "Rate";      if (!(key in alts)) alts[key] = (c.bt.rate * 100).toFixed(0);    }  }  const win = weightedPick(cands);  return { kills: win.kills, mode: win.mode, bt: win.bt, alts };}function regen(src, sid, force, ctx) {  const st = STRAT[sid];  const d = S.data[src][sid];  if (histOf(src).length < 3) return false;  const C = ctx || buildCtx(src);  // 1) 上期中了且没冲突 → 尽量沿用，减少抖动  if (!force && st.keepable && d.kr && d.kr.kills && d.lastKill && d.lastKill.result === "中") {    if (st.valid(d.kr.kills, src)) {      d.kr = {        kills: clone(d.kr.kills), mode: d.kr.mode,        bt: backtest(src, sid, d.kr.kills, C.btSrc),        alt: null, streakCount: 0,        kept: true, keptType: "full", changed: 0,      };      if (src === S.src) renderKill();      saveState(src, sid);      return true;    }    const m = st.minimal(d.kr.kills, src);    if (m) {      d.kr = {        kills: m.kills, mode: d.kr.mode,        bt: backtest(src, sid, m.kills, C.btSrc),        alt: null, streakCount: 0,        kept: true, keptType: "minimal", changed: m.changed,      };      if (src === S.src) renderKill();      saveState(src, sid);      return true;    }  }  // 2) 重新生成 → 回测加权  const win = pickKills(src, sid, C, d.consec);  if (!win) {    if (src === S.src) {      $("killBody").innerHTML = '<div class="empty">数据不足或生成失败，点「换一组」重试</div>';    }    return false;  }  const sm = streakMatrix(src, sid, d.hh);  d.kr = {    kills: clone(win.kills),    mode: win.mode,    bt: win.bt,    alt: st.showAlt ? win.alts : {},    streakCount: sm ? sm.count : 0,    kept: false, keptType: null, changed: 0,  };  if (src === S.src) renderKill();  saveState(src, sid);  return true;}/* ── 命中的记录与快照 ─────────────────────────────────────── */function snapshot(src, sid, fromTg) {  const d = S.data[src][sid];  if (!d.kr || !d.kr.kills || !fromTg) return;  if (d.snaps.some(s => s.fromTg === fromTg)) return;  d.snaps.push({ fromTg, kills: clone(d.kr.kills), mode: d.kr.mode });  d.snaps.sort((a, b) => a.fromTg - b.fromTg);  if (d.snaps.length > SNAP_MAX) d.snaps = d.snaps.slice(-SNAP_MAX);}function record(src, sid, blk, kills, mode) {  const d = S.data[src][sid];  if (d.hh.some(x => x.tg === blk.tg)) return;  const res = STRAT[sid].judge(kills, String(blk.digits));  d.hh.unshift({    tg: blk.tg,    height: blk.height,    kills: clone(kills),    open: blk.digits,    result: res,    mode: mode || "cold",  });  if (d.hh.length > HIT_MAX) d.hh.length = HIT_MAX;  d.lastKill = { kills: clone(kills), mode: mode || "cold", result: res };  recalcConsec(d);}function recalcConsec(d) {  if (!d.hh.length || d.hh[0].result !== "挂") { d.consec = 0; return; }  let c = 0;  for (const r of d.hh) {    if (r.result === "挂") c++;    else break;  }  d.consec = c;}/* ── 历史回放：给还没记录过的老期补上「当时在跑会给出的杀号」 ──   只补没有真实记录的期号；列表里打「回」标，统计里单独说明，不冒充实盘。 */function replayRecords(src, sid, limit) {  const hist = histOf(src);  if (hist.length < 6) return 0;  const st = STRAT[sid];  const d = S.data[src][sid];  if (!Array.isArray(d.hh)) d.hh = [];  const have = new Set(d.hh.map(x => x.tg));  const max = Math.min(limit || 60, HIT_MAX);  const add = [];  // 从新往旧补，保证和实时记录连成一片  for (let i = 3; i < hist.length && add.length < max; i++) {    const blk = hist[i];    if (have.has(blk.tg)) continue;    const ctxHist = hist.slice(0, i);   // 该期开奖时「已经开过」的历史    if (ctxHist.length < 3) continue;    const C = {      hist: ctxHist,      score: posScore(ctxHist),      freq: digitFreq(ctxHist),      F: recentSets(ctxHist, 3),      btSrc: ctxHist.slice(0, BT_WIN),    };    let win = null;    try { win = pickKills(src, sid, C, 0); } catch (e) { win = null; }    if (!win) continue;    add.push({      tg: blk.tg,      height: blk.height,      kills: clone(win.kills),      open: String(blk.digits),      result: st.judge(win.kills, String(blk.digits)),      mode: win.mode,      replay: true,    });  }  if (!add.length) return 0;  d.hh = d.hh.concat(add).sort((a, b) => b.tg - a.tg).slice(0, HIT_MAX);  recalcConsec(d);  saveState(src, sid);  return add.length;}let replayTimer = null;function scheduleReplay() {  clearTimeout(replayTimer);  replayTimer = setTimeout(() => {    let n = 0;    try { n = replayRecords(S.src, S.mode, 60); } catch (e) { n = 0; }    if (n) {      renderStats();      renderList();    }  }, 500);}/* 网络异常提示 */function showErr() {  const el = $("errHint");  if (!el) return;  const msg = S.lastErr || (S.apiKey ? "连接不稳定，正在自动重试" : "连接不稳定 · 建议设置 API Key 提升额度");  el.textContent = msg + " · 正在自动重试";  el.hidden = false;}function hideErr() {  const el = $("errHint");  if (el) el.hidden = true;}/* ── §9 渲染 ──────────────────────────────────────────────── */function setPill(cls, txt) {  $("pill").className = "pill" + (cls ? " " + cls : "");  $("pillTxt").textContent = txt;}let toastTimer = null;function toast(msg) {  const t = $("toast");  t.textContent = msg;  t.classList.add("on");  clearTimeout(toastTimer);  toastTimer = setTimeout(() => t.classList.remove("on"), 1700);}function render() {  renderSrc();  renderResult();  renderTabs();  renderKill();  renderStats();  renderList();}function renderSrc() {  const btns = $("srcSeg").querySelectorAll("button");  for (const b of btns) b.classList.toggle("on", b.dataset.src === S.src);  const s = SRC[S.src];  $("srcMeta").textContent = "每日 " + s.perDay + " 期 · 每 " + (s.step / 1000) + " 秒一期";}function renderTabs() {  const btns = $("tabs").querySelectorAll("button");  for (const b of btns) b.classList.toggle("on", b.dataset.sid === S.mode);}function renderResult() {  const b = histOf(S.src)[0] || null;  const el = $("dg");  if (!b) {    el.textContent = "-----";    el.classList.add("idle");    $("pid").textContent = "—期";    $("ht").textContent = "—";    $("ws").textContent = "—";  } else {    el.textContent = b.digits;    el.classList.remove("idle");    $("pid").textContent = SRC[S.src].pid(b.tg) + "期";    $("ht").textContent = b.height;    $("ws").textContent = b.height % 10;  }  $("lu").textContent = S.lu ? hhmmss(S.lu) : "—";}/** 杀号区的统一外框：主体 + 五模对比 + 状态说明 */function killFrame(mainHtml, kr, d, st) {  let cmp = "";  if (st.showAlt && kr.alt && !kr.kept) {    const a = kr.alt;    const cell = (mode, label, val) => {      const cls = kr.mode === mode ? "pick" : "";      return '<div class="cmp ' + cls + '"><div class="cn">' + label + '</div><div class="cv">' + (val || "--") + '%</div></div>';    };    const streakLabel = kr.streakCount > 0 ? "连中(" + kr.streakCount + ")" : "连中";    cmp = '<div class="kcmp">' +      cell("cold", "冷号", a.coldRate) +      cell("hot", "热号", a.hotRate) +      cell("random", "随机", a.randomRate) +      cell("balanced", "均衡", a.balancedRate) +      cell("streak", streakLabel, a.streakRate) +      '</div>';  }  const bt = kr.bt || { hit: 0, miss: 0, rate: 0 };  const total = bt.hit + bt.miss || BT_WIN;  const rate30 = (bt.rate * 100).toFixed(0);  const stateTxt = d.consec > 0    ? '<span class="guabadge">连挂 ' + d.consec + ' 期</span>'    : '<span class="okbadge">状态正常</span>';  let text;  if (kr.kept) {    if (kr.keptType === "minimal") {      text = '沿用上期 <b>' + (MODE_FULL[kr.mode] || "冷号") + '</b> · 只改 ' + (kr.changed || 0) + ' 位 · 30期回测 <b>' + rate30 + '%</b> · ' + stateTxt;    } else {      text = '沿用上期 <b>' + (MODE_FULL[kr.mode] || "冷号") + '</b> · 30期回测 <b>' + rate30 + '%</b>（' + bt.hit + '/' + total + '） · ' + stateTxt;    }  } else {    text = '采用 <b>' + (MODE_FULL[kr.mode] || "冷号") + '</b> · 30期回测 <b>' + rate30 + '%</b>（' + bt.hit + '/' + total + '） · ' + stateTxt;  }  return '<div class="killbox">' + mainHtml + cmp + '<div class="kstat">' + text + '</div></div>';}function renderKill() {  const sid = S.mode;  const st = STRAT[sid];  const d = S.data[S.src][sid];  $("killTitle").textContent = "杀号（" + SRC[S.src].name + " · " + st.name + " · 五模综合 · 30 期回测）";  const seg = $("seg").querySelectorAll("button");  for (const b of seg) b.classList.toggle("on", b.dataset.km === d.km);  $("manualNote").hidden = !(d.km === "manual" && !!d.kr);  const box = $("killBody");  if (!d.kr || !d.kr.kills) {    box.innerHTML = '<div class="empty">' +      (histOf(S.src).length < 3 ? "采集近 3 期后自动生成" : "点击「换一组」生成") + '</div>';    return;  }  try {    box.innerHTML = st.view(d.kr, d);  } catch (e) {    box.innerHTML = '<div class="empty">渲染异常，请刷新页面</div>';  }}function renderStats() {  const sid = S.mode;  const st = STRAT[sid];  const d = S.data[S.src][sid];  const hh = d.hh;  const base = st.base;  const slice = n => hh.slice(0, n);  const calc = arr => {    let z = 0;    for (const x of arr) if (x.result === "中") z++;    return { n: arr.length, z, m: arr.length - z, rate: arr.length ? z / arr.length * 100 : 0 };  };  const r100 = calc(slice(100));  const r30 = calc(slice(30));  const rpCount = hh.filter(x => x.replay).length;  let maxWin = 0, maxLose = 0, curW = 0, curL = 0;  for (let i = 0; i < hh.length; i++) {    const r = hh[hh.length - 1 - i];    if (r.result === "中") { curW++; curL = 0; if (curW > maxWin) maxWin = curW; }    else { curL++; curW = 0; if (curL > maxLose) maxLose = curL; }  }  let curType = "none", curCount = 0;  if (hh.length) {    curType = hh[0].result;    for (const x of hh) { if (x.result === curType) curCount++; else break; }  }  let heroCls = "neutral", heroNum = "--", badge = "等待数据", badgeCls = "neutral", sub = "暂无数据";  if (r100.n > 0) {    const diff = r100.rate - base;    const sign = diff >= 0 ? "+" : "";    heroNum = r100.rate.toFixed(1) + "%";    heroCls = diff >= 0 ? "good" : "bad";    badge = (diff >= 0 ? "高于基线 " : "低于基线 ") + sign + diff.toFixed(1) + "%";    badgeCls = diff >= 0 ? "good" : "bad";    sub = "中 <b>" + r100.z + "</b> 挂 <b>" + r100.m + "</b> · 共 " + r100.n + " 期";    if (r100.n < 10) {      heroCls = "neutral";      badge = "数据积累中 " + r100.n + "/10";      badgeCls = "neutral";    }  }  let row30 = '<div class="item neutral"><span class="dot"></span>近30期 <b>--</b></div>';  if (r30.n > 0) {    const d30 = r30.rate - base;    const cls = r30.n < 10 ? "neutral" : (d30 >= 0 ? "good" : "bad");    const sign = d30 >= 0 ? "+" : "";    const tail = r30.n < 10 ? "（样本少）" : " " + sign + d30.toFixed(1) + "%";    row30 = '<div class="item ' + cls + '"><span class="dot"></span>近30期 <b>' + r30.rate.toFixed(1) + '%</b>' + tail + '</div>';  }  const trendArr = hh.slice(0, 100).reverse();  const trendHtml = trendArr.length >= 5    ? trendArr.map(h => {        const win = h.result === "中";        return '<div class="bar ' + (win ? "g" : "r") + '" style="height:' + (win ? 36 : 14) + 'px"></div>';      }).join("")    : '<div style="flex:1;text-align:center;color:#444;font-size:11px;line-height:32px">数据积累中，满 5 期后显示走势</div>';  const winActive = curType === "中" && curCount > 0;  const loseActive = curType === "挂" && curCount > 0;  $("stats").innerHTML =    '<div class="st-hero">' +      '<div class="st-label">' + SRC[S.src].name + '源 · 近 100 期中率 · 基线 ' + base.toFixed(2) + '%' +        (rpCount ? ' · 含回放 ' + rpCount + ' 期' : '') + '</div>' +      '<div class="st-main">' +        '<span class="st-num ' + heroCls + '">' + heroNum + '</span>' +        '<span class="st-badge ' + badgeCls + '">' + badge + '</span>' +      '</div>' +      '<div class="st-sub">' + sub + '</div>' +    '</div>' +    '<div class="st-cur">' +      '<div class="box win ' + (winActive ? "active" : "") + '"><div class="lbl">当前连中</div><div class="big">' + (winActive ? curCount : 0) + '</div><div class="unit">期</div></div>' +      '<div class="box lose ' + (loseActive ? "active" : "") + '"><div class="lbl">当前连挂</div><div class="big">' + (loseActive ? curCount : 0) + '</div><div class="unit">期</div></div>' +    '</div>' +    '<div class="st-max">' +      '<div class="box win"><div class="lbl">最大连中</div><div class="big">' + maxWin + '</div><div class="unit">期</div></div>' +      '<div class="box lose"><div class="lbl">最大连挂</div><div class="big">' + maxLose + '</div><div class="unit">期</div></div>' +    '</div>' +    '<div class="st-row">' + row30 + '<span class="st-divider">|</span>' +      '<div class="item neutral"><span class="dot"></span>基线 <b>' + base.toFixed(2) + '%</b></div>' +    '</div>' +    '<div class="st-trend-hd">近 100 期走势（绿=中 · 红=挂 · 越右越新）</div>' +    '<div class="st-trend">' + trendHtml + '</div>';}function renderList() {  const sid = S.mode;  const st = STRAT[sid];  const d = S.data[S.src][sid];  const pid = SRC[S.src].pid;  $("cnt").textContent = "(" + d.hh.length + "/" + HIT_MAX + ")";  const box = $("hlist");  if (!d.hh.length) {    box.innerHTML = '<div class="empty">暂无记录</div>';    return;  }  const parts = [];  for (const r of d.hh) {    const win = r.result === "中";    const pv = pid(r.tg);    parts.push(      '<div class="hit">' +        '<div class="top">' +          '<span class="h">' + r.height + '</span>' +          '<span class="pid2">· ' + pv + '期</span>' +          '<span class="grow"></span>' +          '<span class="tag ' + (r.mode || "cold") + '">' + (MODE_LABEL[r.mode] || "冷") + '</span>' +          (r.replay ? '<span class="tag replay">回</span>' : '') +          '<span class="res ' + (win ? "w" : "l") + '">' + (win ? "中" : "挂") + '</span>' +        '</div>' +        '<div class="nums">' +          '<div class="col"><span class="lb">杀号</span><span class="vv k">' + st.fmt(r.kills) + '</span></div>' +          '<div class="col"><span class="lb">' + pv + '期开奖</span><span class="vv o">' + String(r.open).split("").join(" ") + '</span></div>' +        '</div>' +      '</div>'    );  }  box.innerHTML = parts.join("");}/* ── §10 交互 ─────────────────────────────────────────────── */function setSrc(k) {  if (!SRC[k]) k = "s30";  S.src = k;  saveJSON(LS.src, k);  if (histOf(k).length >= 3) initKills(k);  render();  scheduleReplay();  if (histOf(k).length < HIST_MAX) extend();  if (S.run) schedule();  toast("已切换到 " + SRC[k].name + "源 · 每日 " + SRC[k].perDay + " 期");}function setMode(sid, syncHash) {  if (!STRAT[sid]) sid = "five";  S.mode = sid;  saveJSON(LS.mode, sid);  if (histOf(S.src).length >= 3 && !S.data[S.src][sid].kr) {    regen(S.src, sid, false, buildCtx(S.src));  }  render();  scheduleReplay();  if (syncHash !== false) {    try { history.replaceState(null, "", "#" + sid); } catch (e) {}  }}async function start() {  if (S.run) return;  S.run = true;  S.fails = 0;  S.lastErr = "";  saveJSON(LS.run, true);  $("btnRun").disabled = true;  $("btnRun").textContent = "加载中…";  setPill("on", "加载中…");  setKeepUI(keepRunWorker(true));  keepAudio();  lastAudio = Date.now();  requestWakeLock();  // 任何一步抛错都必须把按钮恢复，否则永远卡在「加载中…」  let ok = false;  try {    render();    // 最多重试 3 轮；第 2 轮起绕过 4 秒节流，否则重试是空转    // 总等待上限 12 秒：节点无响应时不能让按钮永远停在「加载中…」    const deadline = Date.now() + 12000;    for (let i = 0; i < 3 && !ok && Date.now() < deadline; i++) {      const lim = new Promise(r => setTimeout(() => r(false), Math.max(800, deadline - Date.now())));      try { ok = await Promise.race([catchUp(i > 0), lim]); } catch (e) { ok = false; }      if (!ok) {        setPill("wn", "重试 " + (i + 1) + "/3");        $("cd").textContent = "网络不稳定，正在重试…";        await sleep(700 * (i + 1));      }    }  } catch (e) {    S.lastErr = (e && e.message) || "启动异常";    ok = false;  } finally {    if (!S.run) return;    $("btnRun").disabled = false;    $("btnRun").textContent = "停止监听";    $("btnRun").classList.add("live");    if (ok) setPill("on", "监听中");    else { setPill("er", "暂无数据 · 自动重试"); showErr(); }    schedule();    extend();    lastHeal = Date.now();  }}function stop() {  S.run = false;  clearTimeout(S.timer);  S.timer = null;  S.nextTg = 0;  S.cd = "idle";  saveJSON(LS.run, false);  keepRunWorker(false);  setKeepUI(false);  releaseWakeLock();  $("cd").textContent = "已暂停";  $("btnRun").textContent = "开始监听";  $("btnRun").classList.remove("live");  setPill("", "已暂停");}function exportData() {  const src = S.src;  const sid = S.mode;  const d = S.data[src][sid];  const payload = {    app: "tron-lottery-3in1",    version: 2,    src,    mode: sid,    exportedAt: new Date().toISOString(),    blocks: S.blocks,    state: { hh: d.hh, kr: d.kr, km: d.km, consec: d.consec, lastKill: d.lastKill, snaps: d.snaps },  };  const json = JSON.stringify(payload);  const fallback = () => {    const ta = document.createElement("textarea");    ta.value = json;    ta.style.position = "fixed";    ta.style.opacity = "0";    document.body.appendChild(ta);    ta.select();    try { document.execCommand("copy"); toast("已复制（" + json.length + " 字符）"); }    catch (e) { toast("复制失败，请手动保存"); }    ta.remove();  };  if (navigator.clipboard && navigator.clipboard.writeText) {    navigator.clipboard.writeText(json).then(      () => toast("已复制（" + json.length + " 字符）"),      fallback    );  } else {    fallback();  }}function applyImport(raw) {  if (!raw) return;  try {    const p = JSON.parse(raw);    const blocks = Array.isArray(p.blocks) ? p.blocks : (Array.isArray(p.hist) ? p.hist : null);    if (blocks && blocks.length) mergeBlocks(blocks);    const src = SRC[p.src] ? p.src : S.src;    const sid = STRAT[p.mode] ? p.mode : S.mode;    const d = S.data[src][sid];    const st = p.state || {};    if (Array.isArray(st.hh)) {      d.hh = st.hh        .filter(x => x && x.tg && x.result && x.kills)        .sort((a, b) => b.tg - a.tg)        .slice(0, HIT_MAX);    }    if (Array.isArray(st.snaps)) d.snaps = st.snaps.slice(-SNAP_MAX);    if (st.km) d.km = st.km;    if (st.kr && st.kr.kills) d.kr = st.kr;    if (st.lastKill) d.lastKill = st.lastKill;    recalcConsec(d);    saveState(src, sid);    S.src = src;    S.mode = sid;    saveJSON(LS.src, src);    saveJSON(LS.mode, sid);    initKills(src);    scheduleReplay();    render();    toast("导入成功：" + histOf(src).length + " 期 / " + d.hh.length + " 条记录");  } catch (e) {    toast("导入失败：" + e.message);  }}/* 微信内置浏览器禁用 prompt，导入必须自绘弹层 */function importData() {  const ov = document.createElement("div");  ov.className = "modal";  ov.innerHTML =    '<div class="modal-in"><div class="modal-t">导入数据</div>' +    '<div class="modal-d">粘贴之前「导出」得到的 JSON</div>' +    '<textarea id="impText" placeholder="在此粘贴 JSON" style="width:100%;height:140px;border-radius:8px;' +    'border:1px solid #333;background:#0c0c0c;color:#eee;padding:8px;font-size:13px;' +    '-webkit-user-select:text;user-select:text;outline:none;font-family:ui-monospace,Menlo,monospace"></textarea>' +    '<div class="modal-btns"><button class="btn ghost" id="impCancel">取消</button>' +    '<button class="btn ghost" id="impOk">导入</button></div></div>';  document.body.appendChild(ov);  const close = () => { try { ov.remove(); } catch (e) { ov.parentNode && ov.parentNode.removeChild(ov); } };  ov.querySelector("#impCancel").onclick = close;  ov.addEventListener("click", e => { if (e.target === ov) close(); });  ov.querySelector("#impOk").onclick = () => {    const raw = ov.querySelector("#impText").value.trim();    close();    applyImport(raw);  };  try { ov.querySelector("#impText").focus(); } catch (e) {}}/* ── 事件绑定 ─────────────────────────────────────────────── */$("srcSeg").addEventListener("click", e => {  const btn = e.target.closest("button[data-src]");  if (!btn) return;  if (btn.dataset.src === S.src) return;  setSrc(btn.dataset.src);});$("tabs").addEventListener("click", e => {  const btn = e.target.closest("button[data-sid]");  if (!btn) return;  if (btn.dataset.sid === S.mode) return;  setMode(btn.dataset.sid);});$("seg").addEventListener("click", e => {  const btn = e.target.closest("button[data-km]");  if (!btn) return;  const d = S.data[S.src][S.mode];  if (btn.dataset.km === d.km) return;  d.km = btn.dataset.km;  saveState(S.src, S.mode);  renderKill();  if (d.km === "auto" && histOf(S.src).length >= 3) {    regen(S.src, S.mode, false, buildCtx(S.src));  }  toast(d.km === "auto" ? "自动模式" : "手动模式：换一组后需手动更换");});$("btnReroll").addEventListener("click", () => {  if (histOf(S.src).length < 3) { toast("数据不足，请先开始监听"); return; }  regen(S.src, S.mode, true, buildCtx(S.src));  toast("已重新杀号");});$("btnClr").addEventListener("click", () => {  const d = S.data[S.src][S.mode];  if (!d.hh.length) { toast("已经是空的了"); return; }  const tip = "清空【" + SRC[S.src].name + "源 · " + STRAT[S.mode].name + "】的 " + d.hh.length + " 条命中记录？";  if (!confirm(tip)) return;  d.hh = [];  d.consec = 0;  d.lastKill = null;  d.snaps = [];  saveState(S.src, S.mode);  renderStats();  renderList();  toast("已清空");});$("btnExp").addEventListener("click", exportData);$("btnImp").addEventListener("click", importData);$("btnRun").addEventListener("click", () => (S.run ? stop() : start()));function openCfg() {  $("cfgInput").value = S.apiKey || "";  $("cfgModal").hidden = false;  setTimeout(() => { try { $("cfgInput").focus(); } catch (e) {} }, 50);}function closeCfg() { $("cfgModal").hidden = true; }function saveKey(v) {  S.apiKey = (v || "").trim();  try {    if (S.apiKey) localStorage.setItem(LS.key, S.apiKey);    else localStorage.removeItem(LS.key);  } catch (e) {}  NET.gap = netBase().gap;  NET.max = netBase().max;  NET.pen = 0;  NET.reward = 0;  updateKeyHint();  closeCfg();  toast(S.apiKey ? "已保存 API Key" : "已清空 API Key");  if (S.run) catchUp();}$("btnCfg").addEventListener("click", openCfg);$("cfgSave").addEventListener("click", () => saveKey($("cfgInput").value));$("cfgClear").addEventListener("click", () => saveKey(""));$("cfgCancel").addEventListener("click", closeCfg);$("cfgModal").addEventListener("click", e => { if (e.target === $("cfgModal")) closeCfg(); });$("cfgInput").addEventListener("keydown", e => { if (e.key === "Enter") saveKey($("cfgInput").value); });$("hintSet").addEventListener("click", e => {  e.preventDefault();  openCfg();});function updateKeyHint() {  $("keyHint").hidden = !!S.apiKey;}/* 屏幕常亮：手机上锁屏 / 息屏会挂起 JS，导致「半天不出号」 */let wakeLock = null;async function requestWakeLock() {  try {    if (!navigator.wakeLock || wakeLock) return;    wakeLock = await navigator.wakeLock.request("screen");    wakeLock.addEventListener("release", () => { wakeLock = null; });  } catch (e) {    wakeLock = null;  }}function releaseWakeLock() {  try { if (wakeLock) wakeLock.release(); } catch (e) {}  wakeLock = null;}/* 前台恢复 / 网络恢复时补采 */document.addEventListener("visibilitychange", () => {  if (!document.hidden && S.run) {    requestWakeLock();    catchUp();    if (!S.ticking && !S.catchingUp) schedule();    if (audioCtx && audioCtx.state === "suspended") {      try { audioCtx.resume(); } catch (e) {}    }    keepAudio();  }});window.addEventListener("focus", () => { if (S.run) catchUp(); });window.addEventListener("online", () => {  if (!S.run) return;  S.fails = 0;  setPill("on", "网络恢复");  catchUp();});window.addEventListener("hashchange", () => {  const h = location.hash.replace("#", "");  if (STRAT[h] && h !== S.mode) setMode(h, false);});let lastHeal = 0;/* 看门狗 + 倒计时：系统节流 setTimeout 时兜底，保证不漏期 */setInterval(() => {  if (!S.run) return;  const now = Date.now();  // 卡死自愈：某些内嵌浏览器里 Promise 可能永远不返回  if (S.ticking && now - (S.tickAt || 0) > 40000) {    S.ticking = false;    const dropped = NET.q;    NET.q = [];    NET.active = 0;    for (const j of dropped) { try { j.rej(new Error("请求重置")); } catch (e) {} }    tickSeq++;  }  if (S.catchingUp && now - (S.catchAt || 0) > 60000) S.catchingUp = false;  if (!S.ticking && !S.catchingUp) {    const noData = histOf(S.src).length < 3;    if (noData && now - lastHeal > 8000) {      lastHeal = now;      catchUp();    } else if (!S.nextTg) {      schedule();    } else if (now > S.nextTg + 2500 && S.lastTg < S.nextTg) {      clearTimeout(S.timer);      tick();    }  }  if (S.cd === "wait") {    const tg = nextDisplayTg();    const left = Math.ceil((tg - now) / 1000);    $("cd").textContent = left > 0 ? "倒计时 " + left + "s" : "即将开奖";  } else if (S.cd === "block" && S.nextTg) {    const waited = Math.max(0, Math.floor((now - S.nextTg) / 1000));    $("cd").textContent = "等待区块 " + waited + "s";  }}, 400);/* ── 启动 ─────────────────────────────────────────────────── */(function boot() {  const h = location.hash.replace("#", "");  if (STRAT[h]) S.mode = h;  updateKeyHint();  render();  if (histOf(S.src).length >= 3) {    for (const s of SRC_KEYS) initKills(s);    scheduleReplay();  }  // 默认直接开始监听（只有用户手动点过「停止」才保持暂停）  if (loadJSON(LS.run, true)) {    start();  } else {    $("cd").textContent = histOf(S.src).length ? "已恢复" : "等待";    setPill("", histOf(S.src).length ? "已恢复" : "待机");  }})();</script></body></html>
 
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="波场取数">
+<meta name="description" content="波场区块哈希取数 · 30秒 / 1分钟 双开奖源 · 五星 / 二星 / 定位胆">
+<title>波场取数 · 双源三合一</title>
+<style>
+:root{
+ --bg:#0a0a0a; --panel:#141414; --panel2:#0c0c0c; --line:#242424;
+ --fg:#eee; --dim:#888; --dimmer:#5a5a5a;
+ --ok:#0f9; --bad:#f57; --warn:#fc0;
+ --c-cold:#5b8cff; --c-hot:#ff9e42; --c-rand:#b088ff; --c-bal:#3ee6c4; --c-streak:#fc0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+ background:var(--bg);color:var(--fg);
+ font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ padding-bottom:calc(70px + env(safe-area-inset-bottom,0));
+ -webkit-user-select:none;user-select:none;overscroll-behavior-y:contain;
+}
+button{font-family:inherit}
+
+/* ── 顶栏 ── */
+.top{
+ position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
+ padding:calc(8px + env(safe-area-inset-top,0)) 12px 8px;
+ background:rgba(15,15,15,.94);backdrop-filter:blur(12px);
+ border-bottom:1px solid #1a1a1a;
+}
+.top h1{margin:0;font-size:14px;font-weight:700;flex:1;letter-spacing:.3px}
+.pill{
+ font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid #333;
+ color:var(--dim);white-space:nowrap;transition:.2s;
+}
+.pill.on{color:var(--ok);border-color:var(--ok);background:rgba(0,255,153,.06)}
+.pill.wn{color:var(--warn);border-color:var(--warn);background:rgba(255,204,0,.06)}
+.pill.er{color:var(--bad);border-color:var(--bad);background:rgba(255,85,119,.06)}
+.icon{
+ width:28px;height:28px;flex:none;border-radius:50%;border:1px solid #333;
+ background:#1a1a1a;color:var(--dim);font-size:14px;line-height:1;
+ display:grid;place-items:center;cursor:pointer;
+}
+.icon:active{background:#222}
+
+/* ── 玩法切换 ── */
+.tabs{
+ position:sticky;z-index:19;display:flex;gap:6px;padding:8px 12px;
+ top:calc(45px + env(safe-area-inset-top,0));
+ background:rgba(10,10,10,.94);backdrop-filter:blur(12px);
+ border-bottom:1px solid #161616;
+}
+.tabs button{
+ flex:1;padding:7px 4px;border-radius:8px;border:1px solid #262626;
+ background:#131313;color:var(--dim);font-size:12px;font-weight:600;
+ cursor:pointer;transition:.15s;
+}
+.tabs button.on{
+ color:#000;background:linear-gradient(180deg,#0f9,#0c9);
+ border-color:transparent;box-shadow:0 2px 10px -4px rgba(0,255,153,.6);
+}
+
+/* ── 布局 ── */
+main{padding:10px 8px;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
+.card{
+ background:linear-gradient(180deg,#161616,#131313);
+ border:1px solid #262626;border-radius:11px;padding:12px;
+ box-shadow:0 2px 14px -8px rgba(0,0,0,.9);
+}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--dim)}
+.row.between{margin-top:10px;gap:8px}
+.row .grow{flex:1}
+.empty{
+ text-align:center;color:#666;font-size:11.5px;padding:16px;
+ border:1px dashed #2a2a2a;border-radius:8px;margin-top:8px;
+}
+
+/* ── 开奖源切换 ── */
+.srcbar{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:7px 10px;background:#101010;border:1px solid #222;border-radius:9px;
+}
+.srcbar .lab{font-size:10.5px;color:#6e6e6e;letter-spacing:.5px}
+.srcbar .lab b{color:#cfcfcf;font-weight:600}
+.srcbar .seg button{padding:4px 14px;font-size:11px}
+.srcmeta{font-size:10.5px;color:#666;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* ── 开奖号 ── */
+.pid{text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--ok);letter-spacing:1.5px;margin-top:10px}
+.digits{
+ font-size:42px;font-weight:800;letter-spacing:6px;margin:8px 0;
+ color:var(--ok);min-height:50px;line-height:1.1;text-align:center;
+ word-break:break-all;font-variant-numeric:tabular-nums;
+ text-shadow:0 0 24px rgba(0,255,153,.28);
+}
+.digits.idle{color:#3a3a3a;text-shadow:none}
+.meta{font-size:11px;color:var(--dim);text-align:center;padding-top:6px;border-top:1px dashed #222;margin-top:4px}
+.meta b{color:var(--fg);font-weight:600}
+.keep{
+ display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--dim);
+ padding:6px 10px;background:var(--panel2);border-radius:6px;border:1px solid #1a1a1a;margin-top:8px;
+}
+.keep i{width:6px;height:6px;border-radius:50%;background:#555;flex:none;font-style:normal}
+.keep.on{color:var(--ok);border-color:rgba(0,255,153,.2)}
+.keep.on i{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.hint{
+ margin-top:8px;padding:6px 10px;border-radius:6px;font-size:10.5px;line-height:1.6;
+ color:var(--warn);background:rgba(255,204,0,.07);border:1px solid rgba(255,204,0,.18);text-align:center;
+}
+.hint a{color:var(--warn);text-decoration:underline}
+
+/* ── 杀号区 ── */
+.killbox{
+ margin-top:8px;padding:16px 8px 12px;border-radius:9px;text-align:center;
+ background:radial-gradient(ellipse at center,rgba(0,255,153,.06),transparent 70%),#000;
+ border:1px solid #1c1c1c;
+}
+.knrow{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.knpos{display:flex;flex-direction:column;gap:5px;align-items:center}
+.knpos .lbl{font-size:9.5px;color:#666;letter-spacing:.8px}
+.knpos .lbl b{color:#3ee6c4;font-size:11px}
+.knpos .digits-row{display:flex;gap:6px}
+.digit{
+ display:inline-grid;place-items:center;min-width:34px;height:40px;padding:0 2px;
+ border-radius:7px;background:rgba(0,255,153,.08);border:1px solid rgba(0,255,153,.3);
+ color:var(--ok);font-size:25px;font-weight:800;line-height:1;
+ font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(0,255,153,.3);
+}
+.knsep{font-size:20px;color:#333;font-weight:300}
+.kcmp{margin-top:11px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:10px}
+.kcmp .cmp{background:var(--panel2);border:1px solid #1e1e1e;border-radius:5px;padding:6px 2px;text-align:center}
+.kcmp .cn{color:#666;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kcmp .cv{font-weight:700;font-size:12px;color:#888;font-variant-numeric:tabular-nums}
+.kcmp .cmp.pick{border-color:rgba(0,255,153,.4);background:rgba(0,255,153,.05)}
+.kcmp .cmp.pick .cv{color:var(--ok)}
+.kstat{margin-top:10px;font-size:10.5px;color:#666;text-align:center;line-height:1.65}
+.kstat b{color:var(--warn)}
+.kstat .guabadge{color:var(--bad)}
+.kstat .okbadge{color:var(--ok)}
+.note{margin-top:6px;padding:5px 8px;border-radius:5px;font-size:10.5px;color:var(--warn);background:rgba(255,204,0,.08);text-align:center;border:1px solid rgba(255,204,0,.15)}
+
+/* ── 分段控件 / 按钮 ── */
+.seg{display:inline-flex;padding:2px;border-radius:16px;background:#000;border:1px solid #333}
+.seg button{border:none;background:transparent;color:var(--dim);font-size:10.5px;padding:4px 12px;border-radius:14px;cursor:pointer;transition:.15s}
+.seg button.on{color:#000;background:var(--ok);font-weight:700}
+.btn{
+ width:100%;height:46px;border-radius:10px;border:none;cursor:pointer;
+ font-size:14.5px;font-weight:700;color:#000;
+ background:linear-gradient(180deg,#0f9,#0c9);
+ box-shadow:0 3px 12px -4px rgba(0,255,153,.45);transition:.15s;
+}
+.btn:active{transform:scale(.99)}
+.btn:disabled{opacity:.5;box-shadow:none}
+.btn.live{color:#fff;background:linear-gradient(180deg,#f57,#e44);box-shadow:0 3px 12px -4px rgba(255,85,119,.45)}
+.btn.ghost{
+ background:#1a1a1a;color:var(--fg);border:1px solid #333;
+ width:auto;padding:0 14px;box-shadow:none;height:32px;font-size:12px;border-radius:7px;
+}
+.btn.ghost:active{background:#222}
+.link{font-size:11px;background:none;border:none;color:#09f;padding:3px 5px;cursor:pointer}
+.acts{display:flex;gap:2px}
+
+/* ── 统计 ── */
+.st-hero{text-align:center;padding:14px 0 10px}
+.st-label{font-size:10.5px;color:#666;letter-spacing:.8px;margin-bottom:10px}
+.st-main{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}
+.st-num{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+.st-num.good{color:var(--ok)} .st-num.bad{color:var(--bad)} .st-num.neutral{color:#666}
+.st-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;font-size:11.5px;font-weight:700}
+.st-badge.good{background:rgba(0,255,153,.12);color:var(--ok)}
+.st-badge.bad{background:rgba(255,85,119,.12);color:var(--bad)}
+.st-badge.neutral{background:#1a1a1a;color:#666}
+.st-sub{font-size:12px;color:var(--dim);margin-top:10px}
+.st-sub b{color:#ccc;font-weight:600}
+.st-cur{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #1a1a1a}
+.st-cur .box{background:var(--panel2);border:1px solid #1e1e1e;border-radius:10px;padding:12px 8px;text-align:center;transition:.2s}
+.st-cur .box .lbl{font-size:10.5px;color:#666;margin-bottom:6px}
+.st-cur .box .big{font-size:32px;font-weight:800;line-height:1;color:#555;font-variant-numeric:tabular-nums}
+.st-cur .box .unit{font-size:10px;color:#555;margin-top:3px}
+.st-cur .box.win.active{border-color:rgba(0,255,153,.5);background:rgba(0,255,153,.06)}
+.st-cur .box.win.active .big{color:var(--ok);text-shadow:0 0 20px rgba(0,255,153,.35)}
+.st-cur .box.win.active .unit{color:var(--ok)}
+.st-cur .box.lose.active{border-color:rgba(255,85,119,.5);background:rgba(255,85,119,.06)}
+.st-cur .box.lose.active .big{color:var(--bad);text-shadow:0 0 20px rgba(255,85,119,.35)}
+.st-cur .box.lose.active .unit{color:var(--bad)}
+.st-max{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.st-max .box{background:var(--panel2);border:1px solid #1e1e1e;border-radius:8px;padding:10px 8px;text-align:center;position:relative;overflow:hidden}
+.st-max .box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}
+.st-max .box.win::before{background:var(--ok)}
+.st-max .box.lose::before{background:var(--bad)}
+.st-max .box .lbl{font-size:10px;color:#666;margin-bottom:5px}
+.st-max .box .big{font-size:22px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.st-max .box.win .big{color:var(--ok)}
+.st-max .box.lose .big{color:var(--bad)}
+.st-max .box .unit{font-size:10px;color:#666;margin-top:2px}
+.st-row{display:flex;justify-content:center;align-items:center;gap:12px;padding:12px 0 10px;margin-top:10px;border-top:1px solid #1a1a1a;font-size:11.5px;color:#666;flex-wrap:wrap}
+.st-row .item{display:flex;align-items:center;gap:6px}
+.st-row .item b{font-weight:700;font-variant-numeric:tabular-nums}
+.st-row .item .dot{width:6px;height:6px;border-radius:50%;background:#555}
+.st-row .item.good .dot{background:var(--ok)} .st-row .item.good b{color:var(--ok)}
+.st-row .item.bad .dot{background:var(--bad)} .st-row .item.bad b{color:var(--bad)}
+.st-row .item.neutral b{color:var(--dim)}
+.st-divider{color:#333;font-size:10px}
+.st-trend-hd{font-size:10px;color:#666;text-align:center;margin:12px 0 6px;letter-spacing:.5px}
+.st-trend{display:flex;gap:1px;height:44px;align-items:flex-end;padding:6px 2px;background:var(--panel2);border-radius:6px;border:1px solid #1a1a1a}
+.st-trend .bar{flex:1;min-width:1px;border-radius:1px;transition:height .2s}
+.st-trend .bar.g{background:var(--ok);opacity:.8}
+.st-trend .bar.r{background:var(--bad);opacity:.7}
+
+/* ── 记录列表 ── */
+.listbar{margin-top:2px;padding:0 2px}
+.hlist{display:flex;flex-direction:column;gap:5px;max-height:60vh;overflow-y:auto;padding-right:2px;-webkit-overflow-scrolling:touch}
+.hlist::-webkit-scrollbar{width:4px}
+.hlist::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+.hit{padding:8px 10px;border-radius:7px;background:#151515;border:1px solid #262626;display:flex;flex-direction:column;gap:5px}
+.hit .top{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--dim)}
+.hit .top .h{font-variant-numeric:tabular-nums;color:#aaa}
+.hit .top .pid2{color:var(--ok);font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
+.hit .top .tag{font-size:9.5px;padding:1px 6px;border-radius:3px;font-weight:700;border:1px solid transparent}
+.tag.cold{color:var(--c-cold);background:rgba(91,140,255,.12);border-color:rgba(91,140,255,.3)}
+.tag.hot{color:var(--c-hot);background:rgba(255,158,66,.12);border-color:rgba(255,158,66,.3)}
+.tag.random{color:var(--c-rand);background:rgba(176,136,255,.12);border-color:rgba(176,136,255,.3)}
+.tag.balanced{color:var(--c-bal);background:rgba(62,230,196,.12);border-color:rgba(62,230,196,.3)}
+.tag.streak{color:var(--c-streak);background:rgba(255,204,0,.12);border-color:rgba(255,204,0,.3)}
+.tag.replay{color:#8a8a8a;background:#1e1e1e;border-color:#333}
+.hit .res{font-size:12px;font-weight:800;padding:2px 12px;border-radius:5px;letter-spacing:1px}
+.hit .res.w{color:var(--ok);background:rgba(0,255,153,.12);box-shadow:inset 0 0 0 1px rgba(0,255,153,.25)}
+.hit .res.l{color:var(--bad);background:rgba(255,85,119,.12);box-shadow:inset 0 0 0 1px rgba(255,85,119,.25)}
+.hit .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:5px;border-top:1px dashed #222}
+.hit .col{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.hit .lb{font-size:9.5px;color:#666}
+.hit .vv{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:1.5px;font-weight:600;white-space:nowrap}
+.hit .vv.k{color:var(--warn)} .hit .vv.o{color:var(--ok)}
+
+/* ── 底栏 / 吐司 ── */
+.dock{
+ position:fixed;left:0;right:0;bottom:0;z-index:30;
+ padding:8px 12px calc(8px + env(safe-area-inset-bottom,0));
+ background:rgba(15,15,15,.95);backdrop-filter:blur(12px);border-top:1px solid #1a1a1a;
+}
+.dock-in{max-width:600px;margin:0 auto}
+.toast{
+ position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0));
+ transform:translateX(-50%);background:#222;padding:7px 14px;border-radius:6px;
+ font-size:11.5px;opacity:0;transition:.2s;z-index:40;max-width:82vw;
+ text-align:center;border:1px solid #333;pointer-events:none;
+}
+.toast.on{opacity:1}
+
+/* ── 设置弹层（微信内置浏览器禁用 prompt，必须自绘） ── */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal[hidden]{display:none}
+.modal-in{width:100%;max-width:360px;background:#161616;border:1px solid #2c2c2c;border-radius:12px;padding:16px;box-shadow:0 20px 50px -20px #000}
+.modal-t{font-size:14px;font-weight:700;margin-bottom:6px}
+.modal-d{font-size:11px;color:#888;line-height:1.7;margin-bottom:12px}
+.modal-d a{color:#09f}
+.modal input{
+ width:100%;height:40px;border-radius:8px;border:1px solid #333;background:#0c0c0c;color:#eee;
+ padding:0 10px;font-size:16px;font-family:ui-monospace,Menlo,monospace;
+ -webkit-user-select:text;user-select:text;outline:none;
+}
+.modal input:focus{border-color:#0f9}
+.modal-btns{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.modal-btns .btn.ghost{height:34px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <h1>波场取数</h1>
+ <div class="pill" id="pill"><span id="pillTxt">待机</span></div>
+ <button class="icon" id="btnCfg" title="设置" aria-label="设置">⚙</button>
+</header>
+
+<nav class="tabs" id="tabs">
+ <button data-sid="five">五星</button>
+ <button data-sid="duo">二星</button>
+ <button data-sid="dan">定位胆</button>
+</nav>
+
+<main>
+ <div class="srcbar">
+   <div>
+     <div class="lab">开奖源</div>
+     <div class="seg" id="srcSeg" style="margin-top:4px">
+       <button data-src="s30" class="on">30 秒</button>
+       <button data-src="m60">1 分钟</button>
+     </div>
+   </div>
+   <div class="srcmeta" id="srcMeta">每日 2880 期</div>
+ </div>
+
+ <section class="card">
+   <div class="row"><span>当前结果</span><span id="cd">等待</span></div>
+   <div class="pid" id="pid">—期</div>
+   <div class="digits idle" id="dg">-----</div>
+   <div class="meta">高度 <b id="ht">—</b> · 尾数 <b id="ws">—</b> · 更新 <span id="lu">—</span></div>
+   <div class="keep" id="ka"><i></i><span id="kaTxt">后台保活未启用</span></div>
+   <div class="hint" id="errHint" hidden></div>
+   <div class="hint" id="keyHint" hidden>未设置 TronGrid API Key，容易被限流 · <a href="#" id="hintSet">去设置</a></div>
+ </section>
+
+ <section class="card">
+   <div class="row"><span id="killTitle">杀号</span></div>
+   <div id="killBody"></div>
+   <div class="row between">
+     <div class="seg" id="seg">
+       <button data-km="auto" class="on">自动</button>
+       <button data-km="manual">手动</button>
+     </div>
+     <button class="btn ghost" id="btnReroll">换一组</button>
+   </div>
+   <div class="note" id="manualNote" hidden>最近期已更新，点「换一组」</div>
+ </section>
+
+ <section class="card">
+   <div class="row"><span>实盘统计（近 100 期）</span></div>
+   <div id="stats"></div>
+ </section>
+
+ <div class="row listbar">
+   <span>命中记录 <span id="cnt">(0/100)</span></span>
+   <div class="acts">
+     <button class="link" id="btnExp">导出</button>
+     <button class="link" id="btnImp">导入</button>
+     <button class="link" id="btnClr">清空</button>
+   </div>
+ </div>
+ <div class="hlist" id="hlist"></div>
+</main>
+
+<div class="dock"><div class="dock-in"><button class="btn" id="btnRun">开始监听</button></div></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="cfgModal" hidden>
+ <div class="modal-in">
+   <div class="modal-t">TronGrid API Key</div>
+   <div class="modal-d">
+     可留空。填写后每小时 6 万次请求，采集明显更快（不填约 4 次/秒，会被限流）。<br>
+     申请：<a href="https://www.trongrid.io/register" target="_blank" rel="noopener">trongrid.io/register</a>（免费）。<br>
+     仅保存在本机浏览器，请用只读权限的 Key。
+   </div>
+   <input id="cfgInput" type="text" inputmode="latin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴 API Key（可留空）">
+   <div class="modal-btns">
+     <button class="btn ghost" id="cfgClear">清空</button>
+     <button class="btn ghost" id="cfgCancel">取消</button>
+     <button class="btn ghost" id="cfgSave">保存</button>
+   </div>
+ </div>
+</div>
+
+<script>
+"use strict";
+/* ══════════════════════════════════════════════════════════════
+  波场取数 · 双开奖源三合一
+  · 30 秒源：每分钟 :03 / :33 两个采样点，每日 2880 期
+  · 1 分钟源：每分钟 :03 一个采样点，每日 1440 期
+  两个源共享同一份区块缓存，历史 / 命中记录 / 杀号 / 统计完全隔离
+  ══════════════════════════════════════════════════════════════ */
+
+/* ── §0 常量与工具 ─────────────────────────────────────────── */
+const API = "https://api.trongrid.io";
+const HIT_MAX = 100;       // 每个玩法保留的命中记录上限
+const HIST_MAX = 100;      // 每个源的历史期数上限
+const BT_WIN = 30;         // 回测窗口
+const SNAP_MAX = 200;      // 杀号快照上限
+const BLOCK_MAX = 320;     // 区块缓存上限（30 秒粒度；1 分钟源取满 100 期需 ~200 条）
+const BOOT_POINTS = 4;     // 首屏先取几个采样点（约 2 分钟），拿到就立刻出号
+const FETCH_WAIT = 25000;  // 等区块落链的最长时间
+
+const $ = id => document.getElementById(id);
+const p2 = n => String(n).padStart(2, "0");
+const ri = n => Math.floor(Math.random() * n);
+const pickOne = a => a[ri(a.length)];
+const clone = v => JSON.parse(JSON.stringify(v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function shuffle(a) {
+ for (let i = a.length - 1; i > 0; i--) {
+   const j = ri(i + 1);
+   const t = a[i]; a[i] = a[j]; a[j] = t;
+ }
+ return a;
+}
+
+function hhmmss(ts) {
+ if (!ts) return "—";
+ const d = new Date(ts);
+ return p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
+}
+
+/** 区块哈希取末尾 5 位数字 */
+function tail5(hash) {
+ let out = "";
+ for (let i = hash.length - 1; i >= 0 && out.length < 5; i--) {
+   const ch = hash[i];
+   if (ch >= "0" && ch <= "9") out = ch + out;
+ }
+ return out.padStart(5, "0");
+}
+
+/* ── §1 开奖源定义 ─────────────────────────────────────────── */
+const SRC = {
+ s30: {
+   key: "s30",
+   name: "30 秒",
+   step: 30000,          // 一期 30 秒
+   slots: [3, 33],       // 每分钟内的采样秒
+   perDay: 2880,
+   /** 期号：YYMMDD + 当日第几期（4 位） */
+   pid(ts) {
+     if (!ts) return "0000000000";
+     const d = new Date(ts);
+     const secs = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+     return String(d.getFullYear()).slice(-2) + p2(d.getMonth() + 1) + p2(d.getDate())
+       + String(Math.floor(secs / 30)).padStart(4, "0");
+   },
+ },
+ m60: {
+   key: "m60",
+   name: "1 分钟",
+   step: 60000,          // 一期 60 秒
+   slots: [3],           // 每分钟只取 :03 这一个采样点
+   perDay: 1440,
+   pid(ts) {
+     if (!ts) return "0000000000";
+     const d = new Date(ts);
+     const secs = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+     return String(d.getFullYear()).slice(-2) + p2(d.getMonth() + 1) + p2(d.getDate())
+       + String(Math.floor(secs / 60)).padStart(4, "0");
+   },
+ },
+};
+const SRC_KEYS = ["s30", "m60"];
+
+/** 该 tg 是否属于某个源的采样点 */
+function tgInSource(srcKey, tg) {
+ if (!tg) return false;
+ return SRC[srcKey].slots.indexOf(new Date(tg).getSeconds()) >= 0;
+}
+
+/* ── §2 本地存储 ───────────────────────────────────────────── */
+const LS = {
+ blocks: "bc:blocks",   // 共享区块缓存
+ hist: "bc:hist",       // 旧版本键（迁移用）
+ lu: "bc:lu",
+ key: "bc:key",
+ mode: "bc:mode",
+ src: "bc:src",
+ run: "bc:run",
+ slot: "bc:slot",       // 采样点方案版本（换方案时作废旧源记录）
+ st: (src, sid) => "bc:st:" + src + ":" + sid,
+ stOld: sid => "bc:st:" + sid,
+};
+
+function loadJSON(k, def) {
+ try {
+   const v = localStorage.getItem(k);
+   return v ? JSON.parse(v) : def;
+ } catch (e) { return def; }
+}
+function saveJSON(k, v) {
+ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+}
+
+/* ── §3 全局状态 ───────────────────────────────────────────── */
+const SIDS = ["five", "duo", "dan"];
+
+function blankState() {
+ return { hh: [], kr: null, km: "auto", consec: 0, lastKill: null, snaps: [] };
+}
+
+const S = {
+ mode: "five",
+ src: "s30",
+ blocks: [],      // 共享区块缓存（30 秒粒度，按 tg 降序）
+ lu: 0,
+ run: false,
+ apiKey: "",
+ cd: "idle",      // idle | wait | block | done
+ nextTg: 0,
+ lastTg: 0,
+ timer: null,
+ ticking: false,
+ catchingUp: false,
+ extending: false,
+ fails: 0,
+ lastErr: "",
+ data: {},        // data[src][sid]
+};
+
+/* 区块缓存：优先读新键，读不到则从旧键迁移 */
+(function loadBlocks() {
+ let arr = loadJSON(LS.blocks, null);
+ if (!Array.isArray(arr)) arr = loadJSON(LS.hist, []);
+ S.blocks = (Array.isArray(arr) ? arr : [])
+   .filter(b => b && b.tg && b.digits)
+   .map(b => ({
+     height: b.height || b.h || b.num || 0,
+     hash: b.hash || b.id || "",
+     digits: String(b.digits),
+     ts: b.ts || 0,
+     tg: b.tg,
+   }))
+   .filter(b => b.height && b.digits.length >= 5)
+   .sort((a, b) => b.tg - a.tg)
+   .slice(0, BLOCK_MAX);
+})();
+
+/* 各源 × 各玩法的独立状态 */
+SRC_KEYS.forEach(src => {
+ S.data[src] = {};
+ SIDS.forEach(sid => {
+   let v = loadJSON(LS.st(src, sid), null);
+   if (!v && src === "s30") v = loadJSON(LS.stOld(sid), null); // 老版本数据迁移
+   const d = Object.assign(blankState(), v || {});
+   // 老数据可能有脏字段，全部兜底成正确类型
+   if (!Array.isArray(d.hh)) d.hh = [];
+   if (!Array.isArray(d.snaps)) d.snaps = [];
+   if (!d.km) d.km = "auto";
+   if (typeof d.consec !== "number") d.consec = 0;
+   d.hh = d.hh.filter(x => x && x.tg && x.kills).sort((a, b) => b.tg - a.tg);
+   d.snaps = d.snaps.filter(x => x && x.fromTg && x.kills).sort((a, b) => a.fromTg - b.fromTg);
+   S.data[src][sid] = d;
+ });
+});
+
+/* 1 分钟源的采样点由 :33 改成 :03 后，旧记录对应的是另一批区块，一次性作废重算 */
+(function migrateSlotVersion() {
+ let ver = "";
+ try { ver = localStorage.getItem(LS.slot) || ""; } catch (e) {}
+ if (ver === "m60@03") return;
+ SIDS.forEach(sid => {
+   S.data.m60[sid] = blankState();
+   try { localStorage.removeItem(LS.st("m60", sid)); } catch (e) {}
+ });
+ try { localStorage.setItem(LS.slot, "m60@03"); } catch (e) {}
+})();
+
+S.mode = loadJSON(LS.mode, "five");
+if (SIDS.indexOf(S.mode) < 0) S.mode = "five";
+S.src = loadJSON(LS.src, "s30");
+if (SRC_KEYS.indexOf(S.src) < 0) S.src = "s30";
+S.lu = Number(loadJSON(LS.lu, 0)) || 0;
+try { S.apiKey = localStorage.getItem(LS.key) || ""; } catch (e) { S.apiKey = ""; }
+
+/** 取某个源的历史（按 tg 降序，最多 HIST_MAX 期） */
+function histOf(srcKey) {
+ if (srcKey === "s30") return S.blocks.slice(0, HIST_MAX);
+ const out = [];
+ for (const b of S.blocks) {
+   if (tgInSource(srcKey, b.tg)) {
+     out.push(b);
+     if (out.length >= HIST_MAX) break;
+   }
+ }
+ return out;
+}
+
+function saveState(src, sid) {
+ const d = S.data[src][sid];
+ saveJSON(LS.st(src, sid), {
+   hh: d.hh,
+   kr: d.kr,
+   km: d.km,
+   consec: d.consec,
+   lastKill: d.lastKill,
+   snaps: d.snaps.slice(-SNAP_MAX),
+ });
+}
+function saveBlocks() { saveJSON(LS.blocks, S.blocks); }
+function saveAllStates() {
+ for (const src of SRC_KEYS) for (const sid of SIDS) saveState(src, sid);
+}
+
+/* ── §4 链上 RPC ───────────────────────────────────────────── */
+/**
+* 请求闸门 = 漏桶限速 + 自适应退避。
+* 实测：不带 API Key 时节点约 4 次/秒，8 次/秒有一半是 429；
+* 带 Key 可到 10 次/秒左右。旧实现每批 15 并发，第一批就被限流打死。
+*/
+const NET = {
+ active: 0, max: 6, gap: 280, base: 280,
+ q: [], ok: 0, err: 0, lastErr: "",
+ pen: 0, reward: 0, last: 0, pt: null,
+};
+
+/** 按有没有 API Key 设定基础速率 */
+function netBase() {
+ if (S.apiKey) return { max: 6, gap: 90 };
+ return { max: 6, gap: 280 };
+}
+
+/** 被限流：短期冷却 + 放慢出闸（不必太狠，否则吞吐直接崩） */
+function penalize() {
+ NET.pen = Math.min(NET.pen + 1, 4);
+ NET.gap = Math.min(Math.round(NET.gap * 1.6), 700);
+ NET.last = Math.max(NET.last, Date.now() + 350 * NET.pen);
+}
+/** 连续成功：慢慢恢复到基础速率 */
+function reward() {
+ NET.reward++;
+ if (NET.reward < 10) return;
+ NET.reward = 0;
+ const b = netBase();
+ NET.gap = Math.max(b.gap, Math.round(NET.gap * 0.9));
+ if (NET.pen > 0) NET.pen--;
+}
+
+function gate(fn, urgent) {
+ return new Promise((res, rej) => {
+   const job = { fn, res, rej };
+   if (urgent) NET.q.unshift(job); else NET.q.push(job);
+   pumpNet();
+ });
+}
+
+function pumpNet() {
+ if (!NET.q.length) return;
+
+ const now = Date.now();
+ if (now < NET.last) {
+   clearTimeout(NET.pt);
+   NET.pt = setTimeout(pumpNet, NET.last - now + 15);
+   return;
+ }
+ if (NET.active >= NET.max) return;   // 等有任务结束再出闸
+
+ const job = NET.q.shift();
+ NET.active++;
+ NET.last = Date.now() + NET.gap;
+
+ Promise.resolve()
+   .then(job.fn)
+   .then(v => { NET.ok++; reward(); job.res(v); }, e => { NET.err++; job.rej(e); })
+   .then(() => { NET.active = Math.max(0, NET.active - 1); pumpNet(); });
+
+ if (NET.q.length) {
+   clearTimeout(NET.pt);
+   NET.pt = setTimeout(pumpNet, NET.gap + 5);
+ }
+}
+
+async function rawRpc(path, body) {
+ const ctl = new AbortController();
+ const to = setTimeout(() => ctl.abort(), 9000);
+ const headers = { "Content-Type": "application/json" };
+ if (S.apiKey) headers["TRON-PRO-API-KEY"] = S.apiKey;
+ try {
+   const res = await fetch(API + path, {
+     method: "POST", headers, body: JSON.stringify(body), signal: ctl.signal, cache: "no-store",
+   });
+   if (!res.ok) throw new Error("HTTP " + res.status);
+   const txt = await res.text();
+   let json = null;
+   try { json = JSON.parse(txt); } catch (e) { throw new Error("节点响应异常"); }
+   if (json && json.Error) throw new Error("节点:" + json.Error);
+   return json;
+ } finally {
+   clearTimeout(to);
+ }
+}
+
+const RETRY_RE = /HTTP (429|5\d\d)|abort|Abort|Failed to fetch|network|响应异常|节点:|超时/i;
+
+/** 带重试的 RPC：限流 / 超时 / 5xx 指数退避（429 走全局冷却） */
+async function rpc(path, body, tries, urgent) {
+ const max = tries || 4;
+ let last = null;
+ for (let i = 0; i < max; i++) {
+   try {
+     const v = await gate(() => rawRpc(path, body), urgent);
+     NET.lastErr = "";
+     return v;
+   } catch (e) {
+     last = e;
+     NET.lastErr = (e && e.message) || "网络错误";
+     if (!RETRY_RE.test(NET.lastErr)) break;
+     if (/429/.test(NET.lastErr)) penalize();
+     else await sleep(400 * Math.pow(2, i) + ri(300));
+   }
+ }
+ throw last || new Error("请求失败");
+}
+
+async function fetchNow(urgent) {
+ const r = await rpc("/wallet/getnowblock", {}, 2, urgent);
+ const raw = r && r.block_header && r.block_header.raw_data;
+ if (!raw || !raw.number) throw new Error("节点无返回");
+ const out = { height: raw.number, ts: Number(raw.timestamp), at: Date.now() };
+ S.head = out;
+ return out;
+}
+
+/** 复用 3 秒内的链头，避免一轮同步里反复打节点 */
+async function getHead(maxAge) {
+ const age = maxAge === undefined ? 3000 : maxAge;
+ if (S.head && Date.now() - (S.head.at || 0) < age) return S.head;
+ return await fetchNow();
+}
+
+/* 区块缓存（内存，只用于定位「获胜区块」） */
+const BLC = new Map();
+
+function trimBlk() {
+ if (BLC.size <= 1200) return;
+ const keys = Array.from(BLC.keys()).sort((a, b) => a - b);
+ for (let i = 0; i < keys.length - 900; i++) BLC.delete(keys[i]);
+}
+
+async function blockAt(num, urgent) {
+ if (!num || num < 1) return null;
+ const hit = BLC.get(num);
+ if (hit) return hit;
+ const r = await rpc("/wallet/getblockbynum", { num }, 4, urgent);
+ const hdr = r && r.block_header && r.block_header.raw_data;
+ if (!r || !r.blockID || !hdr) throw new Error("区块 " + num + " 为空");
+ const b = { height: num, hash: r.blockID, digits: tail5(r.blockID), ts: Number(hdr.timestamp) };
+ BLC.set(num, b);
+ trimBlk();
+ return b;
+}
+
+/** 一次取多个高度（用于定位边界，少走来回） */
+async function batchBlocks(nums, urgent) {
+ const uniq = [];
+ const seen = new Set();
+ for (const n of nums) {
+   if (n >= 1 && n <= 1e9 && !seen.has(n)) { seen.add(n); uniq.push(n); }
+ }
+ const arr = await Promise.all(uniq.map(n => blockAt(n, urgent).catch(() => null)));
+ const m = new Map();
+ for (const b of arr) if (b) m.set(b.height, b);
+ return m;
+}
+
+/**
+* 找到「第一个时间戳 ≥ tg 的区块」，即该期的获胜区块。
+* · 实时（tg 刚过 ≤15 秒）：从链头后退 1~3 块
+* · 补历史：按实测「每块毫秒数」估高，一次只取相邻两块，通常 2 次请求；
+*   每成功一次就用（链头 − 结果）反推真实块间隔，后面的点位估得更准。
+*/
+async function findWinner(tg, head, urgent) {
+ if (!head || head.ts < tg) return null;
+
+ if (head.ts - tg <= 15000) {
+   let h = head.height;
+   let cur = await blockAt(h, urgent);
+   for (let i = 0; i < 12; i++) {
+     if (!cur || cur.ts < tg) return null;
+     if (h <= 1) return cur;
+     const prev = await blockAt(h - 1, urgent);
+     if (!prev) return cur;
+     if (prev.ts < tg) return cur;
+     cur = prev;
+     h--;
+   }
+   return cur;
+ }
+
+ const k = head.k && head.k > 2000 && head.k < 6000 ? head.k : 3000;
+ let n = head.height - Math.round((head.ts - tg) / k);
+ if (n < 2) n = 2;
+ if (n > head.height) n = head.height;
+
+ let win = null;
+
+ for (let round = 0; round < 5 && !win; round++) {
+   const m = await batchBlocks([n - 1, n], urgent);
+   const cur = m.get(n);
+   if (!cur) break;
+
+   if (cur.ts >= tg) {
+     const prev = m.get(n - 1);
+     if (!prev || prev.ts < tg) { win = cur; break; }
+     n -= 1;                       // 估计偏晚，往前挪一格
+     if (n < 2) { win = cur; break; }
+     continue;
+   }
+
+   // 估计偏早：往前找第一个 ≥ tg 的块
+   const ahead = await batchBlocks([Math.min(n + 1, head.height), Math.min(n + 2, head.height)], urgent);
+   const b1 = ahead.get(n + 1), b2 = ahead.get(n + 2);
+   if (b1 && b1.ts >= tg) { win = b1; break; }
+   if (b2 && b2.ts >= tg) { win = b2; break; }
+   n += 3;
+   if (n > head.height) break;
+ }
+
+ // 用结果反推真实块间隔，供同一链头下的其它点位复用
+ if (win && head.height > win.height && head.ts > win.ts) {
+   const per = (head.ts - win.ts) / (head.height - win.height);
+   if (per > 2000 && per < 6000) head.k = per;
+ }
+ return win;
+}
+
+/** 把一批 tg 解析成获胜区块（3 路并发，解析完一次性入缓存） */
+async function resolvePoints(tgs, onOne, bg) {
+ if (!tgs || !tgs.length) return 0;
+
+ // 已经有数据的点位不再重复请求（省配额）
+ const have = new Set();
+ for (const b of S.blocks) have.add(b.tg);
+ const todo = tgs.filter(tg => !have.has(tg));
+ if (!todo.length) return 0;
+
+ let head = null;
+ try { head = await getHead(4000); } catch (e) { head = null; }
+ if (!head) { S.lastErr = NET.lastErr || "获取链头失败"; return 0; }
+
+ const got = [];
+ let idx = 0;
+
+ async function worker() {
+   while (idx < todo.length) {
+     // 后台补历史时给实时结算让路
+     if (bg) { for (let g = 0; g < 40 && S.ticking; g++) await sleep(200); }
+     const tg = todo[idx++];
+     if (head.ts < tg) continue;
+     let b = null;
+     try { b = await findWinner(tg, head); } catch (e) { b = null; }
+     if (!b || b.ts < tg) continue;
+     const entry = { height: b.height, hash: b.hash, digits: b.digits, ts: b.ts, tg };
+     got.push(entry);
+     if (onOne) { try { onOne(entry); } catch (e) {} }
+   }
+ }
+
+ await Promise.all([worker(), worker(), worker()]);
+ if (!got.length) return 0;
+ mergeBlocks(got);
+ return got.length;
+}
+
+/** 最近 count 个采样点（两个源的并集：:03 / :33），降序 */
+function recentTgs(count) {
+ const now = Date.now();
+ const d = new Date(now);
+ d.setSeconds(0, 0);
+ const b = d.getTime();
+ const out = [];
+ const limit = Math.ceil(count / 2) + 3;
+ for (let m = 0; m < limit && out.length < count; m++) {
+   const mb = b - m * 60000;
+   if (mb + 33000 <= now - 1200) out.push(mb + 33000);
+   if (mb + 3000 <= now - 1200) out.push(mb + 3000);
+ }
+ return out.sort((x, y) => y - x).slice(0, count);
+}
+
+/** 某个源、fromTg 之前的 count 个采样点（按该源步长后退，用于补历史） */
+function tgsBefore(src, fromTg, count) {
+ const step = SRC[src].step;
+ const out = [];
+ let t = fromTg - step;
+ for (let i = 0; i < count && t > 1e12; i++, t -= step) out.push(t);
+ return out;
+}
+
+/** 合并进缓存（按 tg 去重、降序、截断），返回新增条数 */
+function mergeBlocks(fresh) {
+ if (!fresh || !fresh.length) return 0;
+ const oldTgs = new Set();
+ for (const b of S.blocks) oldTgs.add(b.tg);
+
+ const seen = new Set();
+ const merged = [];
+ let added = 0;
+ const push = b => {
+   if (!b || !b.tg || !b.digits || !b.height) return;
+   if (seen.has(b.tg)) return;
+   seen.add(b.tg);
+   if (!oldTgs.has(b.tg)) added++;
+   merged.push({ height: b.height, hash: b.hash || "", digits: String(b.digits), ts: b.ts || 0, tg: b.tg });
+ };
+ for (const b of fresh) push(b);
+ for (const b of S.blocks) push(b);
+
+ merged.sort((a, b) => b.tg - a.tg);
+ S.blocks = merged.slice(0, BLOCK_MAX);
+ saveBlocks();
+ return added;
+}
+
+/* ── §5 调度与保活 ─────────────────────────────────────────── */
+let worker = null, audioCtx = null, osc = null, oscTimer = null, lastAudio = 0;
+
+const WORKER_SRC =
+ "let t=null;self.onmessage=function(e){if(e.data==='start'){if(t)clearInterval(t);" +
+ "t=setInterval(function(){self.postMessage('tick')},1000)}else{clearInterval(t);t=null}};";
+
+function keepRunWorker(on) {
+ try {
+   if (on) {
+     if (!worker) {
+       const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: "application/javascript" }));
+       worker = new Worker(url);
+       worker.onmessage = () => heartbeat();
+     }
+     worker.postMessage("start");
+     return true;
+   } else {
+     if (worker) worker.postMessage("stop");
+     return false;
+   }
+ } catch (e) { return false; }
+}
+
+/** 极低音量的无声振荡器，配合 Worker 提高移动端后台存活率 */
+function keepAudio() {
+ try {
+   if (!audioCtx) {
+     const AC = window.AudioContext || window.webkitAudioContext;
+     if (!AC) return false;
+     audioCtx = new AC();
+   }
+   if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+   if (!osc) {
+     osc = audioCtx.createOscillator();
+     const gain = audioCtx.createGain();
+     gain.gain.value = 0.00001;
+     osc.type = "sine";
+     osc.frequency.value = 440;
+     osc.connect(gain);
+     gain.connect(audioCtx.destination);
+     osc.start();
+   }
+   clearTimeout(oscTimer);
+   oscTimer = setTimeout(() => {
+     try { osc.stop(); osc.disconnect(); } catch (e) {}
+     osc = null;
+   }, 55000);
+   return true;
+ } catch (e) { return false; }
+}
+
+function setKeepUI(on) {
+ const el = $("ka");
+ el.className = on ? "keep on" : "keep";
+ $("kaTxt").textContent = on ? "后台保活已启用" : "后台保活未启用";
+}
+
+function heartbeat() {
+ if (!S.run || S.catchingUp || S.ticking) return;
+ const now = Date.now();
+
+ if (now - lastAudio > 30000) { keepAudio(); lastAudio = now; }
+
+ if (!S.nextTg) { schedule(); return; }
+ if (now >= S.nextTg + 400 && S.lastTg < S.nextTg) {
+   clearTimeout(S.timer);
+   S.timer = setTimeout(tick, 30);
+ }
+}
+
+/** 采集用的下一个采样点（两个源的并集，即整分 :03 / :33） */
+function nextTarget() {
+ const now = Date.now();
+ const d = new Date(now);
+ d.setSeconds(0, 0);
+ const b = d.getTime();
+ const cands = [b + 3000, b + 33000, b + 63000];
+ // 允许回头补「刚错过 2 秒内」的那一期；已结算过的（≤ lastTg）跳过
+ for (const t of cands) {
+   if (t - now >= -2000 && t > S.lastTg + 400) return t;
+ }
+ return b + 63000;
+}
+
+/** 当前源的下一个开奖点（用于倒计时展示） */
+function nextDisplayTg() {
+ const now = Date.now();
+ const d = new Date(now);
+ d.setSeconds(0, 0);
+ const b = d.getTime();
+ const cands = [];
+ for (let k = 0; k <= 1; k++) {
+   for (const s of SRC[S.src].slots) cands.push(b + k * 60000 + s * 1000);
+ }
+ cands.sort((x, y) => x - y);
+ for (const t of cands) if (t - now >= 50) return t;
+ return cands[cands.length - 1];
+}
+
+function schedule() {
+ if (!S.run || S.ticking) return;
+ clearTimeout(S.timer);
+
+ const now = Date.now();
+ if (S.nextTg && now > S.nextTg + 400 && S.lastTg < S.nextTg) {
+   S.timer = setTimeout(tick, 30);
+   return;
+ }
+ S.nextTg = nextTarget();
+ S.cd = "wait";
+ S.timer = setTimeout(tick, Math.max(60, S.nextTg - now + 60));
+}
+
+let tickSeq = 0;
+
+async function tick() {
+ if (!S.run || S.ticking) return;
+ const seq = ++tickSeq;
+ const tg = S.nextTg || nextTarget();
+ S.nextTg = tg;
+
+ // 设备挂起太久（>3 分钟）就跳过这期，交给同步流程补
+ if (Date.now() - tg > 180000) { S.nextTg = 0; schedule(); return; }
+
+ S.ticking = true;
+ S.tickAt = Date.now();
+ S.cd = "block";
+ let done = false;
+
+ try {
+   // 1) 等链上出现覆盖 tg 的区块
+   let head = null;
+   const deadline = Date.now() + FETCH_WAIT;
+   let wait = 250;
+   while (Date.now() < deadline) {
+     try { head = await fetchNow(true); } catch (e) { head = null; }
+     if (head && head.ts >= tg) break;
+     head = null;
+     await sleep(wait);
+     wait = Math.min(wait + 120, 900);
+   }
+   if (!head) throw new Error(NET.lastErr || "区块未出");
+
+   // 2) 定位该期的获胜区块（第一个 ts ≥ tg 的块）
+   const win = await findWinner(tg, head, true);
+   if (!win || win.ts < tg) throw new Error("定位获胜区块失败");
+
+   // 3) 结算
+   settle(win, tg);
+   done = true;
+   S.fails = 0;
+ } catch (e) {
+   S.fails++;
+   S.lastErr = (e && e.message) || "网络异常";
+ }
+
+ if (seq === tickSeq) S.ticking = false;
+ if (!S.run) return;
+
+ if (done) {
+   schedule();
+ } else {
+   const delay = Math.min(700 * Math.pow(1.6, Math.max(0, S.fails - 1)), 6000);
+   setPill(S.fails < 4 ? "wn" : "er", S.fails < 4 ? "重连中…" : "网络异常");
+   showErr();
+   S.timer = setTimeout(tick, delay);
+ }
+}
+
+/** 新区块落地：写缓存 → 命中的源分别结算 → 重算杀号 → 打快照 */
+function settle(win, tg) {
+ S.lastTg = tg;
+ S.lu = Date.now();
+
+ const entry = { height: win.height, hash: win.hash, digits: win.digits, ts: win.ts, tg };
+ mergeBlocks([entry]);
+ saveJSON(LS.lu, S.lu);
+
+ for (const src of SRC_KEYS) {
+   if (!tgInSource(src, tg)) continue;
+   try { settleSource(src, entry, tg); } catch (e) {}
+ }
+
+ S.nextTg = 0;
+ S.cd = "done";
+ S.lastErr = "";
+ setPill("on", "监听中");
+ hideErr();
+ try { render(); } catch (e) {}
+ $("cd").textContent = "已更新 " + hhmmss(Date.now());
+ lastHeal = Date.now();
+
+ if (navigator.vibrate) { try { navigator.vibrate([80, 40, 80]); } catch (e) {} }
+}
+
+/** 单个源的结算：先按旧杀号判奖，再自动重算，最后记录下一期生效的快照 */
+function settleSource(src, blk, tg) {
+ const step = SRC[src].step;
+
+ for (const sid of SIDS) {
+   const d = S.data[src][sid];
+   if (d.kr && d.kr.kills) {
+     try { record(src, sid, blk, d.kr.kills, d.kr.mode); } catch (e) {}
+   }
+ }
+
+ const C = buildCtx(src);
+ for (const sid of SIDS) {
+   const d = S.data[src][sid];
+   if (d.km === "auto") { try { regen(src, sid, false, C); } catch (e) {} }
+   if (d.kr && d.kr.kills) snapshot(src, sid, tg + step);
+   saveState(src, sid);
+ }
+}
+
+/** 开机 / 回到前台 / 切源时的补采：先取最近的期号，保证界面立刻有数据 */
+let lastCatch = 0;
+
+async function catchUp(force) {
+if (S.ticking || S.catchingUp) return false;
+if (!force && Date.now() - lastCatch < 4000) return false;
+ lastCatch = Date.now();
+ S.catchingUp = true;
+ S.catchAt = Date.now();
+ try {
+   const src = S.src;
+   const first = histOf(src).length < 6;
+
+   setPill("wn", first ? "加载中…" : "更新中…");
+   $("cd").textContent = first ? "加载最近的期号…" : "更新中…";
+
+   let n = 0;
+   // 首屏只取最近 4 个点位（约 2 分钟），拿到就立刻出号；剩下的交给后台补齐
+   // 1 分钟源每 2 个采样点才凑 1 期，首屏多取一点才能立刻生成杀号
+   const want = recentTgs(first ? (src === "m60" ? BOOT_POINTS + 2 : BOOT_POINTS) : 6);
+   try { n = await resolvePoints(want); } catch (e) { n = 0; }
+
+   if (!histOf(src).length) {
+     setPill("er", "加载失败");
+     $("cd").textContent = "无数据 · 自动重试中";
+     showErr();
+     return false;
+   }
+
+   /* 两个源一起初始化，保证 1 分钟源即使没被切到也在同步记录 */
+   for (const s of SRC_KEYS) initKills(s);
+
+   S.lu = Date.now();
+   saveJSON(LS.lu, S.lu);
+   scheduleReplay();
+   render();
+   setPill("on", "监听中");
+   $("cd").textContent = n ? "已补 " + n + " 期" : "已是最新";
+   if (n > 2) toast("已同步 " + n + " 个采样点");
+   return true;
+ } catch (e) {
+   S.lastErr = (e && e.message) || "同步异常";
+   showErr();
+   return false;
+ } finally {
+   S.catchingUp = false;
+ }
+}
+
+/** 把某个源的三个玩法都初始化一遍（缺杀号才生成） */
+function initKills(src) {
+ if (histOf(src).length < 3) return;
+ const C = buildCtx(src);
+ for (const sid of SIDS) {
+   const d = S.data[src][sid];
+   if (!d.kr || !d.kr.kills) {
+     try { regen(src, sid, false, C); } catch (e) {}
+   }
+   recalcConsec(d);
+   saveState(src, sid);
+ }
+}
+
+/**
+* 后台补齐历史：按当前源步长一期一期往前推，分批进行，
+* 每一批完成就落盘渲染，随时可被下一期开奖打断。
+*/
+function extend() {
+ if (S.extending) return;
+ if (histOf(S.src).length >= HIST_MAX) return;
+ S.extending = true;
+
+ setTimeout(async () => {
+   let progressed = false;
+   try {
+     for (let round = 0; round < 12; round++) {
+       const src = S.src;
+       // 1 分钟源要 100 期就得覆盖 100 分钟，所以按「两个源都满」来算终点
+       if (histOf(src).length >= HIST_MAX && histOf("m60").length >= HIST_MAX) break;
+       if (S.blocks.length >= BLOCK_MAX - 8) break;   // 缓存快满了，别再挤
+
+       // 有采集中在跑就先让路，避免抢配额
+       for (let g = 0; g < 30 && (S.ticking || S.catchingUp); g++) await sleep(400);
+
+       const oldest = S.blocks.length ? S.blocks[S.blocks.length - 1].tg : Date.now();
+       const want = tgsBefore("s30", oldest, 20);   // 统一走 30 秒网格，两个源一起长
+       if (!want.length) break;
+
+       const before = S.blocks.length;
+       let n = 0;
+       try { n = await resolvePoints(want, null, true); } catch (e) { n = 0; }
+       if (!n || S.blocks.length <= before) break;  // 被限流或没有更早的数据
+       progressed = true;
+
+       for (const k of SRC_KEYS) initKills(k);
+       scheduleReplay();
+       render();
+       await sleep(600);
+     }
+   } catch (e) {
+     /* 补齐失败不影响主流程 */
+   } finally {
+     S.extending = false;
+     // 还有缺口就隔几秒再来一轮（有进展才续跑，避免被限流时空转）
+     if (progressed && S.run && histOf(S.src).length < HIST_MAX) setTimeout(extend, 4000);
+   }
+ }, 3000);
+}
+
+/* ── §6 通用打分 / 回测 ────────────────────────────────────── */
+
+/** 各位置数字的加权出现频率（100期 0.5 / 30期 0.3 / 10期 0.2） */
+function posScore(hist) {
+ const score = [];
+ for (let i = 0; i < 5; i++) score.push(new Array(10).fill(0));
+
+ const layers = [[100, 0.5], [30, 0.3], [10, 0.2]];
+ for (const layer of layers) {
+   const win = layer[0], w = layer[1];
+   const src = hist.slice(0, win);
+   if (!src.length) continue;
+
+   const cnt = [];
+   for (let i = 0; i < 5; i++) cnt.push(new Array(10).fill(0));
+   for (const p of src) {
+     const ds = String(p.digits);
+     for (let i = 0; i < 5; i++) cnt[i][+ds[i]]++;
+   }
+   for (let i = 0; i < 5; i++) {
+     for (let d = 0; d < 10; d++) score[i][d] += cnt[i][d] / src.length * w;
+   }
+ }
+ return score;
+}
+
+/** 全位置数字总频次 */
+function digitFreq(hist) {
+ const f = new Array(10).fill(0);
+ for (const p of hist) {
+   const ds = String(p.digits);
+   for (let i = 0; i < 5; i++) f[+ds[i]]++;
+ }
+ return f;
+}
+
+/** 近 N 期每个位置出现过的数字集合（用于排除） */
+function recentSets(hist, n) {
+ const seg = hist.slice(0, n);
+ const out = [];
+ for (let i = 0; i < 5; i++) {
+   const s = new Set();
+   for (const p of seg) s.add(+String(p.digits)[i]);
+   out.push(s);
+ }
+ return out;
+}
+
+/** 单数字得分 */
+function digitScore(score, freq, pos, d, mode) {
+ const f = freq[d] || 0;
+ switch (mode) {
+   case "hot": return score[pos][d] * 100 + f * 15;
+   case "cold": return -score[pos][d] * 100 - f * 15;
+   case "balanced": return -Math.abs(score[pos][d] - 0.1) * 100 - f * 5;
+   default: return 0;
+ }
+}
+
+/** 按模式排序某位置的可选数字 */
+function rankDigits(score, freq, pos, mode, streak, banned) {
+ const out = [];
+ for (let d = 0; d < 10; d++) {
+   if (banned && banned.has(d)) continue;
+   let s;
+   if (mode === "random") {
+     s = Math.random();
+   } else if (mode === "streak") {
+     s = streak && streak.sc[pos] ? streak.sc[pos][d] * 100 + Math.random() * 50 : Math.random() * 10;
+   } else {
+     s = digitScore(score, freq, pos, d, mode);
+   }
+   out.push({ d, s });
+ }
+ out.sort((a, b) => b.s - a.s);
+ return out;
+}
+
+/** 回测：给定一组杀号，在 hist 上跑多少期中多少期 */
+function backtest(src, sid, kills, hist) {
+ if (!hist || !hist.length) return { hit: 0, miss: 0, rate: 0 };
+ const st = STRAT[sid];
+ let hit = 0, miss = 0;
+ for (const p of hist) {
+   if (st.judge(kills, String(p.digits)) === "挂") miss++;
+   else hit++;
+ }
+ return { hit, miss, rate: hit / hist.length };
+}
+
+/** 连挂时的热号加权 */
+function modeBonus(mode, consec) {
+ if (mode === "hot") return consec >= 3 ? 1.35 : consec >= 2 ? 1.2 : 1;
+ if (mode === "random") return 0.95;
+ if (mode === "streak") return 1.05;
+ return 1;
+}
+
+/** 按权重随机挑一个（温度 0.08，温和偏向回测高的） */
+function weightedPick(items) {
+ const max = Math.max.apply(null, items.map(x => x.w));
+ const ws = items.map(x => Math.exp((x.w - max) / 0.08));
+ const sum = ws.reduce((a, b) => a + b, 0);
+ let r = Math.random() * sum;
+ for (let i = 0; i < items.length; i++) {
+   r -= ws[i];
+   if (r <= 0) return items[i];
+ }
+ return items[items.length - 1];
+}
+
+/** 统计「连中三联」里用过的数字分布 */
+function streakMatrix(src, sid, hh) {
+ if (!hh || hh.length < 3) return null;
+ const st = STRAT[sid];
+ const trips = [];
+ for (let i = 0; i + 2 < hh.length; i++) {
+   if (hh[i].result === "中" && hh[i + 1].result === "中" && hh[i + 2].result === "中") {
+     trips.push([hh[i], hh[i + 1], hh[i + 2]]);
+   }
+ }
+ if (!trips.length) return null;
+
+ const sc = [];
+ for (let i = 0; i < 5; i++) sc.push(new Array(10).fill(0));
+ for (const t of trips) {
+   for (const rec of t) {
+     const picks = st.picks(rec.kills);
+     if (!picks) continue;
+     for (const p of picks) for (const d of p.digits) sc[p.pos][d]++;
+   }
+ }
+ return { sc, count: trips.length };
+}
+
+function buildCtx(src) {
+ const hist = histOf(src);
+ return {
+   hist,
+   score: posScore(hist),
+   freq: digitFreq(hist),
+   F: recentSets(hist, 3),
+   btSrc: hist.slice(0, BT_WIN),
+ };
+}
+
+/* ── §7 三个玩法定义 ───────────────────────────────────────── */
+const MODE_LABEL = { cold: "冷", hot: "热", random: "随机", balanced: "均", streak: "连" };
+const MODE_FULL = { cold: "冷号", hot: "热号", random: "随机", balanced: "均衡", streak: "连中" };
+const ALL_MODES = ["cold", "hot", "random", "balanced", "streak"];
+
+const STRAT = {};
+
+/* ─── 五星：5 位各杀 1 个，任一位命中即挂。基线 59.05% ─── */
+STRAT.five = {
+ key: "five",
+ name: "五星",
+ base: 59.05,
+ keepable: true,
+ showAlt: true,
+ rule: "5 个位置各杀 1 个数字，任一位开奖号落入即挂",
+
+ judge(k, digits) {
+   for (let i = 0; i < 5; i++) if (k[i] === +digits[i]) return "挂";
+   return "中";
+ },
+
+ picks(k) {
+   const out = [];
+   for (let i = 0; i < 5; i++) out.push({ pos: i, digits: [k[i]] });
+   return out;
+ },
+
+ valid(k, src) {
+   if (!Array.isArray(k) || k.length !== 5) return false;
+   for (const d of k) if (typeof d !== "number" || d < 0 || d > 9) return false;
+   if (new Set(k).size < 3) return false;
+   const hist = histOf(src || S.src);
+   if (hist.length < 3) return false;
+   const F = recentSets(hist, 3);
+   for (let i = 0; i < 5; i++) if (F[i].has(k[i])) return false;
+   return true;
+ },
+
+ roll(ctx, src, sid) {
+   const out = [];
+   for (const mode of ALL_MODES) {
+     for (let attempt = 0; attempt < 8; attempt++) {
+       const k = buildFive(ctx, mode, streakMatrix(src, sid, S.data[src][sid].hh));
+       if (k) { out.push({ kills: k, mode }); break; }
+     }
+   }
+   return out;
+ },
+
+ /** 最小改动：只替换与近 3 期冲突的位 */
+ minimal(old, src) {
+   if (!Array.isArray(old) || old.length !== 5) return null;
+   const hist = histOf(src || S.src);
+   if (hist.length < 3) return null;
+
+   const F = recentSets(hist, 3);
+   const conflict = [];
+   for (let i = 0; i < 5; i++) if (F[i].has(old[i])) conflict.push(i);
+   if (!conflict.length) return { kills: old.slice(), changed: 0 };
+
+   const confSet = new Set(conflict);
+   for (let t = 0; t < 800; t++) {
+     const k = old.slice();
+     const used = new Array(10).fill(0);
+     for (let i = 0; i < 5; i++) if (!confSet.has(i)) used[k[i]]++;
+
+     let ok = true;
+     for (const i of shuffle(conflict.slice())) {
+       const cands = [];
+       for (let d = 0; d < 10; d++) {
+         if (F[i].has(d)) continue;
+         if (used[d] >= 3) continue;
+         cands.push({ d, dist: Math.abs(d - old[i]) + Math.random() * 3 });
+       }
+       if (!cands.length) { ok = false; break; }
+       cands.sort((a, b) => a.dist - b.dist);
+       const p = cands[ri(Math.min(2, cands.length))];
+       k[i] = p.d;
+       used[p.d]++;
+     }
+     if (!ok) continue;
+     if (!this.valid(k, src)) continue;
+     return { kills: k, changed: conflict.length };
+   }
+   return null;
+ },
+
+ fmt(k) { return k.join(" "); },
+
+ view(kr, d) {
+   const digits = kr.kills.map(x => '<span class="digit">' + x + '</span>').join("");
+   return killFrame(
+     '<div class="knrow"><div class="knpos"><div class="lbl">杀 5 位</div><div class="digits-row">' + digits + '</div></div></div>',
+     kr, d, this
+   );
+ },
+};
+
+/* ─── 二星：只杀第 4、5 位，每位 2 个。基线 64.00% ─── */
+STRAT.duo = {
+ key: "duo",
+ name: "二星",
+ base: 64.0,
+ keepable: true,
+ showAlt: true,
+ rule: "只杀第 4 位和第 5 位，每位杀 2 个数字，两位都不落入即中",
+
+ judge(k, digits) {
+   if (!Array.isArray(k) || k.length !== 2) return "中";
+   if (!Array.isArray(k[0]) || !Array.isArray(k[1])) return "中";
+   if (k[0].indexOf(+digits[3]) >= 0) return "挂";
+   if (k[1].indexOf(+digits[4]) >= 0) return "挂";
+   return "中";
+ },
+
+ picks(k) {
+   if (!Array.isArray(k) || k.length !== 2) return null;
+   return [{ pos: 3, digits: k[0] }, { pos: 4, digits: k[1] }];
+ },
+
+ valid(k, src) {
+   if (!Array.isArray(k) || k.length !== 2) return false;
+   if (!Array.isArray(k[0]) || k[0].length !== 2) return false;
+   if (!Array.isArray(k[1]) || k[1].length !== 2) return false;
+   if (k[0][0] === k[0][1]) return false;
+   if (k[1][0] === k[1][1]) return false;
+   const hist = histOf(src || S.src);
+   if (hist.length < 3) return false;
+
+   const F = recentSets(hist, 3);
+   for (const d of k[0]) if (F[3].has(d)) return false;
+   for (const d of k[1]) if (F[4].has(d)) return false;
+   return true;
+ },
+
+ roll(ctx, src, sid) {
+   const streak = streakMatrix(src, sid, S.data[src][sid].hh);
+   const out = [];
+   for (const mode of ALL_MODES) {
+     const a = pick2(ctx, mode, streak, 3);
+     const b = pick2(ctx, mode, streak, 4);
+     if (a && b) out.push({ kills: [a, b], mode });
+   }
+   return out;
+ },
+
+ minimal(old, src) {
+   if (!Array.isArray(old) || old.length !== 2) return null;
+   const hist = histOf(src || S.src);
+   if (hist.length < 3) return null;
+
+   const F = recentSets(hist, 3);
+   const out = [[old[0][0], old[0][1]], [old[1][0], old[1][1]]];
+   let changed = 0;
+
+   const fix = (slot, banned) => {
+     for (let i = 0; i < 2; i++) {
+       if (banned.indexOf(out[slot][i]) < 0 && !F[slot === 0 ? 3 : 4].has(out[slot][i])) continue;
+       const keep = out[slot][1 - i];
+       const cands = [];
+       for (let d = 0; d < 10; d++) {
+         if (F[slot === 0 ? 3 : 4].has(d)) continue;
+         if (d === keep) continue;
+         cands.push(d);
+       }
+       if (!cands.length) return false;
+       const v = pickOne(cands);
+       if (v !== out[slot][i]) changed++;
+       out[slot][i] = v;
+       banned.push(v);
+     }
+     return true;
+   };
+
+   if (!fix(0, [])) return null;
+   if (!fix(1, [])) return null;
+   if (!this.valid(out, src)) return null;
+   return { kills: out, changed };
+ },
+
+ fmt(k) {
+   if (!Array.isArray(k) || k.length !== 2) return "—";
+   return k[0].join(" ") + " | " + k[1].join(" ");
+ },
+
+ view(kr, d) {
+   const g = i => '<span class="digit">' + kr.kills[i][0] + '</span><span class="digit">' + kr.kills[i][1] + '</span>';
+   return killFrame(
+     '<div class="knrow">' +
+       '<div class="knpos"><div class="lbl">第 4 位杀</div><div class="digits-row">' + g(0) + '</div></div>' +
+       '<div class="knsep">|</div>' +
+       '<div class="knpos"><div class="lbl">第 5 位杀</div><div class="digits-row">' + g(1) + '</div></div>' +
+     '</div>',
+     kr, d, this
+   );
+ },
+};
+
+/* ─── 定位胆：推荐 1 个位置杀 3 个。基线 70.00% ─── */
+STRAT.dan = {
+ key: "dan",
+ name: "定位胆",
+ base: 70.0,
+ keepable: false,   // 每期都重新择优，不沿用
+ showAlt: false,
+ rule: "择优推荐 1 个位置，杀该位置 3 个数字，开奖号不在其中即中",
+
+ judge(k, digits) {
+   if (!k || typeof k.pos !== "number" || !Array.isArray(k.nums)) return "中";
+   return k.nums.indexOf(+digits[k.pos]) >= 0 ? "挂" : "中";
+ },
+
+ picks(k) {
+   if (!k || typeof k.pos !== "number") return null;
+   return [{ pos: k.pos, digits: k.nums }];
+ },
+
+ valid(k, src) {
+   if (!k || typeof k.pos !== "number" || k.pos < 0 || k.pos > 4) return false;
+   if (!Array.isArray(k.nums) || k.nums.length !== 3) return false;
+   const hist = histOf(src || S.src);
+   if (hist.length < 3) return false;
+   const F = recentSets(hist, 3);
+   for (const d of k.nums) if (F[k.pos].has(d)) return false;
+   return true;
+ },
+
+ roll(ctx, src, sid) {
+   return buildDan(ctx, streakMatrix(src, sid, S.data[src][sid].hh));
+ },
+
+ minimal() { return null; },
+
+ fmt(k) {
+   if (!k || typeof k.pos !== "number") return "—";
+   return "第" + (k.pos + 1) + "位 " + k.nums.join(" ");
+ },
+
+ view(kr, d) {
+   const k = kr.kills;
+   const digits = k.nums.map(x => '<span class="digit">' + x + '</span>').join("");
+   return killFrame(
+     '<div class="knrow"><div class="knpos">' +
+       '<div class="lbl">推荐 <b>第 ' + (k.pos + 1) + ' 位</b> · 杀 3 个</div>' +
+       '<div class="digits-row">' + digits + '</div>' +
+     '</div></div>',
+     kr, d, this
+   );
+ },
+};
+
+/* ── 生成器 ───────────────────────────────────────────────── */
+
+const FIVE_FORMS = [
+ { form: "1+1+1+1+1", maxRep: 1, w: 40 },
+ { form: "2+1+1+1", maxRep: 2, w: 30 },
+ { form: "2+2+1", maxRep: 2, w: 15 },
+ { form: "3+1+1", maxRep: 3, w: 15 },
+];
+
+function buildFive(ctx, mode, streak) {
+ const totalW = FIVE_FORMS.reduce((a, b) => a + b.w, 0);
+ let r = Math.random() * totalW;
+ let shape = FIVE_FORMS[0];
+ for (const f of FIVE_FORMS) { r -= f.w; if (r <= 0) { shape = f; break; } }
+
+ for (let attempt = 0; attempt < 120; attempt++) {
+   const used = new Array(10).fill(0);
+   const out = new Array(5).fill(-1);
+   let ok = true;
+
+   for (const i of shuffle([0, 1, 2, 3, 4])) {
+     const cands = [];
+     for (let d = 0; d < 10; d++) {
+       if (ctx.F[i].has(d)) continue;
+       if (used[d] >= shape.maxRep) continue;
+       let s;
+       if (mode === "random") s = Math.random();
+       else if (mode === "streak") s = streak ? streak.sc[i][d] * 100 + Math.random() * 50 : Math.random() * 10;
+       else s = digitScore(ctx.score, ctx.freq, i, d, mode);
+       cands.push({ d, s });
+     }
+     if (!cands.length) { ok = false; break; }
+     cands.sort((a, b) => b.s - a.s);
+
+     const p = Math.random();
+     let idx;
+     if (p < 0.30) idx = ri(cands.length);
+     else if (p < 0.65) idx = ri(Math.ceil(cands.length / 2));
+     else if (p < 0.90) idx = ri(Math.min(3, cands.length));
+     else idx = 0;
+
+     out[i] = cands[idx].d;
+     used[cands[idx].d]++;
+   }
+   if (!ok) continue;
+   if (new Set(out).size < 3) continue;
+
+   const cnt = new Array(10).fill(0);
+   for (const d of out) cnt[d]++;
+   const s = cnt.filter(x => x > 0).sort((a, b) => b - a);
+   if (s[0] > 3) continue;
+   if (s[0] === 3 && (s[1] || 0) > 1) continue;
+   if (s.join("+") !== shape.form) continue;
+
+   return out;
+ }
+ return null;
+}
+
+function pick2(ctx, mode, streak, pos) {
+ const cands = rankDigits(ctx.score, ctx.freq, pos, mode, streak, ctx.F[pos]);
+ if (cands.length < 2) return null;
+ const top = cands.slice(0, Math.min(5, cands.length));
+ const i = ri(top.length);
+ let j = ri(top.length - 1);
+ if (j >= i) j++;
+ return [top[i].d, top[j].d].sort((a, b) => a - b);
+}
+
+function buildDan(ctx, streak) {
+ const out = [];
+ for (let pos = 0; pos < 5; pos++) {
+   for (const mode of ALL_MODES) {
+     const cands = rankDigits(ctx.score, ctx.freq, pos, mode, streak, ctx.F[pos]);
+     if (cands.length < 3) continue;
+     const top = cands.slice(0, Math.min(5, cands.length));
+     const idx = shuffle(top.map((_, i) => i)).slice(0, 3);
+     const nums = idx.map(i => top[i].d).sort((a, b) => a - b);
+     out.push({ kills: { pos, nums }, mode });
+   }
+ }
+ return out;
+}
+
+/* ── §8 杀号生成主流程 ────────────────────────────────────── */
+
+/** 生成一批候选 → 30 期回测加权 → 挑一组；返回 {kills, mode, bt, alts} */
+function pickKills(src, sid, C, consec) {
+ const st = STRAT[sid];
+ let cands = [];
+
+ for (let round = 0; round < 3 && !cands.length; round++) {
+   let raw = [];
+   try { raw = st.roll(C, src, sid) || []; } catch (e) { raw = []; }
+   cands = raw.filter(c => {
+     if (!c || !c.kills) return false;
+     try { return st.valid(c.kills, src); } catch (e) { return false; }
+   });
+ }
+ if (!cands.length) {
+   try {
+     cands = (st.roll(C, src, sid) || []).filter(c => c && c.kills);
+   } catch (e) { cands = []; }
+ }
+ if (!cands.length) return null;
+
+ for (const c of cands) {
+   c.bt = backtest(src, sid, c.kills, C.btSrc);
+   c.w = Math.max(0.001, c.bt.rate) * modeBonus(c.mode, consec || 0);
+ }
+
+ const alts = {};
+ if (st.showAlt) {
+   for (const c of cands) {
+     const key = c.mode + "Rate";
+     if (!(key in alts)) alts[key] = (c.bt.rate * 100).toFixed(0);
+   }
+ }
+
+ const win = weightedPick(cands);
+ return { kills: win.kills, mode: win.mode, bt: win.bt, alts };
+}
+
+function regen(src, sid, force, ctx) {
+ const st = STRAT[sid];
+ const d = S.data[src][sid];
+ if (histOf(src).length < 3) return false;
+
+ const C = ctx || buildCtx(src);
+
+ // 1) 上期中了且没冲突 → 尽量沿用，减少抖动
+ if (!force && st.keepable && d.kr && d.kr.kills && d.lastKill && d.lastKill.result === "中") {
+   if (st.valid(d.kr.kills, src)) {
+     d.kr = {
+       kills: clone(d.kr.kills), mode: d.kr.mode,
+       bt: backtest(src, sid, d.kr.kills, C.btSrc),
+       alt: null, streakCount: 0,
+       kept: true, keptType: "full", changed: 0,
+     };
+     if (src === S.src) renderKill();
+     saveState(src, sid);
+     return true;
+   }
+   const m = st.minimal(d.kr.kills, src);
+   if (m) {
+     d.kr = {
+       kills: m.kills, mode: d.kr.mode,
+       bt: backtest(src, sid, m.kills, C.btSrc),
+       alt: null, streakCount: 0,
+       kept: true, keptType: "minimal", changed: m.changed,
+     };
+     if (src === S.src) renderKill();
+     saveState(src, sid);
+     return true;
+   }
+ }
+
+ // 2) 重新生成 → 回测加权
+ const win = pickKills(src, sid, C, d.consec);
+ if (!win) {
+   if (src === S.src) {
+     $("killBody").innerHTML = '<div class="empty">数据不足或生成失败，点「换一组」重试</div>';
+   }
+   return false;
+ }
+
+ const sm = streakMatrix(src, sid, d.hh);
+
+ d.kr = {
+   kills: clone(win.kills),
+   mode: win.mode,
+   bt: win.bt,
+   alt: st.showAlt ? win.alts : {},
+   streakCount: sm ? sm.count : 0,
+   kept: false, keptType: null, changed: 0,
+ };
+
+ if (src === S.src) renderKill();
+ saveState(src, sid);
+ return true;
+}
+
+/* ── 命中的记录与快照 ─────────────────────────────────────── */
+
+function snapshot(src, sid, fromTg) {
+ const d = S.data[src][sid];
+ if (!d.kr || !d.kr.kills || !fromTg) return;
+ if (d.snaps.some(s => s.fromTg === fromTg)) return;
+ d.snaps.push({ fromTg, kills: clone(d.kr.kills), mode: d.kr.mode });
+ d.snaps.sort((a, b) => a.fromTg - b.fromTg);
+ if (d.snaps.length > SNAP_MAX) d.snaps = d.snaps.slice(-SNAP_MAX);
+}
+
+function record(src, sid, blk, kills, mode) {
+ const d = S.data[src][sid];
+ if (d.hh.some(x => x.tg === blk.tg)) return;
+
+ const res = STRAT[sid].judge(kills, String(blk.digits));
+ d.hh.unshift({
+   tg: blk.tg,
+   height: blk.height,
+   kills: clone(kills),
+   open: blk.digits,
+   result: res,
+   mode: mode || "cold",
+ });
+ if (d.hh.length > HIT_MAX) d.hh.length = HIT_MAX;
+ d.lastKill = { kills: clone(kills), mode: mode || "cold", result: res };
+ recalcConsec(d);
+}
+
+function recalcConsec(d) {
+ if (!d.hh.length || d.hh[0].result !== "挂") { d.consec = 0; return; }
+ let c = 0;
+ for (const r of d.hh) {
+   if (r.result === "挂") c++;
+   else break;
+ }
+ d.consec = c;
+}
+
+/* ── 历史回放：给还没记录过的老期补上「当时在跑会给出的杀号」 ──
+  只补没有真实记录的期号；列表里打「回」标，统计里单独说明，不冒充实盘。 */
+function replayRecords(src, sid, limit) {
+ const hist = histOf(src);
+ if (hist.length < 6) return 0;
+
+ const st = STRAT[sid];
+ const d = S.data[src][sid];
+ if (!Array.isArray(d.hh)) d.hh = [];
+
+ const have = new Set(d.hh.map(x => x.tg));
+ const max = Math.min(limit || 60, HIT_MAX);
+ const add = [];
+
+ // 从新往旧补，保证和实时记录连成一片
+ for (let i = 3; i < hist.length && add.length < max; i++) {
+   const blk = hist[i];
+   if (have.has(blk.tg)) continue;
+
+   const ctxHist = hist.slice(0, i);   // 该期开奖时「已经开过」的历史
+   if (ctxHist.length < 3) continue;
+
+   const C = {
+     hist: ctxHist,
+     score: posScore(ctxHist),
+     freq: digitFreq(ctxHist),
+     F: recentSets(ctxHist, 3),
+     btSrc: ctxHist.slice(0, BT_WIN),
+   };
+
+   let win = null;
+   try { win = pickKills(src, sid, C, 0); } catch (e) { win = null; }
+   if (!win) continue;
+
+   add.push({
+     tg: blk.tg,
+     height: blk.height,
+     kills: clone(win.kills),
+     open: String(blk.digits),
+     result: st.judge(win.kills, String(blk.digits)),
+     mode: win.mode,
+     replay: true,
+   });
+ }
+
+ if (!add.length) return 0;
+ d.hh = d.hh.concat(add).sort((a, b) => b.tg - a.tg).slice(0, HIT_MAX);
+ recalcConsec(d);
+ saveState(src, sid);
+ return add.length;
+}
+
+let replayTimer = null;
+function scheduleReplay() {
+ clearTimeout(replayTimer);
+ replayTimer = setTimeout(() => {
+   let n = 0;
+   try { n = replayRecords(S.src, S.mode, 60); } catch (e) { n = 0; }
+   if (n) {
+     renderStats();
+     renderList();
+   }
+ }, 500);
+}
+
+/* 网络异常提示 */
+function showErr() {
+ const el = $("errHint");
+ if (!el) return;
+ const msg = S.lastErr || (S.apiKey ? "连接不稳定，正在自动重试" : "连接不稳定 · 建议设置 API Key 提升额度");
+ el.textContent = msg + " · 正在自动重试";
+ el.hidden = false;
+}
+function hideErr() {
+ const el = $("errHint");
+ if (el) el.hidden = true;
+}
+
+/* ── §9 渲染 ──────────────────────────────────────────────── */
+
+function setPill(cls, txt) {
+ $("pill").className = "pill" + (cls ? " " + cls : "");
+ $("pillTxt").textContent = txt;
+}
+
+let toastTimer = null;
+function toast(msg) {
+ const t = $("toast");
+ t.textContent = msg;
+ t.classList.add("on");
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(() => t.classList.remove("on"), 1700);
+}
+
+function render() {
+ renderSrc();
+ renderResult();
+ renderTabs();
+ renderKill();
+ renderStats();
+ renderList();
+}
+
+function renderSrc() {
+ const btns = $("srcSeg").querySelectorAll("button");
+ for (const b of btns) b.classList.toggle("on", b.dataset.src === S.src);
+ const s = SRC[S.src];
+ $("srcMeta").textContent = "每日 " + s.perDay + " 期 · 每 " + (s.step / 1000) + " 秒一期";
+}
+
+function renderTabs() {
+ const btns = $("tabs").querySelectorAll("button");
+ for (const b of btns) b.classList.toggle("on", b.dataset.sid === S.mode);
+}
+
+function renderResult() {
+ const b = histOf(S.src)[0] || null;
+ const el = $("dg");
+ if (!b) {
+   el.textContent = "-----";
+   el.classList.add("idle");
+   $("pid").textContent = "—期";
+   $("ht").textContent = "—";
+   $("ws").textContent = "—";
+ } else {
+   el.textContent = b.digits;
+   el.classList.remove("idle");
+   $("pid").textContent = SRC[S.src].pid(b.tg) + "期";
+   $("ht").textContent = b.height;
+   $("ws").textContent = b.height % 10;
+ }
+ $("lu").textContent = S.lu ? hhmmss(S.lu) : "—";
+}
+
+/** 杀号区的统一外框：主体 + 五模对比 + 状态说明 */
+function killFrame(mainHtml, kr, d, st) {
+ let cmp = "";
+ if (st.showAlt && kr.alt && !kr.kept) {
+   const a = kr.alt;
+   const cell = (mode, label, val) => {
+     const cls = kr.mode === mode ? "pick" : "";
+     return '<div class="cmp ' + cls + '"><div class="cn">' + label + '</div><div class="cv">' + (val || "--") + '%</div></div>';
+   };
+   const streakLabel = kr.streakCount > 0 ? "连中(" + kr.streakCount + ")" : "连中";
+   cmp = '<div class="kcmp">' +
+     cell("cold", "冷号", a.coldRate) +
+     cell("hot", "热号", a.hotRate) +
+     cell("random", "随机", a.randomRate) +
+     cell("balanced", "均衡", a.balancedRate) +
+     cell("streak", streakLabel, a.streakRate) +
+     '</div>';
+ }
+
+ const bt = kr.bt || { hit: 0, miss: 0, rate: 0 };
+ const total = bt.hit + bt.miss || BT_WIN;
+ const rate30 = (bt.rate * 100).toFixed(0);
+ const stateTxt = d.consec > 0
+   ? '<span class="guabadge">连挂 ' + d.consec + ' 期</span>'
+   : '<span class="okbadge">状态正常</span>';
+
+ let text;
+ if (kr.kept) {
+   if (kr.keptType === "minimal") {
+     text = '沿用上期 <b>' + (MODE_FULL[kr.mode] || "冷号") + '</b> · 只改 ' + (kr.changed || 0) + ' 位 · 30期回测 <b>' + rate30 + '%</b> · ' + stateTxt;
+   } else {
+     text = '沿用上期 <b>' + (MODE_FULL[kr.mode] || "冷号") + '</b> · 30期回测 <b>' + rate30 + '%</b>（' + bt.hit + '/' + total + '） · ' + stateTxt;
+   }
+ } else {
+   text = '采用 <b>' + (MODE_FULL[kr.mode] || "冷号") + '</b> · 30期回测 <b>' + rate30 + '%</b>（' + bt.hit + '/' + total + '） · ' + stateTxt;
+ }
+
+ return '<div class="killbox">' + mainHtml + cmp + '<div class="kstat">' + text + '</div></div>';
+}
+
+function renderKill() {
+ const sid = S.mode;
+ const st = STRAT[sid];
+ const d = S.data[S.src][sid];
+
+ $("killTitle").textContent = "杀号（" + SRC[S.src].name + " · " + st.name + " · 五模综合 · 30 期回测）";
+
+ const seg = $("seg").querySelectorAll("button");
+ for (const b of seg) b.classList.toggle("on", b.dataset.km === d.km);
+
+ $("manualNote").hidden = !(d.km === "manual" && !!d.kr);
+
+ const box = $("killBody");
+ if (!d.kr || !d.kr.kills) {
+   box.innerHTML = '<div class="empty">' +
+     (histOf(S.src).length < 3 ? "采集近 3 期后自动生成" : "点击「换一组」生成") + '</div>';
+   return;
+ }
+ try {
+   box.innerHTML = st.view(d.kr, d);
+ } catch (e) {
+   box.innerHTML = '<div class="empty">渲染异常，请刷新页面</div>';
+ }
+}
+
+function renderStats() {
+ const sid = S.mode;
+ const st = STRAT[sid];
+ const d = S.data[S.src][sid];
+ const hh = d.hh;
+ const base = st.base;
+
+ const slice = n => hh.slice(0, n);
+ const calc = arr => {
+   let z = 0;
+   for (const x of arr) if (x.result === "中") z++;
+   return { n: arr.length, z, m: arr.length - z, rate: arr.length ? z / arr.length * 100 : 0 };
+ };
+
+ const r100 = calc(slice(100));
+ const r30 = calc(slice(30));
+ const rpCount = hh.filter(x => x.replay).length;
+
+ let maxWin = 0, maxLose = 0, curW = 0, curL = 0;
+ for (let i = 0; i < hh.length; i++) {
+   const r = hh[hh.length - 1 - i];
+   if (r.result === "中") { curW++; curL = 0; if (curW > maxWin) maxWin = curW; }
+   else { curL++; curW = 0; if (curL > maxLose) maxLose = curL; }
+ }
+ let curType = "none", curCount = 0;
+ if (hh.length) {
+   curType = hh[0].result;
+   for (const x of hh) { if (x.result === curType) curCount++; else break; }
+ }
+
+ let heroCls = "neutral", heroNum = "--", badge = "等待数据", badgeCls = "neutral", sub = "暂无数据";
+ if (r100.n > 0) {
+   const diff = r100.rate - base;
+   const sign = diff >= 0 ? "+" : "";
+   heroNum = r100.rate.toFixed(1) + "%";
+   heroCls = diff >= 0 ? "good" : "bad";
+   badge = (diff >= 0 ? "高于基线 " : "低于基线 ") + sign + diff.toFixed(1) + "%";
+   badgeCls = diff >= 0 ? "good" : "bad";
+   sub = "中 <b>" + r100.z + "</b> 挂 <b>" + r100.m + "</b> · 共 " + r100.n + " 期";
+
+   if (r100.n < 10) {
+     heroCls = "neutral";
+     badge = "数据积累中 " + r100.n + "/10";
+     badgeCls = "neutral";
+   }
+ }
+
+ let row30 = '<div class="item neutral"><span class="dot"></span>近30期 <b>--</b></div>';
+ if (r30.n > 0) {
+   const d30 = r30.rate - base;
+   const cls = r30.n < 10 ? "neutral" : (d30 >= 0 ? "good" : "bad");
+   const sign = d30 >= 0 ? "+" : "";
+   const tail = r30.n < 10 ? "（样本少）" : " " + sign + d30.toFixed(1) + "%";
+   row30 = '<div class="item ' + cls + '"><span class="dot"></span>近30期 <b>' + r30.rate.toFixed(1) + '%</b>' + tail + '</div>';
+ }
+
+ const trendArr = hh.slice(0, 100).reverse();
+ const trendHtml = trendArr.length >= 5
+   ? trendArr.map(h => {
+       const win = h.result === "中";
+       return '<div class="bar ' + (win ? "g" : "r") + '" style="height:' + (win ? 36 : 14) + 'px"></div>';
+     }).join("")
+   : '<div style="flex:1;text-align:center;color:#444;font-size:11px;line-height:32px">数据积累中，满 5 期后显示走势</div>';
+
+ const winActive = curType === "中" && curCount > 0;
+ const loseActive = curType === "挂" && curCount > 0;
+
+ $("stats").innerHTML =
+   '<div class="st-hero">' +
+     '<div class="st-label">' + SRC[S.src].name + '源 · 近 100 期中率 · 基线 ' + base.toFixed(2) + '%' +
+       (rpCount ? ' · 含回放 ' + rpCount + ' 期' : '') + '</div>' +
+     '<div class="st-main">' +
+       '<span class="st-num ' + heroCls + '">' + heroNum + '</span>' +
+       '<span class="st-badge ' + badgeCls + '">' + badge + '</span>' +
+     '</div>' +
+     '<div class="st-sub">' + sub + '</div>' +
+   '</div>' +
+   '<div class="st-cur">' +
+     '<div class="box win ' + (winActive ? "active" : "") + '"><div class="lbl">当前连中</div><div class="big">' + (winActive ? curCount : 0) + '</div><div class="unit">期</div></div>' +
+     '<div class="box lose ' + (loseActive ? "active" : "") + '"><div class="lbl">当前连挂</div><div class="big">' + (loseActive ? curCount : 0) + '</div><div class="unit">期</div></div>' +
+   '</div>' +
+   '<div class="st-max">' +
+     '<div class="box win"><div class="lbl">最大连中</div><div class="big">' + maxWin + '</div><div class="unit">期</div></div>' +
+     '<div class="box lose"><div class="lbl">最大连挂</div><div class="big">' + maxLose + '</div><div class="unit">期</div></div>' +
+   '</div>' +
+   '<div class="st-row">' + row30 + '<span class="st-divider">|</span>' +
+     '<div class="item neutral"><span class="dot"></span>基线 <b>' + base.toFixed(2) + '%</b></div>' +
+   '</div>' +
+   '<div class="st-trend-hd">近 100 期走势（绿=中 · 红=挂 · 越右越新）</div>' +
+   '<div class="st-trend">' + trendHtml + '</div>';
+}
+
+function renderList() {
+ const sid = S.mode;
+ const st = STRAT[sid];
+ const d = S.data[S.src][sid];
+ const pid = SRC[S.src].pid;
+
+ $("cnt").textContent = "(" + d.hh.length + "/" + HIT_MAX + ")";
+
+ const box = $("hlist");
+ if (!d.hh.length) {
+   box.innerHTML = '<div class="empty">暂无记录</div>';
+   return;
+ }
+
+ const parts = [];
+ for (const r of d.hh) {
+   const win = r.result === "中";
+   const pv = pid(r.tg);
+   parts.push(
+     '<div class="hit">' +
+       '<div class="top">' +
+         '<span class="h">' + r.height + '</span>' +
+         '<span class="pid2">· ' + pv + '期</span>' +
+         '<span class="grow"></span>' +
+         '<span class="tag ' + (r.mode || "cold") + '">' + (MODE_LABEL[r.mode] || "冷") + '</span>' +
+         (r.replay ? '<span class="tag replay">回</span>' : '') +
+         '<span class="res ' + (win ? "w" : "l") + '">' + (win ? "中" : "挂") + '</span>' +
+       '</div>' +
+       '<div class="nums">' +
+         '<div class="col"><span class="lb">杀号</span><span class="vv k">' + st.fmt(r.kills) + '</span></div>' +
+         '<div class="col"><span class="lb">' + pv + '期开奖</span><span class="vv o">' + String(r.open).split("").join(" ") + '</span></div>' +
+       '</div>' +
+     '</div>'
+   );
+ }
+ box.innerHTML = parts.join("");
+}
+
+/* ── §10 交互 ─────────────────────────────────────────────── */
+
+function setSrc(k) {
+ if (!SRC[k]) k = "s30";
+ S.src = k;
+ saveJSON(LS.src, k);
+
+ if (histOf(k).length >= 3) initKills(k);
+
+ render();
+ scheduleReplay();
+ if (histOf(k).length < HIST_MAX) extend();
+ if (S.run) schedule();
+ toast("已切换到 " + SRC[k].name + "源 · 每日 " + SRC[k].perDay + " 期");
+}
+
+function setMode(sid, syncHash) {
+ if (!STRAT[sid]) sid = "five";
+ S.mode = sid;
+ saveJSON(LS.mode, sid);
+
+ if (histOf(S.src).length >= 3 && !S.data[S.src][sid].kr) {
+   regen(S.src, sid, false, buildCtx(S.src));
+ }
+
+ render();
+ scheduleReplay();
+ if (syncHash !== false) {
+   try { history.replaceState(null, "", "#" + sid); } catch (e) {}
+ }
+}
+
+async function start() {
+ if (S.run) return;
+ S.run = true;
+ S.fails = 0;
+ S.lastErr = "";
+ saveJSON(LS.run, true);
+
+ $("btnRun").disabled = true;
+ $("btnRun").textContent = "加载中…";
+ setPill("on", "加载中…");
+
+ setKeepUI(keepRunWorker(true));
+ keepAudio();
+ lastAudio = Date.now();
+ requestWakeLock();
+
+ // 任何一步抛错都必须把按钮恢复，否则永远卡在「加载中…」
+ let ok = false;
+ try {
+   render();
+   // 最多重试 3 轮；第 2 轮起绕过 4 秒节流，否则重试是空转
+   // 总等待上限 12 秒：节点无响应时不能让按钮永远停在「加载中…」
+   const deadline = Date.now() + 12000;
+   for (let i = 0; i < 3 && !ok && Date.now() < deadline; i++) {
+     const lim = new Promise(r => setTimeout(() => r(false), Math.max(800, deadline - Date.now())));
+     try { ok = await Promise.race([catchUp(i > 0), lim]); } catch (e) { ok = false; }
+     if (!ok) {
+       setPill("wn", "重试 " + (i + 1) + "/3");
+       $("cd").textContent = "网络不稳定，正在重试…";
+       await sleep(700 * (i + 1));
+     }
+   }
+ } catch (e) {
+   S.lastErr = (e && e.message) || "启动异常";
+   ok = false;
+ } finally {
+   if (!S.run) return;
+   $("btnRun").disabled = false;
+   $("btnRun").textContent = "停止监听";
+   $("btnRun").classList.add("live");
+   if (ok) setPill("on", "监听中");
+   else { setPill("er", "暂无数据 · 自动重试"); showErr(); }
+   schedule();
+   extend();
+   lastHeal = Date.now();
+ }
+}
+
+function stop() {
+ S.run = false;
+ clearTimeout(S.timer);
+ S.timer = null;
+ S.nextTg = 0;
+ S.cd = "idle";
+ saveJSON(LS.run, false);
+
+ keepRunWorker(false);
+ setKeepUI(false);
+ releaseWakeLock();
+
+ $("cd").textContent = "已暂停";
+ $("btnRun").textContent = "开始监听";
+ $("btnRun").classList.remove("live");
+ setPill("", "已暂停");
+}
+
+function exportData() {
+ const src = S.src;
+ const sid = S.mode;
+ const d = S.data[src][sid];
+ const payload = {
+   app: "tron-lottery-3in1",
+   version: 2,
+   src,
+   mode: sid,
+   exportedAt: new Date().toISOString(),
+   blocks: S.blocks,
+   state: { hh: d.hh, kr: d.kr, km: d.km, consec: d.consec, lastKill: d.lastKill, snaps: d.snaps },
+ };
+ const json = JSON.stringify(payload);
+
+ const fallback = () => {
+   const ta = document.createElement("textarea");
+   ta.value = json;
+   ta.style.position = "fixed";
+   ta.style.opacity = "0";
+   document.body.appendChild(ta);
+   ta.select();
+   try { document.execCommand("copy"); toast("已复制（" + json.length + " 字符）"); }
+   catch (e) { toast("复制失败，请手动保存"); }
+   ta.remove();
+ };
+
+ if (navigator.clipboard && navigator.clipboard.writeText) {
+   navigator.clipboard.writeText(json).then(
+     () => toast("已复制（" + json.length + " 字符）"),
+     fallback
+   );
+ } else {
+   fallback();
+ }
+}
+
+function applyImport(raw) {
+ if (!raw) return;
+ try {
+   const p = JSON.parse(raw);
+
+   const blocks = Array.isArray(p.blocks) ? p.blocks : (Array.isArray(p.hist) ? p.hist : null);
+   if (blocks && blocks.length) mergeBlocks(blocks);
+
+   const src = SRC[p.src] ? p.src : S.src;
+   const sid = STRAT[p.mode] ? p.mode : S.mode;
+   const d = S.data[src][sid];
+   const st = p.state || {};
+
+   if (Array.isArray(st.hh)) {
+     d.hh = st.hh
+       .filter(x => x && x.tg && x.result && x.kills)
+       .sort((a, b) => b.tg - a.tg)
+       .slice(0, HIT_MAX);
+   }
+   if (Array.isArray(st.snaps)) d.snaps = st.snaps.slice(-SNAP_MAX);
+   if (st.km) d.km = st.km;
+   if (st.kr && st.kr.kills) d.kr = st.kr;
+   if (st.lastKill) d.lastKill = st.lastKill;
+   recalcConsec(d);
+   saveState(src, sid);
+
+   S.src = src;
+   S.mode = sid;
+   saveJSON(LS.src, src);
+   saveJSON(LS.mode, sid);
+   initKills(src);
+   scheduleReplay();
+   render();
+   toast("导入成功：" + histOf(src).length + " 期 / " + d.hh.length + " 条记录");
+ } catch (e) {
+   toast("导入失败：" + e.message);
+ }
+}
+
+/* 微信内置浏览器禁用 prompt，导入必须自绘弹层 */
+function importData() {
+ const ov = document.createElement("div");
+ ov.className = "modal";
+ ov.innerHTML =
+   '<div class="modal-in"><div class="modal-t">导入数据</div>' +
+   '<div class="modal-d">粘贴之前「导出」得到的 JSON</div>' +
+   '<textarea id="impText" placeholder="在此粘贴 JSON" style="width:100%;height:140px;border-radius:8px;' +
+   'border:1px solid #333;background:#0c0c0c;color:#eee;padding:8px;font-size:13px;' +
+   '-webkit-user-select:text;user-select:text;outline:none;font-family:ui-monospace,Menlo,monospace"></textarea>' +
+   '<div class="modal-btns"><button class="btn ghost" id="impCancel">取消</button>' +
+   '<button class="btn ghost" id="impOk">导入</button></div></div>';
+ document.body.appendChild(ov);
+ const close = () => { try { ov.remove(); } catch (e) { ov.parentNode && ov.parentNode.removeChild(ov); } };
+ ov.querySelector("#impCancel").onclick = close;
+ ov.addEventListener("click", e => { if (e.target === ov) close(); });
+ ov.querySelector("#impOk").onclick = () => {
+   const raw = ov.querySelector("#impText").value.trim();
+   close();
+   applyImport(raw);
+ };
+ try { ov.querySelector("#impText").focus(); } catch (e) {}
+}
+
+/* ── 事件绑定 ─────────────────────────────────────────────── */
+
+$("srcSeg").addEventListener("click", e => {
+ const btn = e.target.closest("button[data-src]");
+ if (!btn) return;
+ if (btn.dataset.src === S.src) return;
+ setSrc(btn.dataset.src);
+});
+
+$("tabs").addEventListener("click", e => {
+ const btn = e.target.closest("button[data-sid]");
+ if (!btn) return;
+ if (btn.dataset.sid === S.mode) return;
+ setMode(btn.dataset.sid);
+});
+
+$("seg").addEventListener("click", e => {
+ const btn = e.target.closest("button[data-km]");
+ if (!btn) return;
+ const d = S.data[S.src][S.mode];
+ if (btn.dataset.km === d.km) return;
+ d.km = btn.dataset.km;
+ saveState(S.src, S.mode);
+ renderKill();
+ if (d.km === "auto" && histOf(S.src).length >= 3) {
+   regen(S.src, S.mode, false, buildCtx(S.src));
+ }
+ toast(d.km === "auto" ? "自动模式" : "手动模式：换一组后需手动更换");
+});
+
+$("btnReroll").addEventListener("click", () => {
+ if (histOf(S.src).length < 3) { toast("数据不足，请先开始监听"); return; }
+ regen(S.src, S.mode, true, buildCtx(S.src));
+ toast("已重新杀号");
+});
+
+$("btnClr").addEventListener("click", () => {
+ const d = S.data[S.src][S.mode];
+ if (!d.hh.length) { toast("已经是空的了"); return; }
+ const tip = "清空【" + SRC[S.src].name + "源 · " + STRAT[S.mode].name + "】的 " + d.hh.length + " 条命中记录？";
+ if (!confirm(tip)) return;
+ d.hh = [];
+ d.consec = 0;
+ d.lastKill = null;
+ d.snaps = [];
+ saveState(S.src, S.mode);
+ renderStats();
+ renderList();
+ toast("已清空");
+});
+
+$("btnExp").addEventListener("click", exportData);
+$("btnImp").addEventListener("click", importData);
+$("btnRun").addEventListener("click", () => (S.run ? stop() : start()));
+
+function openCfg() {
+ $("cfgInput").value = S.apiKey || "";
+ $("cfgModal").hidden = false;
+ setTimeout(() => { try { $("cfgInput").focus(); } catch (e) {} }, 50);
+}
+function closeCfg() { $("cfgModal").hidden = true; }
+
+function saveKey(v) {
+ S.apiKey = (v || "").trim();
+ try {
+   if (S.apiKey) localStorage.setItem(LS.key, S.apiKey);
+   else localStorage.removeItem(LS.key);
+ } catch (e) {}
+ NET.gap = netBase().gap;
+ NET.max = netBase().max;
+ NET.pen = 0;
+ NET.reward = 0;
+ updateKeyHint();
+ closeCfg();
+ toast(S.apiKey ? "已保存 API Key" : "已清空 API Key");
+ if (S.run) catchUp();
+}
+
+$("btnCfg").addEventListener("click", openCfg);
+$("cfgSave").addEventListener("click", () => saveKey($("cfgInput").value));
+$("cfgClear").addEventListener("click", () => saveKey(""));
+$("cfgCancel").addEventListener("click", closeCfg);
+$("cfgModal").addEventListener("click", e => { if (e.target === $("cfgModal")) closeCfg(); });
+$("cfgInput").addEventListener("keydown", e => { if (e.key === "Enter") saveKey($("cfgInput").value); });
+
+$("hintSet").addEventListener("click", e => {
+ e.preventDefault();
+ openCfg();
+});
+
+function updateKeyHint() {
+ $("keyHint").hidden = !!S.apiKey;
+}
+
+/* 屏幕常亮：手机上锁屏 / 息屏会挂起 JS，导致「半天不出号」 */
+let wakeLock = null;
+async function requestWakeLock() {
+ try {
+   if (!navigator.wakeLock || wakeLock) return;
+   wakeLock = await navigator.wakeLock.request("screen");
+   wakeLock.addEventListener("release", () => { wakeLock = null; });
+ } catch (e) {
+   wakeLock = null;
+ }
+}
+function releaseWakeLock() {
+ try { if (wakeLock) wakeLock.release(); } catch (e) {}
+ wakeLock = null;
+}
+
+/* 前台恢复 / 网络恢复时补采 */
+document.addEventListener("visibilitychange", () => {
+ if (!document.hidden && S.run) {
+   requestWakeLock();
+   catchUp();
+   if (!S.ticking && !S.catchingUp) schedule();
+   if (audioCtx && audioCtx.state === "suspended") {
+     try { audioCtx.resume(); } catch (e) {}
+   }
+   keepAudio();
+ }
+});
+window.addEventListener("focus", () => { if (S.run) catchUp(); });
+window.addEventListener("online", () => {
+ if (!S.run) return;
+ S.fails = 0;
+ setPill("on", "网络恢复");
+ catchUp();
+});
+
+window.addEventListener("hashchange", () => {
+ const h = location.hash.replace("#", "");
+ if (STRAT[h] && h !== S.mode) setMode(h, false);
+});
+
+let lastHeal = 0;
+
+/* 看门狗 + 倒计时：系统节流 setTimeout 时兜底，保证不漏期 */
+setInterval(() => {
+ if (!S.run) return;
+ const now = Date.now();
+
+ // 卡死自愈：某些内嵌浏览器里 Promise 可能永远不返回
+ if (S.ticking && now - (S.tickAt || 0) > 40000) {
+   S.ticking = false;
+   const dropped = NET.q;
+   NET.q = [];
+   NET.active = 0;
+   for (const j of dropped) { try { j.rej(new Error("请求重置")); } catch (e) {} }
+   tickSeq++;
+ }
+ if (S.catchingUp && now - (S.catchAt || 0) > 60000) S.catchingUp = false;
+
+ if (!S.ticking && !S.catchingUp) {
+   const noData = histOf(S.src).length < 3;
+   if (noData && now - lastHeal > 8000) {
+     lastHeal = now;
+     catchUp();
+   } else if (!S.nextTg) {
+     schedule();
+   } else if (now > S.nextTg + 2500 && S.lastTg < S.nextTg) {
+     clearTimeout(S.timer);
+     tick();
+   }
+ }
+
+ if (S.cd === "wait") {
+   const tg = nextDisplayTg();
+   const left = Math.ceil((tg - now) / 1000);
+   $("cd").textContent = left > 0 ? "倒计时 " + left + "s" : "即将开奖";
+ } else if (S.cd === "block" && S.nextTg) {
+   const waited = Math.max(0, Math.floor((now - S.nextTg) / 1000));
+   $("cd").textContent = "等待区块 " + waited + "s";
+ }
+}, 400);
+
+/* ── 启动 ─────────────────────────────────────────────────── */
+(function boot() {
+ const h = location.hash.replace("#", "");
+ if (STRAT[h]) S.mode = h;
+
+ updateKeyHint();
+ render();
+
+ if (histOf(S.src).length >= 3) {
+   for (const s of SRC_KEYS) initKills(s);
+   scheduleReplay();
+ }
+
+ // 默认直接开始监听（只有用户手动点过「停止」才保持暂停）
+ if (loadJSON(LS.run, true)) {
+   start();
+ } else {
+   $("cd").textContent = histOf(S.src).length ? "已恢复" : "等待";
+   setPill("", histOf(S.src).length ? "已恢复" : "待机");
+ }
+})();
+</script>
+</body>
+</html>
