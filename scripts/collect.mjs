@@ -55,7 +55,7 @@ if (missing.length) {
   let startH = Math.max(1, head.height - Math.ceil((head.ts - oldest) / 3000) - 30);
   const blocks = [];
   while (startH <= head.height) {
-    const endH = Math.min(head.height, startH + 199);
+    const endH = Math.min(head.height, startH + 89);
     const j = await tron("getblockbylimitnext", { startNum: startH, endNum: endH + 1 });
     const list = ((j && j.block) || []).map(norm).filter(Boolean);
     if (!list.length) break;
