@@ -27,4 +27,4 @@ jobs:
           else
             git commit -m "collect blocks $(date -u +%FT%TZ)"
             git push
-          
+          fi          
