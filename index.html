@@ -1737,7 +1737,29 @@ if (navigator.vibrate) { try { navigator.vibrate([80, 40, 80]);} catch (e) {}}
 lastHeal = Date.now();
 scheduleReplay();
 }
-/** 快速同步：先补最近几个采样点让界面立刻有数据（去重：同一代次只跑一个） */
+/**
+* 服务器种子数据：GitHub Pages 同源 data/blocks.json（Actions 每 5 分钟采集，
+* 相对路径适配 /tron3/ 子路径）或 Cloudflare 备用站同源 /api/blocks。
+* 任一成功且返回 blocks 数组即合并并返回新增数；都失败返回 0，静默不报错
+* （本地 file:// 打开、种子未生成时照常走 TronGrid 补采）。
+*/
+async function serverSeed() {
+for (const url of ["data/blocks.json", "/api/blocks?limit=500"]) {
+try {
+const ctl = new AbortController();
+const to = setTimeout(() => ctl.abort(), 6000);
+let json = null;
+try {
+const res = await fetch(url, { cache: "no-store", signal: ctl.signal});
+if (!res.ok) continue;
+json = await res.json();
+} finally { clearTimeout(to);}
+if (json && Array.isArray(json.blocks)) return mergeBlocks(json.blocks);
+} catch (e) { /* 静默：试下一个地址，都失败则回退 TronGrid */ }
+}
+return 0;
+}
+/** 快速同步：先拉服务器种子，最新期未齐再补最近几个采样点（去重：同一代次只跑一个） */
 function quickSync(gen) {
 if (S.syncPromise && S.syncGen === gen) return S.syncPromise;
 const run = async () => {
@@ -1745,8 +1767,14 @@ const first = histOf(S.src).length < 6;
 setPill("wn", first? "加载中…": "更新中…");
 if (first) $("cd").textContent = "加载最近的期号…";
 let n = 0;
-try { n = await resolvePoints(recentGridTgs(first? 8: 6), { gen});}
+try { n = await serverSeed();}
 catch (e) { n = 0;}
+if (gen!== S.gen ||!S.run) return false;
+const seedLatest = histOf(S.src)[0];
+if (!seedLatest || seedLatest.tg < latestDueTg(S.src)) {
+try { n += await resolvePoints(recentGridTgs(first? 8: 6), { gen});}
+catch (e) { /* 补采失败不影响已合并的种子数据 */ }
+}
 if (gen!== S.gen ||!S.run) return false;
 if (!S.blocks.length) {
 setPill("er", "加载失败");
