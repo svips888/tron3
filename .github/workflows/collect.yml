@@ -1,0 +1,30 @@
+name: collect
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: collect
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/collect.mjs
+      - name: commit data
+        run: |
+          git config user.name "tron3-collector"
+          git config user.email "actions@github.com"
+          git add data/blocks.json
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "collect blocks $(date -u +%FT%TZ)"
+            git push
+          
