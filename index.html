@@ -455,6 +455,7 @@ padding:0 10px;font-size:16px;font-family:ui-monospace,Menlo,monospace;
 /* ── §0 常量与工具 ── */
 const API = "https://api.trongrid.io";
 const HIT_MAX = 100, HIST_MAX = 100, BT_WIN = 30, SNAP_MAX = 200;
+const REPLAY_VER = 2; /* 回放规则版本：2 = 中了沿用逐期模拟，旧版回放记录加载时清除重算 */
 const BLOCK_MAX = 320, FETCH_WAIT = 25000, GAP_MAX = 240;
 
 const $ = id => document.getElementById(id);
@@ -642,7 +643,7 @@ if (isFinite(v) && v >= 0 && v <= 100) out[m + "Rate"] = String(Math.round(v));
 return out;
 }
 function blankState() {
-return { hh: [], kr: null, km: "auto", consec: 0, lastKill: null, snaps: [], noReplayThrough: 0};
+return { hh: [], kr: null, km: "auto", consec: 0, lastKill: null, snaps: [], noReplayThrough: 0, replayVer: REPLAY_VER};
 }
 function sanitizeState(sid, raw) {
 const d = blankState();
@@ -680,6 +681,9 @@ manual:!!s.manual,
 })).sort((a, b) => a.fromTg - b.fromTg).slice(-SNAP_MAX);
 }
 d.noReplayThrough = isInt(raw.noReplayThrough) && raw.noReplayThrough > 0? raw.noReplayThrough: 0;
+/* 旧版回放是每期独立出号，与实盘规则不一致：只删旧回放（保留实盘/kr/快照/清空标记），按新规则重算 */
+if (raw.replayVer !== REPLAY_VER) d.hh = d.hh.filter(r => !r.replay);
+d.replayVer = REPLAY_VER;
 recalcDerived(d);
 return d;
 }
@@ -755,6 +759,8 @@ S.src = loadJSON(LS.src, "s30");
 if (SRC_KEYS.indexOf(S.src) < 0) S.src = "s30";
 S.lu = Number(loadJSON(LS.lu, 0)) || 0;
 try { S.apiKey = localStorage.getItem(LS.key) || "";} catch (e) { S.apiKey = "";}
+/* 落盘迁移结果（旧回放清除 / replayVer），避免每次启动重复迁移 */
+for (const src of SRC_KEYS) for (const sid of SIDS) saveState(src, sid);
 })();
 
 function histOf(srcKey) {
@@ -770,7 +776,7 @@ const d = S.data[src][sid];
 saveJSON(LS.st(src, sid), {
 hh: d.hh, kr: d.kr, km: d.km, consec: d.consec,
 lastKill: d.lastKill, snaps: d.snaps.slice(-SNAP_MAX),
-noReplayThrough: d.noReplayThrough,
+noReplayThrough: d.noReplayThrough, replayVer: REPLAY_VER,
 });
 }
 function saveBlocks() { saveJSON(LS.blocks, S.blocks);}
@@ -1462,28 +1468,59 @@ regen(src, sid, { ctx, forTg: target});
 }
 }
 
-/* ── §8 历史回放：只用该期之前的历史，确定性种子 ── */
+/* ── §8 历史回放：升序逐期模拟，与实盘自动模式一致 ──
+五星/二星中了沿用上一组（冲突只改冲突位），挂了重新生成；定位胆每期重选。
+只用该期之前的历史 + 确定性种子；已有实盘/回放记录不覆盖，作为链状态继续模拟，
+分片调用靠已存记录续链，窗口滑动不改写已有回放。 */
 function replayRecords(src, sid, limit) {
-const hist = histOf(src);
+const hist = histOf(src); /* 降序 */
 if (hist.length < 10) return 0;
 const d = S.data[src][sid];
-const have = new Set(d.hh.map(r => r.tg));
 const max = Math.min(limit || 60, HIT_MAX), add = [];
-for (let i = 2; i < hist.length && add.length < max; i++) {
+const byTg = new Map(d.hh.map(r => [r.tg, r]));
+const existingAsc = d.hh.slice().sort((a, b) => a.tg - b.tg);
+let eIdx = 0;
+let prev = null; /* 上一期链状态 {kills, mode, result, consec} */
+const simHh = []; /* 已模拟/已存在的更旧记录（降序，供 streakMatrix，杜绝未来数据） */
+const adopt = rec => {
+prev = {
+kills: rec.kills, mode: rec.mode, result: rec.result,
+consec: rec.result === "挂" ? (prev ? prev.consec : 0) + 1 : 0,
+};
+simHh.unshift(rec);
+};
+for (let i = hist.length - 1; i >= 0 && add.length < max; i--) {
 const blk = hist[i];
-if (have.has(blk.tg) || blk.tg <= d.noReplayThrough) continue;
-const train = hist.slice(i + 1); /* 该期之前（更旧）的历史，杜绝未来数据 */
-if (train.length < 8) break;
+/* 先吸收该期之前已有的记录（含不在当前历史窗口内的），实盘中了紧接着的回放期据此沿用 */
+while (eIdx < existingAsc.length && existingAsc[eIdx].tg < blk.tg) adopt(existingAsc[eIdx++]);
+const exist = byTg.get(blk.tg);
+if (exist) { adopt(exist); eIdx++; continue; }
+if (blk.tg <= d.noReplayThrough) { prev = null; simHh.length = 0; continue; } /* 已清空期不回填，链在此断开 */
+const train = hist.slice(i + 1); /* 该期之前（更旧）的历史 */
+if (i < 2 || train.length < 8) continue; /* 最新 2 期留给实盘结算；训练不足不出号 */
 const rng = seededRng(src + ":" + sid + ":" + blk.tg);
-const hhOlder = d.hh.filter(r => r.tg < blk.tg);
-const ctx = buildCtx(src, train, hhOlder, rng);
-const win = pickKills(src, sid, ctx, 0);
+const ctx = buildCtx(src, train, simHh.slice(), rng);
+let kills = null, mode = null;
+if (sid !== "dan" && prev && prev.result === "中") {
+/* 与实盘 regen 沿用逻辑一致：无冲突整组沿用，冲突只做最小改动 */
+if (validAgainst(sid, prev.kills, ctx.F)) { kills = clone(prev.kills); mode = prev.mode; }
+else {
+const m = minimalAdjust(sid, prev.kills, ctx.F, rng);
+if (m) { kills = m.kills; mode = prev.mode; }
+}
+}
+if (!kills) {
+const win = pickKills(src, sid, ctx, prev ? prev.consec : 0);
 if (!win) continue;
-add.push({
-tg: blk.tg, height: blk.height, kills: clone(win.kills),
-open: blk.digits, result: judge(sid, win.kills, blk.digits),
-mode: win.mode, replay: true,
-});
+kills = win.kills; mode = win.mode;
+}
+const rec = {
+tg: blk.tg, height: blk.height, kills: clone(kills),
+open: blk.digits, result: judge(sid, kills, blk.digits),
+mode, replay: true,
+};
+add.push(rec);
+adopt(rec);
 }
 if (!add.length) return 0;
 d.hh = d.hh.concat(add).sort((a, b) => b.tg - a.tg).slice(0, HIT_MAX);
@@ -1494,7 +1531,7 @@ return add.length;
 let replayTimer = null;
 function scheduleReplay() {
 clearTimeout(replayTimer);
-/* 分片回放（每片 15 期），避免一次性阻塞界面 */
+/* 分片回放（每片 15 期、升序续链），避免一次性阻塞界面；轮数足够填满近 100 期 */
 let rounds = 0;
 const stepFn = () => {
 let n = 0;
@@ -1504,7 +1541,7 @@ n = replayRecords(S.src, S.mode, 15);
 } catch (e) { n = 0; }
 if (n) { renderStats(); renderList(); }
 rounds++;
-if (n >= 15 && rounds < 4) replayTimer = setTimeout(stepFn, 60);
+if (n >= 15 && rounds < 8) replayTimer = setTimeout(stepFn, 60);
 };
 replayTimer = setTimeout(stepFn, 500);
 }
@@ -2182,11 +2219,12 @@ const d = S.data[src][sid];
 states[src][sid] = {
 hh: d.hh, kr: d.kr, km: d.km, consec: d.consec,
 lastKill: d.lastKill, snaps: d.snaps, noReplayThrough: d.noReplayThrough,
+replayVer: REPLAY_VER,
 };
 }
 }
 const payload = {
-app: "tron-lottery-3in1", version: 3,
+app: "tron-lottery-3in1", version: 4,
 src: S.src, mode: S.mode, exportedAt: new Date().toISOString(),
 blocks: S.blocks, states,
 };
