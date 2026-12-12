@@ -32,23 +32,6 @@ function norm(b) {
   while (digits.length < 5) digits = "0" + digits;
   return { height: raw.number, hash, digits, ts: raw.timestamp };
 }
-async function findWinner(tg, head) {
-  let est = head.height - Math.max(0, Math.round((head.ts - tg) / 3000));
-  for (let span = 20; span <= 320; span *= 4) {
-    const start = Math.max(1, est - span);
-    const end = Math.min(head.height, est + span);
-    const j = await tron("getblockbylimitnext", { startNum: start, endNum: end + 1 });
-    const blocks = ((j && j.block) || []).map(norm).filter(Boolean)
-      .sort((a, b) => a.height - b.height);
-    if (!blocks.length) continue;
-    if (blocks[0].ts >= tg) { est = start; continue; }
-    const win = blocks.find((b) => b.ts >= tg);
-    if (win) return win;
-    est = end;
-    if (end >= head.height) return null;
-  }
-  return null;
-}
 const slotStart = (t) => Math.floor((t - OFFSET) / SLOT) * SLOT + OFFSET;
 
 let existing = [];
@@ -62,13 +45,29 @@ const head = norm(await tron("getnowblock"));
 if (!head) throw new Error("no head");
 const latest = slotStart(Date.now() - 1000);
 const from = latest - (KEEP - 1) * SLOT;
+const missing = [];
+for (let tg = latest; tg >= from; tg -= SLOT) if (!have.has(tg)) missing.push(tg);
+
+// 整段拉取区块再逐期匹配，避免逐期请求被限流
 let saved = 0;
-for (let tg = latest; tg >= from; tg -= SLOT) {
-  if (have.has(tg)) continue;
-  try {
-    const w = await findWinner(tg, head);
-    if (w) { have.set(tg, { tg, ...w }); saved++; }
-  } catch (e) { /* 单期失败下轮重试 */ }
+if (missing.length) {
+  const oldest = missing[missing.length - 1];
+  let startH = Math.max(1, head.height - Math.ceil((head.ts - oldest) / 3000) - 30);
+  const blocks = [];
+  while (startH <= head.height) {
+    const endH = Math.min(head.height, startH + 199);
+    const j = await tron("getblockbylimitnext", { startNum: startH, endNum: endH + 1 });
+    const list = ((j && j.block) || []).map(norm).filter(Boolean);
+    if (!list.length) break;
+    blocks.push(...list);
+    startH = endH + 1;
+  }
+  blocks.sort((a, b) => a.height - b.height);
+  let i = 0;
+  for (const tg of [...missing].sort((a, b) => a - b)) {
+    while (i < blocks.length && blocks[i].ts < tg) i++;
+    if (i < blocks.length) { have.set(tg, { tg, ...blocks[i] }); saved++; }
+  }
 }
 const blocks = [...have.values()]
   .filter((b) => b.tg >= from)
@@ -76,4 +75,4 @@ const blocks = [...have.values()]
   .slice(0, KEEP);
 mkdirSync("data", { recursive: true });
 writeFileSync("data/blocks.json", JSON.stringify({ ok: true, blocks, updatedAt: Date.now() }));
-console.log(`head=${head.height} saved=${saved} total=${blocks.length} latest=${blocks[0]?.tg}`);
+console.log(`head=${head.height} missing=${missing.length} saved=${saved} total=${blocks.length} latest=${blocks[0]?.tg}`);
